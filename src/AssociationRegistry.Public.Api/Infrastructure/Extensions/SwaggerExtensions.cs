@@ -13,6 +13,7 @@ using Hosts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi;
+using Swagger;
 using Swashbuckle.AspNetCore.Filters;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
@@ -81,6 +82,7 @@ public static class SwaggerExtensions
                 options.OperationFilter<AuthorizationResponseOperationFilter>();
 
                 options.OperationFilter<AppendAuthorizeToSummaryOperationFilter>();
+                options.DocumentFilter<RemoveUnusedTagsDocumentFilter>();
                 options.OrderActionsBy(SortByTag.Sort);
 
                 options.DocInclusionPredicate((_, _) => true);
