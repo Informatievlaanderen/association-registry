@@ -17,35 +17,46 @@ public class VzerAndKboVerenigingWerdenGeregistreerdScenario : IScenario
 
     private CommandMetadata Metadata;
 
-    public VzerAndKboVerenigingWerdenGeregistreerdScenario()
-    {
-    }
+    public VzerAndKboVerenigingWerdenGeregistreerdScenario() { }
 
     public async Task<KeyValuePair<string, IEvent[]>[]> GivenEvents(IVCodeService service)
     {
         var fixture = new Fixture().CustomizeAdminApi();
 
-        VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd = fixture.Create<VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd>() with
-        {
-            VCode = await service.GetNext(),
-        };
-        VerenigingMetRechtspersoonlijkheidWerdGeregistreerd = fixture.Create<VerenigingMetRechtspersoonlijkheidWerdGeregistreerd>() with
-        {
-            VCode = await service.GetNext(),
-            Naam = "Vereniging met rechtspersoonlijkheid",
-        };
+        VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd =
+            fixture.Create<VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd>() with
+            {
+                VCode = await service.GetNext(),
+            };
+        VerenigingMetRechtspersoonlijkheidWerdGeregistreerd =
+            fixture.Create<VerenigingMetRechtspersoonlijkheidWerdGeregistreerd>() with
+            {
+                VCode = await service.GetNext(),
+                Naam = "Vereniging met rechtspersoonlijkheid",
+            };
 
         Metadata = fixture.Create<CommandMetadata>() with { ExpectedVersion = null };
 
         return
         [
-            new(VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd.VCode, [VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd]),
-            new(VerenigingMetRechtspersoonlijkheidWerdGeregistreerd.VCode, [VerenigingMetRechtspersoonlijkheidWerdGeregistreerd]),
+            new(
+                VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd.VCode,
+                [VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd]
+            ),
+            // The KBO-vereniging makes the VZER its subvereniging: it must be identified as koepel.
+            new(
+                VerenigingMetRechtspersoonlijkheidWerdGeregistreerd.VCode,
+                [
+                    VerenigingMetRechtspersoonlijkheidWerdGeregistreerd,
+                    new VerenigingWerdGeidentificeerdAlsKoepel(
+                        VerenigingMetRechtspersoonlijkheidWerdGeregistreerd.VCode
+                    ),
+                ]
+            ),
         ];
     }
 
     public StreamActionResult Result { get; set; } = null!;
 
-    public CommandMetadata GetCommandMetadata()
-        => Metadata;
+    public CommandMetadata GetCommandMetadata() => Metadata;
 }

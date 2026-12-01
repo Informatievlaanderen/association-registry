@@ -1479,5 +1479,32 @@ namespace AssociationRegistry.Resources {
                 return ResourceManager.GetString("RelatieaanvraagWerdAlIngetrokken", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Enkel de koepel kan een vereniging tot haar subvereniging maken of die subvereniging wijzigen..
+        /// </summary>
+        public static string NamensIsNietDeKoepelVanDeSubvereniging {
+            get {
+                return ResourceManager.GetString("NamensIsNietDeKoepelVanDeSubvereniging", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to De koepelstatus kan niet naar &apos;{0}&apos; gewijzigd worden. Gebruik &apos;{1}&apos; om de koepelstatus terug te zetten..
+        /// </summary>
+        public static string KoepelstatusKanNietNaarNietBepaaldGewijzigdWorden {
+            get {
+                return ResourceManager.GetString("KoepelstatusKanNietNaarNietBepaaldGewijzigdWorden", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to De beoogde koepel is als geen koepel geïdentificeerd..
+        /// </summary>
+        public static string BeoogdeKoepelIsAlsGeenKoepelGeidentificeerd {
+            get {
+                return ResourceManager.GetString("BeoogdeKoepelIsAlsGeenKoepelGeidentificeerd", resourceCulture);
+            }
+        }
     }
 }

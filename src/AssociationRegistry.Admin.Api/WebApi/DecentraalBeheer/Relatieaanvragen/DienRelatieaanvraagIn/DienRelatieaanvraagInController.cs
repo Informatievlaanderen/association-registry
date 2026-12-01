@@ -46,6 +46,11 @@ public class DienRelatieaanvraagInController : ApiController
     /// subvereniging van een koepel te worden. De vereniging in de `vr-namens` header is de aanvrager: dat moet de koepel
     /// of de vereniging uit de aanvraag zijn.
     ///
+    /// Dient de vereniging de aanvraag in, dan hoeft de koepel nog niet als koepel geïdentificeerd te zijn: dat moet
+    /// pas wanneer zij de aanvraag bevestigt. Weigeren kan altijd. Enkel een koepel die als geen koepel geïdentificeerd
+    /// is, kan geen aanvraag ontvangen. Dient de koepel de aanvraag in, dan moet zij als koepel geïdentificeerd zijn.
+    /// De koepelstatus wordt nooit automatisch gewijzigd.
+    ///
     /// Er ontstaat enkel een aanvraag met status `Aangevraagd`, zonder relatie, subtypewijziging of beheerrecht.
     /// De aanvraag vervalt 90 dagen na de aanvraagdatum.
     ///

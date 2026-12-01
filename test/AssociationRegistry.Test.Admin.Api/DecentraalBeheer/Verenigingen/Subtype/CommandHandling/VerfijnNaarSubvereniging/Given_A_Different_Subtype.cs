@@ -1,6 +1,7 @@
 namespace AssociationRegistry.Test.Admin.Api.DecentraalBeheer.Verenigingen.Subtype.CommandHandling.VerfijnNaarSubvereniging;
 
 using AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Subtype;
+using AssociationRegistry.DecentraalBeheer.Relatieaanvragen.Exceptions;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Subtypes.Subvereniging;
 using AssociationRegistry.Events;
@@ -11,6 +12,8 @@ using AssociationRegistry.Test.Common.Scenarios.CommandHandling.VerenigingZonder
 using AutoFixture;
 using Common.Scenarios.CommandHandling.VerenigingMetRechtspersoonlijkheid;
 using Common.StubsMocksFakes.VerenigingsRepositories;
+using FluentAssertions;
+using Resources;
 using Xunit;
 
 /// <summary>
@@ -32,7 +35,69 @@ public class Given_A_Different_Subtype
         _commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(_verenigingAggregateSessionMock);
         _rechtspersoonScenario = new VerenigingMetRechtspersoonlijkheidWerdGeregistreerdScenario();
 
-        _verenigingAggregateSessionMock.WithVereniging(_rechtspersoonScenario.GetVerenigingState());
+        _verenigingAggregateSessionMock.WithVereniging(
+            _rechtspersoonScenario
+                .GetVerenigingState()
+                .Apply(new VerenigingWerdGeidentificeerdAlsKoepel(_rechtspersoonScenario.VCode))
+        );
+    }
+
+    public static TheoryData<IEvent[]> KoepelstatusEventsThatDoNotIdentifyAsKoepel =>
+        new()
+        {
+            Array.Empty<IEvent>(),
+            new IEvent[] { new KoepelstatusWerdTerugGezetNaarOnbekend("V0019002") },
+            new IEvent[] { new VerenigingWerdGeidentificeerdAlsGeenKoepel("V0019002") },
+        };
+
+    [Theory]
+    [MemberData(nameof(KoepelstatusEventsThatDoNotIdentifyAsKoepel))]
+    public async ValueTask With_A_Koepel_That_Is_Not_Identified_As_Koepel_Then_It_Throws_BeoogdeKoepelIsNietAlsKoepelGeidentificeerd(
+        IEvent[] koepelstatusEvents
+    )
+    {
+        var koepelState = koepelstatusEvents.Aggregate(
+            _rechtspersoonScenario.GetVerenigingState(),
+            (state, @event) => state.Apply((dynamic)@event)
+        );
+
+        var aggregateSessionMock = new MultipleVerenigingAggregateSessionMock(_scenario.GetVerenigingState());
+        aggregateSessionMock.WithVereniging(koepelState);
+
+        var command = new VerfijnSubtypeNaarSubverenigingCommand(
+            _scenario.VCode,
+            new SubverenigingVanDto(_rechtspersoonScenario.VCode, null, null),
+            HandelendeKoepel.Create(_rechtspersoonScenario.VCode, _rechtspersoonScenario.VCode)
+        );
+
+        var exception = await Assert.ThrowsAsync<BeoogdeKoepelIsNietAlsKoepelGeidentificeerd>(() =>
+            new VerfijnSubtypeNaarSubverenigingCommandHandler(aggregateSessionMock).Handle(
+                new CommandEnvelope<VerfijnSubtypeNaarSubverenigingCommand>(command, _fixture.Create<CommandMetadata>())
+            )
+        );
+
+        exception.Message.Should().Be(ExceptionMessages.BeoogdeKoepelIsNietAlsKoepelGeidentificeerd);
+        aggregateSessionMock.SavedInvocations.Should().BeEmpty();
+    }
+
+    // The koepelstatus is never set automatically: only the vereniging is saved.
+    [Fact]
+    public async ValueTask Then_The_Koepel_Is_Not_Changed()
+    {
+        var command = new VerfijnSubtypeNaarSubverenigingCommand(
+            _scenario.VCode,
+            new SubverenigingVanDto(_rechtspersoonScenario.VCode, null, null),
+            HandelendeKoepel.Create(_rechtspersoonScenario.VCode, _rechtspersoonScenario.VCode)
+        );
+
+        await _commandHandler.Handle(
+            new CommandEnvelope<VerfijnSubtypeNaarSubverenigingCommand>(command, _fixture.Create<CommandMetadata>())
+        );
+
+        _verenigingAggregateSessionMock
+            .SavedInvocations.Keys.Select(vCode => vCode.Value)
+            .Should()
+            .BeEquivalentTo([_scenario.VCode.Value]);
     }
 
     [Fact]
@@ -40,7 +105,8 @@ public class Given_A_Different_Subtype
     {
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
-            new SubverenigingVanDto(_rechtspersoonScenario.VCode, null, null)
+            new SubverenigingVanDto(_rechtspersoonScenario.VCode, null, null),
+            HandelendeKoepel.Create(_rechtspersoonScenario.VCode, _rechtspersoonScenario.VCode)
         );
 
         await _commandHandler.Handle(
@@ -66,7 +132,8 @@ public class Given_A_Different_Subtype
     {
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
-            new SubverenigingVanDto(null, null, null)
+            new SubverenigingVanDto(null, null, null),
+            HandelendeKoepel.Create(_rechtspersoonScenario.VCode, null)
         );
 
         await Assert.ThrowsAsync<VCodeFormaatIsOngeldig>(() =>

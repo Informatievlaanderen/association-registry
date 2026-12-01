@@ -1,6 +1,7 @@
 namespace AssociationRegistry.Test.Admin.Api.DecentraalBeheer.Verenigingen.Subtype.CommandHandling.VerfijnNaarSubvereniging;
 
 using AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Subtype;
+using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Subtypes.Subvereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Subtypes.Subvereniging;
@@ -33,8 +34,33 @@ public class Given_The_Same_Subtype
         _scenario = new VerenigingssubtypeWerdVerfijndNaarSubverenigingScenario();
         _rechtspersoonScenario = new VerenigingMetRechtspersoonlijkheidWerdGeregistreerdScenario();
         _verenigingAggregateSessionMock = new MultipleVerenigingAggregateSessionMock(_scenario.GetVerenigingState());
-        _verenigingAggregateSessionMock.WithVereniging(_rechtspersoonScenario.GetVerenigingState());
+        _verenigingAggregateSessionMock.WithVereniging(
+            _rechtspersoonScenario
+                .GetVerenigingState()
+                .Apply(new VerenigingWerdGeidentificeerdAlsKoepel(_rechtspersoonScenario.VCode))
+        );
         _commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(_verenigingAggregateSessionMock);
+    }
+
+    private VCode HuidigeKoepel =>
+        VCode.Create(_scenario.VerenigingssubtypeWerdVerfijndNaarSubvereniging.SubverenigingVan.AndereVereniging);
+
+    [Fact]
+    public async ValueTask With_Detail_Changes_Namens_Another_Vereniging_Then_Throw_NamensIsNietDeKoepelVanDeSubvereniging()
+    {
+        var command = new VerfijnSubtypeNaarSubverenigingCommand(
+            _scenario.VCode,
+            new SubverenigingVanDto(null, null, SubverenigingBeschrijving.Create(_fixture.Create<string>())),
+            HandelendeKoepel.Create(_rechtspersoonScenario.VCode, null)
+        );
+
+        var exception = await Assert.ThrowsAsync<NamensIsNietDeKoepelVanDeSubvereniging>(() =>
+            _commandHandler.Handle(
+                new CommandEnvelope<VerfijnSubtypeNaarSubverenigingCommand>(command, _fixture.Create<CommandMetadata>())
+            )
+        );
+
+        exception.Message.Should().Be(ExceptionMessages.NamensIsNietDeKoepelVanDeSubvereniging);
     }
 
     [Fact]
@@ -42,7 +68,8 @@ public class Given_The_Same_Subtype
     {
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
-            new SubverenigingVanDto(_rechtspersoonScenario.VCode, null, null)
+            new SubverenigingVanDto(_rechtspersoonScenario.VCode, null, null),
+            HandelendeKoepel.Create(_rechtspersoonScenario.VCode, _rechtspersoonScenario.VCode)
         );
 
         await _commandHandler.Handle(
@@ -67,7 +94,8 @@ public class Given_The_Same_Subtype
 
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
-            new SubverenigingVanDto(null, subtypeIdentificatie, subtypeBeschrijving)
+            new SubverenigingVanDto(null, subtypeIdentificatie, subtypeBeschrijving),
+            HandelendeKoepel.Create(HuidigeKoepel, null)
         );
 
         await _commandHandler.Handle(
@@ -91,7 +119,8 @@ public class Given_The_Same_Subtype
                     _scenario.VerenigingssubtypeWerdVerfijndNaarSubvereniging.SubverenigingVan.Identificatie
                 ),
                 null
-            )
+            ),
+            HandelendeKoepel.Create(HuidigeKoepel, null)
         );
 
         await _commandHandler.Handle(
@@ -106,7 +135,8 @@ public class Given_The_Same_Subtype
     {
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
-            new SubverenigingVanDto(null, null, null)
+            new SubverenigingVanDto(null, null, null),
+            HandelendeKoepel.Create(HuidigeKoepel, null)
         );
 
         var exception = await Assert.ThrowsAsync<WijzigSubverenigingMoetMinstensEenVeldTeWijzigenHebben>(() =>

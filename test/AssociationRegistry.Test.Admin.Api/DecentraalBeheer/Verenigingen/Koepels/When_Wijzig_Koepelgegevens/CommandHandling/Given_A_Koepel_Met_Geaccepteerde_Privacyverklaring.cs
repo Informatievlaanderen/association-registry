@@ -31,12 +31,12 @@ public class Given_A_Koepel_Met_Geaccepteerde_Privacyverklaring
     }
 
     [Fact]
-    public async ValueTask With_NietBepaald_Then_It_Saves_KoepelstatusWerdTerugGezetNaarNietBepaald_And_KoepelPrivacyverklaringWerdIngetrokken()
+    public async ValueTask With_Onbekend_Then_It_Saves_KoepelstatusWerdTerugGezetNaarOnbekend_And_KoepelPrivacyverklaringWerdIngetrokken()
     {
-        var ctx = await WijzigKoepelgegevensContext.Given(_scenario).When(koepelstatus: Koepelstatus.NietBepaald);
+        var ctx = await WijzigKoepelgegevensContext.Given(_scenario).When(koepelstatus: Koepelstatus.Onbekend);
 
         ctx.ShouldHaveSaved(
-            new KoepelstatusWerdTerugGezetNaarNietBepaald(_scenario.VCode.Value),
+            new KoepelstatusWerdTerugGezetNaarOnbekend(_scenario.VCode.Value),
             new KoepelPrivacyverklaringWerdIngetrokken(_scenario.VCode.Value)
         );
     }

@@ -2,7 +2,10 @@ namespace AssociationRegistry.Test.Admin.Api.DecentraalBeheer.Relatieaanvragen.W
 
 using AssociationRegistry.DecentraalBeheer.Relatieaanvragen;
 using AssociationRegistry.DecentraalBeheer.Relatieaanvragen.Exceptions;
+using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.Events;
+using AssociationRegistry.Resources;
+using FluentAssertions;
 using Xunit;
 using static Verenigingen;
 
@@ -21,40 +24,49 @@ public class Given_A_Relatieaanvraag_That_Breaks_A_Rule
         ctx.ShouldNotHaveSaved();
     }
 
-    // Dezelfde boodschap, ongeacht wie indient.
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async ValueTask With_A_Koepel_That_Is_NietBepaald_Then_It_Throws_BeoogdeKoepelIsNietAlsKoepelGeidentificeerd(
-        bool deKoepelDientIn
-    )
+    [Fact]
+    public async ValueTask With_A_Koepel_Zonder_Rechtspersoonlijkheid_As_Aanvrager_Then_It_Throws_BeoogdeKoepelMoetKboVerenigingZijn()
     {
-        var ctx = new DienRelatieaanvraagInContext(KboVereniging(KoepelA), Vzer(VerenigingC));
+        var ctx = new DienRelatieaanvraagInContext(Vzer(KoepelA), Vzer(VerenigingC));
 
-        await Assert.ThrowsAsync<BeoogdeKoepelIsNietAlsKoepelGeidentificeerd>(async () =>
-            await ctx.Handle(
-                ctx.Command(RelatieType.Lidmaatschap, aangevraagdDoor: deKoepelDientIn ? KoepelA : VerenigingC)
-            )
+        await Assert.ThrowsAsync<BeoogdeKoepelMoetKboVerenigingZijn>(async () =>
+            await ctx.Handle(ctx.Command(RelatieType.Lidmaatschap, aangevraagdDoor: KoepelA))
         );
 
         ctx.ShouldNotHaveSaved();
     }
 
+    // Dient de koepel zelf in, dan moet zij als koepel geïdentificeerd zijn: niets wordt automatisch gezet.
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async ValueTask With_A_Koepel_That_Is_GeenKoepel_Then_It_Throws_BeoogdeKoepelIsNietAlsKoepelGeidentificeerd(
-        bool deKoepelDientIn
+    [MemberData(nameof(GeenKoepels))]
+    public async ValueTask With_A_Koepel_That_Is_Not_Identified_As_Koepel_As_Aanvrager_Then_It_Throws_BeoogdeKoepelIsNietAlsKoepelGeidentificeerd(
+        VerenigingState koepel
     )
+    {
+        var ctx = new DienRelatieaanvraagInContext(koepel, Vzer(VerenigingC));
+
+        var exception = await Assert.ThrowsAsync<BeoogdeKoepelIsNietAlsKoepelGeidentificeerd>(async () =>
+            await ctx.Handle(ctx.Command(RelatieType.Lidmaatschap, aangevraagdDoor: KoepelA))
+        );
+
+        exception.Message.Should().Be(ExceptionMessages.BeoogdeKoepelIsNietAlsKoepelGeidentificeerd);
+        ctx.ShouldNotHaveSaved();
+    }
+
+    public static TheoryData<VerenigingState> GeenKoepels =>
+        new() { KboVereniging(KoepelA), OnbekendOfHetEenKoepelIs(KoepelA), GeenKoepel(KoepelA) };
+
+    // Dient de vereniging in, dan blokkeert enkel GeenKoepel.
+    [Fact]
+    public async ValueTask With_A_Koepel_That_Is_GeenKoepel_Then_It_Throws_BeoogdeKoepelIsAlsGeenKoepelGeidentificeerd()
     {
         var ctx = new DienRelatieaanvraagInContext(GeenKoepel(KoepelA), Vzer(VerenigingC));
 
-        await Assert.ThrowsAsync<BeoogdeKoepelIsNietAlsKoepelGeidentificeerd>(async () =>
-            await ctx.Handle(
-                ctx.Command(RelatieType.Lidmaatschap, aangevraagdDoor: deKoepelDientIn ? KoepelA : VerenigingC)
-            )
+        var exception = await Assert.ThrowsAsync<BeoogdeKoepelIsAlsGeenKoepelGeidentificeerd>(async () =>
+            await ctx.Handle(ctx.Command(RelatieType.Lidmaatschap, aangevraagdDoor: VerenigingC))
         );
 
+        exception.Message.Should().Be(ExceptionMessages.BeoogdeKoepelIsAlsGeenKoepelGeidentificeerd);
         ctx.ShouldNotHaveSaved();
     }
 

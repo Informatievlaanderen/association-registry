@@ -5,7 +5,10 @@ using Framework;
 using Vereniging;
 
 /// <summary>
-///     The koepel of a relatieaanvraag: a KBO-vereniging identified as koepel. The messages are the same whoever asks.
+///     The koepel of a relatieaanvraag or of a subvereniging: a KBO-vereniging. Whoever acts as koepel (asks the relatie,
+///     confirms it, or makes a vereniging its subvereniging) must be identified as koepel. A koepel that is only asked
+///     must not be identified as no koepel. Nothing is identified automatically: the koepelstatus only changes through
+///     the koepelgegevens.
 /// </summary>
 public sealed class BeoogdeKoepel
 {
@@ -20,10 +23,26 @@ public sealed class BeoogdeKoepel
     /// <summary>The naam of the koepel, kept in the relatie on the vereniging when the relatieaanvraag is confirmed.</summary>
     public string Naam { get; }
 
+    /// <summary>
+    ///     The koepel asks the relatie, confirms the relatieaanvraag, or makes a vereniging its subvereniging: it must be
+    ///     identified as koepel.
+    /// </summary>
     public static BeoogdeKoepel Create(VerenigingState koepel)
     {
         Throw<BeoogdeKoepelMoetKboVerenigingZijn>.IfNot(Verenigingstype.IsKboVereniging(koepel.Verenigingstype.Code));
         Throw<BeoogdeKoepelIsNietAlsKoepelGeidentificeerd>.IfNot(koepel.Koepelgegevens.Koepelstatus.IsKoepel);
+
+        return new BeoogdeKoepel(koepel.VCode, koepel.Naam);
+    }
+
+    /// <summary>
+    ///     The vereniging asks the relatie: only a koepel that is identified as no koepel cannot be asked. With any other
+    ///     koepelstatus it has to be identified as koepel before the relatieaanvraag can be confirmed.
+    /// </summary>
+    public static BeoogdeKoepel CreateAlsOntvanger(VerenigingState koepel)
+    {
+        Throw<BeoogdeKoepelMoetKboVerenigingZijn>.IfNot(Verenigingstype.IsKboVereniging(koepel.Verenigingstype.Code));
+        Throw<BeoogdeKoepelIsAlsGeenKoepelGeidentificeerd>.If(koepel.Koepelgegevens.Koepelstatus.IsGeenKoepel);
 
         return new BeoogdeKoepel(koepel.VCode, koepel.Naam);
     }

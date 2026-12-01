@@ -1042,10 +1042,17 @@ public record VerenigingState : IHasVersion
             Koepelgegevens = Koepelgegevens with { Koepelstatus = Koepelstatus.GeenKoepel },
         };
 
+    // No longer saved: a koepelstatus is set back to Onbekend. Kept for the streams that have it.
     public VerenigingState Apply(KoepelstatusWerdTerugGezetNaarNietBepaald _) =>
         this with
         {
             Koepelgegevens = Koepelgegevens with { Koepelstatus = Koepelstatus.NietBepaald },
+        };
+
+    public VerenigingState Apply(KoepelstatusWerdTerugGezetNaarOnbekend _) =>
+        this with
+        {
+            Koepelgegevens = Koepelgegevens with { Koepelstatus = Koepelstatus.Onbekend },
         };
 
     public VerenigingState Apply(KoepelPrivacyverklaringWerdGeaccepteerd _) =>

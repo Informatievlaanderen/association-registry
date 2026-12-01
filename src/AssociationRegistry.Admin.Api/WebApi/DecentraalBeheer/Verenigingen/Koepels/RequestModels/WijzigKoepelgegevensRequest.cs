@@ -15,7 +15,7 @@ public class WijzigKoepelgegevensRequest
     ///     Mogelijke waarden:<br />
     ///     - Koepel<br />
     ///     - GeenKoepel<br />
-    ///     - NietBepaald<br />
+    ///     - Onbekend<br />
     /// </summary>
     [DataMember(EmitDefaultValue = false)]
     public string? Koepelstatus { get; set; }

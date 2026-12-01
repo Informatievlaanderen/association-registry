@@ -137,11 +137,18 @@ public class Given_A_Relatieaanvraag_That_Cannot_Be_Bevestigd
         ctx.Bevestigd.Should().NotBeNull();
     }
 
-    [Fact]
-    public async ValueTask When_The_Koepel_Is_No_Koepel_Anymore_Then_It_Throws_BeoogdeKoepelIsNietAlsKoepelGeidentificeerd()
+    public static TheoryData<VerenigingState> GeenKoepels =>
+        new() { KboVereniging(KoepelA), OnbekendOfHetEenKoepelIs(KoepelA), GeenKoepel(KoepelA) };
+
+    // Niets wordt automatisch gezet: ook NietBepaald en Onbekend moeten eerst als koepel geïdentificeerd worden.
+    [Theory]
+    [MemberData(nameof(GeenKoepels))]
+    public async ValueTask When_The_Koepel_Is_Not_Identified_As_Koepel_Then_It_Throws_BeoogdeKoepelIsNietAlsKoepelGeidentificeerd(
+        VerenigingState koepel
+    )
     {
         var ctx = new BevestigRelatieaanvraagContext(
-            GeenKoepel(KoepelA),
+            koepel,
             Vzer(VerenigingC),
             RelatieType.Lidmaatschap,
             aangevraagdDoor: KoepelA

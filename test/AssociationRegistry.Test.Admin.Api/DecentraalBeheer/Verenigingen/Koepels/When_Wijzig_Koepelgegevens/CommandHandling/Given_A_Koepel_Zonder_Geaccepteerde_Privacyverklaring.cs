@@ -1,8 +1,11 @@
 namespace AssociationRegistry.Test.Admin.Api.DecentraalBeheer.Verenigingen.Koepels.When_Wijzig_Koepelgegevens.CommandHandling;
 
 using AssociationRegistry.DecentraalBeheer.Vereniging.Koepels;
+using AssociationRegistry.DecentraalBeheer.Vereniging.Koepels.Exceptions;
 using AssociationRegistry.Events;
+using AssociationRegistry.Resources;
 using AssociationRegistry.Test.Common.Scenarios.CommandHandling.VerenigingMetRechtspersoonlijkheid;
+using FluentAssertions;
 using Xunit;
 
 public class Given_A_Koepel_Zonder_Geaccepteerde_Privacyverklaring
@@ -33,10 +36,31 @@ public class Given_A_Koepel_Zonder_Geaccepteerde_Privacyverklaring
     }
 
     [Fact]
-    public async ValueTask With_NietBepaald_Then_It_Only_Saves_KoepelstatusWerdTerugGezetNaarNietBepaald()
+    public async ValueTask With_Onbekend_Then_It_Only_Saves_KoepelstatusWerdTerugGezetNaarOnbekend()
     {
-        var ctx = await WijzigKoepelgegevensContext.Given(_scenario).When(koepelstatus: Koepelstatus.NietBepaald);
+        var ctx = await WijzigKoepelgegevensContext.Given(_scenario).When(koepelstatus: Koepelstatus.Onbekend);
 
-        ctx.ShouldHaveSaved(new KoepelstatusWerdTerugGezetNaarNietBepaald(_scenario.VCode.Value));
+        ctx.ShouldHaveSaved(new KoepelstatusWerdTerugGezetNaarOnbekend(_scenario.VCode.Value));
+    }
+
+    [Fact]
+    public async ValueTask With_NietBepaald_Then_It_Throws_KoepelstatusKanNietNaarNietBepaaldGewijzigdWorden()
+    {
+        var ctx = WijzigKoepelgegevensContext.Given(_scenario);
+
+        var exception = await Assert.ThrowsAsync<KoepelstatusKanNietNaarNietBepaaldGewijzigdWorden>(async () =>
+            await ctx.When(koepelstatus: Koepelstatus.NietBepaald)
+        );
+
+        exception
+            .Message.Should()
+            .Be(
+                string.Format(
+                    ExceptionMessages.KoepelstatusKanNietNaarNietBepaaldGewijzigdWorden,
+                    Koepelstatus.Labels.NietBepaald,
+                    Koepelstatus.Labels.Onbekend
+                )
+            );
+        ctx.ShouldNotHaveSavedAnyEvents();
     }
 }

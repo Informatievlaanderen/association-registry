@@ -42,9 +42,22 @@ public class Given_A_Vereniging_Met_Rechtspersoonlijkheid_Zonder_Koepelgegevens
     }
 
     [Fact]
-    public async ValueTask With_NietBepaald_Then_It_Saves_Nothing()
+    public async ValueTask With_Onbekend_Then_It_Saves_KoepelstatusWerdTerugGezetNaarOnbekend()
     {
-        var ctx = await WijzigKoepelgegevensContext.Given(_scenario).When(koepelstatus: Koepelstatus.NietBepaald);
+        var ctx = await WijzigKoepelgegevensContext.Given(_scenario).When(koepelstatus: Koepelstatus.Onbekend);
+
+        ctx.ShouldHaveSaved(new KoepelstatusWerdTerugGezetNaarOnbekend(_scenario.VCode.Value));
+    }
+
+    // NietBepaald is enkel de beginwaarde: ook wie al NietBepaald is, kan het niet kiezen.
+    [Fact]
+    public async ValueTask With_NietBepaald_Then_It_Throws_KoepelstatusKanNietNaarNietBepaaldGewijzigdWorden()
+    {
+        var ctx = WijzigKoepelgegevensContext.Given(_scenario);
+
+        await Assert.ThrowsAsync<KoepelstatusKanNietNaarNietBepaaldGewijzigdWorden>(async () =>
+            await ctx.When(koepelstatus: Koepelstatus.NietBepaald)
+        );
 
         ctx.ShouldNotHaveSavedAnyEvents();
     }
@@ -72,7 +85,7 @@ public class Given_A_Vereniging_Met_Rechtspersoonlijkheid_Zonder_Koepelgegevens
 
     [Theory]
     [MemberData(nameof(GeenKoepelStatussen))]
-    public async ValueTask With_GeenKoepel_Or_NietBepaald_And_PrivacyVerklaringGeaccepteerd_Then_It_Throws_PrivacyverklaringKanEnkelDoorKoepelGeaccepteerdWorden(
+    public async ValueTask With_GeenKoepel_Or_Onbekend_And_PrivacyVerklaringGeaccepteerd_Then_It_Throws_PrivacyverklaringKanEnkelDoorKoepelGeaccepteerdWorden(
         string koepelstatus
     )
     {
@@ -87,5 +100,5 @@ public class Given_A_Vereniging_Met_Rechtspersoonlijkheid_Zonder_Koepelgegevens
     }
 
     public static TheoryData<string> GeenKoepelStatussen =>
-        new() { Koepelstatus.GeenKoepel.Value, Koepelstatus.NietBepaald.Value };
+        new() { Koepelstatus.GeenKoepel.Value, Koepelstatus.Onbekend.Value };
 }

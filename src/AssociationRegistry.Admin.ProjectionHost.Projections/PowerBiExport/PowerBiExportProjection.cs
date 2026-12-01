@@ -1969,6 +1969,9 @@ public partial class PowerBiExportProjection : SingleStreamProjection<PowerBiExp
     public void Apply(IEvent<KoepelstatusWerdTerugGezetNaarNietBepaald> @event, PowerBiExportDocument document) =>
         UpdateDatumLaatsteAanpassingEnHistoriek(document, @event);
 
+    public void Apply(IEvent<KoepelstatusWerdTerugGezetNaarOnbekend> @event, PowerBiExportDocument document) =>
+        UpdateDatumLaatsteAanpassingEnHistoriek(document, @event);
+
     public void Apply(IEvent<KoepelPrivacyverklaringWerdGeaccepteerd> @event, PowerBiExportDocument document) =>
         UpdateDatumLaatsteAanpassingEnHistoriek(document, @event);
 
