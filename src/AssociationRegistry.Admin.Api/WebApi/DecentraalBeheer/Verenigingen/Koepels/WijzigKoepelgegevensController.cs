@@ -44,7 +44,10 @@ public class WijzigKoepelgegevensController : ApiController
     /// Enkel de meegegeven velden worden gewijzigd.
     ///
     /// Enkel een vereniging met rechtspersoonlijkheid kan koepel zijn, en enkel een koepel kan de privacyverklaring accepteren.
-    /// Wanneer de koepelstatus wijzigt naar `GeenKoepel` of `NietBepaald`, vervalt de acceptatie van de privacyverklaring.
+    /// Wanneer de koepelstatus wijzigt naar `GeenKoepel` of `Onbekend`, vervalt de acceptatie van de privacyverklaring.
+    ///
+    /// `NietBepaald` is de beginwaarde van elke vereniging en kan niet gekozen worden: een koepelstatus terugzetten
+    /// kan enkel naar `Onbekend`.
     ///
     /// Na het uitvoeren van deze actie wordt een sequentie teruggegeven via de `VR-Sequence` header.
     /// Deze waarde kan gebruikt worden in andere endpoints om op te volgen of de aanpassing

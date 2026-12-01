@@ -21,7 +21,7 @@ public class A_Invalid_Request : ValidatorTest
     [InlineData("")]
     [InlineData(" Koepel")]
     [InlineData("Niet Bepaald")]
-    [InlineData("Onbekend")]
+    [InlineData("Ongekend")]
     [InlineData("SUB")]
     public void Has_validation_error_when_koepelstatus_is_invalid(string koepelstatus)
     {

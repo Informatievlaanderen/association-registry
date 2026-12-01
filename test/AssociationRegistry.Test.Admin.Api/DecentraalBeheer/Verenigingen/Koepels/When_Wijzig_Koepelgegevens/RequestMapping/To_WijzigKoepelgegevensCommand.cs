@@ -37,6 +37,7 @@ public class To_WijzigKoepelgegevensCommand
     [InlineData("koepel", "Koepel")]
     [InlineData("KOEPEL", "Koepel")]
     [InlineData("geenkoepel", "GeenKoepel")]
+    [InlineData("ONBEKEND", "Onbekend")]
     [InlineData("NIETBEPAALD", "NietBepaald")]
     public void With_Another_Casing_Then_The_Command_Contains_The_Canonical_Koepelstatus(
         string koepelstatus,

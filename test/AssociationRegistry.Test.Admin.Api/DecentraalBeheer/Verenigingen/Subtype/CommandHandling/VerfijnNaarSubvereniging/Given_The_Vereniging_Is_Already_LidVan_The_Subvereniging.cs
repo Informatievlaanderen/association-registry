@@ -3,6 +3,7 @@
 using AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Subtype;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Subtypes.Subvereniging;
+using AssociationRegistry.Events;
 using AssociationRegistry.Framework;
 using AutoFixture;
 using Common.AutoFixture;
@@ -25,13 +26,18 @@ public class Given_The_Vereniging_Is_Already_LidVan_The_Subvereniging
             new VerenigingKanGeenSubverenigingWordenWaarvanHijAlReedsLidIsScenario.VerenigingMetRechtspersoonlijkheidWerdGeregistreerdScenario();
 
         var verenigingRepositoryMock = new MultipleVerenigingAggregateSessionMock(scenario.GetVerenigingState());
-        verenigingRepositoryMock.WithVereniging(rechtspersoonScenario.GetVerenigingState());
+        verenigingRepositoryMock.WithVereniging(
+            rechtspersoonScenario
+                .GetVerenigingState()
+                .Apply(new VerenigingWerdGeidentificeerdAlsKoepel(rechtspersoonScenario.VCode))
+        );
 
         var commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(verenigingRepositoryMock);
 
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             scenario.VCode,
-            new SubverenigingVanDto(rechtspersoonScenario.VCode, null, null)
+            new SubverenigingVanDto(rechtspersoonScenario.VCode, null, null),
+            HandelendeKoepel.Create(rechtspersoonScenario.VCode, rechtspersoonScenario.VCode)
         );
 
         var exception = await Assert.ThrowsAnyAsync<VerenigingKanGeenSubverenigingWordenWaarvanZijAlReedsLidIs>(() =>
@@ -52,13 +58,18 @@ public class Given_The_Vereniging_Is_Already_LidVan_The_Subvereniging
             new VerenigingKanGeenSubverenigingWordenWaarvanHijAlReedsLidIsScenario.VerenigingMetRechtspersoonlijkheidWerdGeregistreerdScenario();
 
         var verenigingRepositoryMock = new MultipleVerenigingAggregateSessionMock(scenario.GetVerenigingState());
-        verenigingRepositoryMock.WithVereniging(rechtspersoonScenario.GetVerenigingState());
+        verenigingRepositoryMock.WithVereniging(
+            rechtspersoonScenario
+                .GetVerenigingState()
+                .Apply(new VerenigingWerdGeidentificeerdAlsKoepel(rechtspersoonScenario.VCode))
+        );
 
         var commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(verenigingRepositoryMock);
 
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             scenario.VCode,
-            new SubverenigingVanDto(rechtspersoonScenario.VCode, null, null)
+            new SubverenigingVanDto(rechtspersoonScenario.VCode, null, null),
+            HandelendeKoepel.Create(rechtspersoonScenario.VCode, rechtspersoonScenario.VCode)
         );
 
         var exception = await Assert.ThrowsAnyAsync<VerenigingKanGeenSubverenigingWordenWaarvanZijAlReedsLidIs>(() =>

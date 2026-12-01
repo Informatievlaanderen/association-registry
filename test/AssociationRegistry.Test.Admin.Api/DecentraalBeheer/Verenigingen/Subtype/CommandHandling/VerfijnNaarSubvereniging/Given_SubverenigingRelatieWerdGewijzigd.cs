@@ -2,6 +2,7 @@ namespace AssociationRegistry.Test.Admin.Api.DecentraalBeheer.Verenigingen.Subty
 
 using AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Subtype;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
+using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Subtypes.Subvereniging;
 using AssociationRegistry.Events;
 using AssociationRegistry.Framework;
@@ -45,6 +46,24 @@ public class Given_SubverenigingRelatieWerdGewijzigd
     private Registratiedata.SubverenigingVan Verfijnd =>
         _scenario.VerenigingssubtypeWerdVerfijndNaarSubvereniging.SubverenigingVan;
 
+    private VCode HuidigeKoepel => VCode.Create(_relatieWerdGewijzigd.AndereVereniging);
+
+    [Fact]
+    public async ValueTask With_Details_Namens_The_Previous_Koepel_Then_Throw_NamensIsNietDeKoepelVanDeSubvereniging()
+    {
+        var command = new VerfijnSubtypeNaarSubverenigingCommand(
+            _scenario.VCode,
+            new SubverenigingVanDto(null, null, SubverenigingBeschrijving.Create(_fixture.Create<string>())),
+            HandelendeKoepel.Create(VCode.Create(Verfijnd.AndereVereniging), null)
+        );
+
+        await Assert.ThrowsAsync<NamensIsNietDeKoepelVanDeSubvereniging>(() =>
+            _commandHandler.Handle(
+                new CommandEnvelope<VerfijnSubtypeNaarSubverenigingCommand>(command, _fixture.Create<CommandMetadata>())
+            )
+        );
+    }
+
     [Fact]
     public void Then_The_State_Keeps_Identificatie_And_Beschrijving()
     {
@@ -72,7 +91,8 @@ public class Given_SubverenigingRelatieWerdGewijzigd
 
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
-            new SubverenigingVanDto(null, null, beschrijving)
+            new SubverenigingVanDto(null, null, beschrijving),
+            HandelendeKoepel.Create(HuidigeKoepel, null)
         );
 
         await _commandHandler.Handle(
@@ -94,7 +114,8 @@ public class Given_SubverenigingRelatieWerdGewijzigd
                 null,
                 SubverenigingIdentificatie.Create(Verfijnd.Identificatie),
                 SubverenigingBeschrijving.Create(Verfijnd.Beschrijving)
-            )
+            ),
+            HandelendeKoepel.Create(HuidigeKoepel, null)
         );
 
         await _commandHandler.Handle(

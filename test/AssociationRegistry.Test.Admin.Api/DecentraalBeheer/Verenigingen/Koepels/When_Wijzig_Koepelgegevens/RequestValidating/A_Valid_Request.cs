@@ -14,6 +14,8 @@ public class A_Valid_Request : ValidatorTest
     [InlineData("Koepel", false)]
     [InlineData("GeenKoepel", false)]
     [InlineData("NietBepaald", false)]
+    [InlineData("Onbekend", false)]
+    [InlineData("onbekend", null)]
     [InlineData("Koepel", null)]
     [InlineData("koepel", true)]
     [InlineData("GEENKOEPEL", null)]

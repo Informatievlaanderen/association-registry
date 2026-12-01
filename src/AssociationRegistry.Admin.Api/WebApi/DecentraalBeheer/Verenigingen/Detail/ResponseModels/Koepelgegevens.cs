@@ -11,6 +11,7 @@ public class Koepelgegevens
     ///     Mogelijke waarden:<br />
     ///     - Koepel<br />
     ///     - GeenKoepel<br />
+    ///     - Onbekend<br />
     ///     - NietBepaald<br />
     /// </summary>
     [DataMember(Name = "Koepelstatus")]

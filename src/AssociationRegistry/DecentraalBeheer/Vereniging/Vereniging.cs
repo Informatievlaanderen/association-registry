@@ -12,6 +12,7 @@ using ImTools;
 using InStopzetting.Exceptions;
 using Magda.Persoon;
 using Microsoft.Extensions.Logging;
+using Relatieaanvragen;
 using SocialMedias;
 using Subtypes.Subvereniging;
 using TelefoonNummers;
@@ -378,8 +379,24 @@ public class Vereniging : VerenigingsBase, IHydrate<VerenigingState>
         State.Verenigingssubtype.ZetSubtypeNaarNietBepaald(VCode).ForEach(AddEvent);
     }
 
-    public void VerfijnNaarSubvereniging(SubverenigingVanDto subverenigingVan)
+    /// <param name="subverenigingVan">The koepel and the details of the subvereniging.</param>
+    /// <param name="handelendeKoepel">The vereniging from vr-namens: must be the koepel of the subvereniging.</param>
+    /// <param name="koepel">
+    ///     The koepel of the request, if any: it must be identified as koepel. Nothing is identified automatically.
+    /// </param>
+    public void VerfijnNaarSubvereniging(
+        SubverenigingVanDto subverenigingVan,
+        HandelendeKoepel handelendeKoepel,
+        VerenigingMetRechtspersoonlijkheid? koepel
+    )
     {
+        Throw<NamensIsNietDeKoepelVanDeSubvereniging>.If(
+            WijzigtSubverenigingVanEenAndereKoepel(subverenigingVan, handelendeKoepel)
+        );
+
+        if (koepel is not null)
+            BeoogdeKoepel.Create(koepel.CurrentState);
+
         Throw<VerenigingKanGeenSubverenigingWordenWaarvanZijAlReedsLidIs>.If(
             AndereVerenigingIsReedsEenLid(subverenigingVan.AndereVereniging)
         );
@@ -395,6 +412,18 @@ public class Vereniging : VerenigingsBase, IHydrate<VerenigingState>
 
         State = obj;
     }
+
+    /// <summary>
+    ///     A koepel in the request was already checked by <see cref="HandelendeKoepel" />. Without one, the request changes
+    ///     the subvereniging as it is, so vr-namens must be the current koepel.
+    /// </summary>
+    private bool WijzigtSubverenigingVanEenAndereKoepel(
+        SubverenigingVanDto subverenigingVan,
+        HandelendeKoepel handelendeKoepel
+    ) =>
+        subverenigingVan.AndereVereniging is null
+        && State.Verenigingssubtype is SubverenigingSubtype
+        && !State.Verenigingssubtype.IsSubverenigingVan(handelendeKoepel.VCode);
 
     private bool AndereVerenigingIsReedsEenLid(VCode? andereVereniging) =>
         State.Lidmaatschappen.Any(x => x.AndereVereniging == andereVereniging);

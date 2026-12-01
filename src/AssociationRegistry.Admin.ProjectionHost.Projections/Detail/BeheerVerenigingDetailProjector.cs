@@ -1678,6 +1678,14 @@ public class BeheerVerenigingDetailProjector
     }
 
     public static void Apply(
+        IEvent<KoepelstatusWerdTerugGezetNaarOnbekend> @event,
+        BeheerVerenigingDetailDocument document
+    )
+    {
+        document.Koepelgegevens = document.Koepelgegevens with { Koepelstatus = Koepelstatus.Onbekend.Value };
+    }
+
+    public static void Apply(
         IEvent<KoepelPrivacyverklaringWerdGeaccepteerd> @event,
         BeheerVerenigingDetailDocument document
     )

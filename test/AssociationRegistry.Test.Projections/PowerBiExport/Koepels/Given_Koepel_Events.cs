@@ -39,3 +39,19 @@ public class Given_KoepelstatusWerdTerugGezetNaarNietBepaald(
             .Equal(nameof(VerenigingWerdGeidentificeerdAlsKoepel), nameof(KoepelstatusWerdTerugGezetNaarNietBepaald));
     }
 }
+
+[Collection(nameof(ProjectionContext))]
+public class Given_KoepelstatusWerdTerugGezetNaarOnbekend(
+    PowerBiScenarioFixture<KoepelstatusWerdTerugGezetNaarOnbekendScenario> fixture
+) : PowerBiScenarioClassFixture<KoepelstatusWerdTerugGezetNaarOnbekendScenario>
+{
+    [Fact]
+    public void Historiek_Contains_The_Koepel_Events()
+    {
+        fixture
+            .Result.Historiek.Skip(1)
+            .Select(gebeurtenis => gebeurtenis.EventType)
+            .Should()
+            .Equal(nameof(VerenigingWerdGeidentificeerdAlsKoepel), nameof(KoepelstatusWerdTerugGezetNaarOnbekend));
+    }
+}

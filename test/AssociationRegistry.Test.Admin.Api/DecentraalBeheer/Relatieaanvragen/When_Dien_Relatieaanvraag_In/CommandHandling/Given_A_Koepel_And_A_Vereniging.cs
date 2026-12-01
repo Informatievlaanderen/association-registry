@@ -19,6 +19,22 @@ public class Given_A_Koepel_And_A_Vereniging
         result.AanvraagId.Should().Be(DienRelatieaanvraagInContext.AanvraagId);
     }
 
+    // Enkel GeenKoepel blokkeert: de koepel moet pas koepel zijn wanneer zij bevestigt.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async ValueTask When_The_Vereniging_Asks_A_Relatie_With_A_Koepel_That_Is_NietBepaald_Or_Onbekend_Then_It_Is_Saved(
+        bool isOnbekend
+    )
+    {
+        var koepel = isOnbekend ? OnbekendOfHetEenKoepelIs(KoepelA) : KboVereniging(KoepelA);
+        var ctx = new DienRelatieaanvraagInContext(koepel, Vzer(VerenigingC));
+
+        await ctx.Handle(ctx.Command(RelatieType.Lidmaatschap, aangevraagdDoor: VerenigingC));
+
+        ctx.ShouldHaveSaved(ctx.Ingediend(RelatieType.Lidmaatschap, aangevraagdDoor: VerenigingC));
+    }
+
     [Fact]
     public async ValueTask When_The_Vereniging_Asks_To_Become_Subvereniging_Then_The_Vereniging_Is_The_Aanvrager()
     {

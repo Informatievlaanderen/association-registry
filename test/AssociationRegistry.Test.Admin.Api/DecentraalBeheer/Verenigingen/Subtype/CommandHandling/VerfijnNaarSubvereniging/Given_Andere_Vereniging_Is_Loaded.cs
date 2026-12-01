@@ -49,7 +49,8 @@ public class Given_Andere_Vereniging_Is_Loaded
 
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
-            new SubverenigingVanDto(_rechtspersoonScenario.VCode, null, null)
+            new SubverenigingVanDto(_rechtspersoonScenario.VCode, null, null),
+            HandelendeKoepel.Create(_rechtspersoonScenario.VCode, _rechtspersoonScenario.VCode)
         );
 
         var exception = await Assert.ThrowsAnyAsync<AndereVerenigingIsVerwijderd>(() =>
@@ -72,9 +73,12 @@ public class Given_Andere_Vereniging_Is_Loaded
 
         var commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(_verenigingRepositoryMock.Object);
 
+        var andereVereniging = _fixture.Create<VCode>();
+
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
-            new SubverenigingVanDto(_fixture.Create<VCode>(), null, null)
+            new SubverenigingVanDto(andereVereniging, null, null),
+            HandelendeKoepel.Create(andereVereniging, andereVereniging)
         );
 
         var exception = await Assert.ThrowsAnyAsync<ActieIsNietToegestaanVoorAndereVerenigingVerenigingstype>(() =>
