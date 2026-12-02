@@ -25,7 +25,7 @@ public class UpdateInStopzettingCommandHandler
         );
 
         var vereniging = await _aggregateSession.Load<Vereniging>(
-            VCode.Create(envelope.Command.VCode),
+            envelope.Command.VCode,
             envelope.Metadata,
             allowDubbeleVereniging: true
         );
@@ -41,6 +41,6 @@ public class UpdateInStopzettingCommandHandler
 
         var result = await _aggregateSession.Save(vereniging, envelope.Metadata, cancellationToken);
 
-        return CommandResult.Create(VCode.Create(envelope.Command.VCode), result);
+        return CommandResult.Create(envelope.Command.VCode, result);
     }
 }

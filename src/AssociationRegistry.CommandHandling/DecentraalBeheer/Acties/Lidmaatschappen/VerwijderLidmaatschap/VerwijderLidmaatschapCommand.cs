@@ -1,5 +1,6 @@
 ﻿namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Lidmaatschappen.VerwijderLidmaatschap;
 
+using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 
-public record VerwijderLidmaatschapCommand(VCode VCode, LidmaatschapId LidmaatschapId);
+public record VerwijderLidmaatschapCommand(VCode VCode, LidmaatschapId LidmaatschapId) : ITargetsVereniging;

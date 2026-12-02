@@ -505,4 +505,7 @@
   <data name="BeoogdeKoepelIsAlsGeenKoepelGeidentificeerd">
     <value>De beoogde koepel is als geen koepel geïdentificeerd.</value>
   </data>
+  <data name="NamensIsNietGemachtigdVoorVereniging">
+    <value>De vereniging in vr-namens is niet gemachtigd om deze vereniging te beheren.</value>
+  </data>
 </root>

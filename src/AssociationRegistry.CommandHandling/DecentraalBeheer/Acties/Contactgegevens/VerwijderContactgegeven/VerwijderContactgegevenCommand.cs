@@ -1,5 +1,6 @@
 ﻿namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Contactgegevens.VerwijderContactgegeven;
 
+using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 
-public record VerwijderContactgegevenCommand(VCode VCode, int ContactgegevenId);
+public record VerwijderContactgegevenCommand(VCode VCode, int ContactgegevenId) : ITargetsVereniging;

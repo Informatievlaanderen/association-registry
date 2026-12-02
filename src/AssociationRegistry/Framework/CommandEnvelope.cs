@@ -1,3 +1,3 @@
-﻿namespace AssociationRegistry.Framework;
+namespace AssociationRegistry.Framework;
 
-public record CommandEnvelope<TCommand>(TCommand Command, CommandMetadata Metadata);
+public record CommandEnvelope<TCommand>(TCommand Command, CommandMetadata Metadata) : ICommandEnvelope<TCommand>;

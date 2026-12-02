@@ -1,5 +1,6 @@
 namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Vertegenwoordigers.VerwijderVertegenwoordiger;
 
+using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 
-public record VerwijderVertegenwoordigerCommand(VCode VCode, int VertegenwoordigerId);
+public record VerwijderVertegenwoordigerCommand(VCode VCode, int VertegenwoordigerId) : ITargetsVereniging;

@@ -1,5 +1,6 @@
 ﻿namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Bankrekeningen.VerwijderBankrekening;
 
+using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 
-public record VerwijderBankrekeningnummerCommand(VCode VCode, int BankrekeningnummerId);
+public record VerwijderBankrekeningnummerCommand(VCode VCode, int BankrekeningnummerId) : ITargetsVereniging;

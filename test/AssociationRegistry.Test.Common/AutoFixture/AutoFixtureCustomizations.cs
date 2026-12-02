@@ -33,6 +33,7 @@ public static class AutoFixtureCustomizations
     {
         fixture.CustomizeDateOnly();
         fixture.CustomizeVCode();
+        fixture.CustomizeCommandMetadata();
         fixture.CustomizeInstant();
         fixture.CustomizeInsz();
         fixture.CustomizeContactgegeven();
@@ -162,6 +163,16 @@ public static class AutoFixtureCustomizations
     private static void CustomizeVCode(this IFixture fixture)
     {
         fixture.Customize<VCode>(customization => customization.FromFactory(generator => VCode.Create(++vCode)));
+    }
+
+    /// <summary>
+    ///     A command acts without vr-namens by default; a test that needs it sets Namens itself.
+    /// </summary>
+    private static void CustomizeCommandMetadata(this IFixture fixture)
+    {
+        fixture.Customize<global::AssociationRegistry.Framework.CommandMetadata>(composer =>
+            composer.With(metadata => metadata.Namens, (VCode?)null)
+        );
     }
 
     private static IPostprocessComposer<T> FromFactory<T>(this IFactoryComposer<T> composer, Func<Random, T> factory)
@@ -533,6 +544,7 @@ public static class AutoFixtureCustomizations
                 .OmitAutoProperties()
         );
     }
+
     private static void CustomizeHernieuwingsUrl(this IFixture fixture)
     {
         fixture.Customize<HernieuwingsUrl>(composer =>

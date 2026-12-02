@@ -1,5 +1,6 @@
 ﻿namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Bankrekeningen.ValideerBankrekening;
 
+using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 
-public record ValideerBankrekeningnummerCommand(VCode VCode, int BankrekeningnummerId);
+public record ValideerBankrekeningnummerCommand(VCode VCode, int BankrekeningnummerId) : ITargetsVereniging;

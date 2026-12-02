@@ -48,6 +48,7 @@ public static class WolverineSetup
                 ValideerBankrekeningnummerPipeline.Setup(options);
 
                 VoegVertegenwoordigerToePipeline.Setup(options);
+                NamensMachtigingPipeline.Setup(options);
 
                 SqsWolverineSetup.ConfigureSqsQueues(options, builder.Configuration);
                 PostgresWolverineSetup.ConfigureQueues(options, wolverineSchema, builder.Configuration);

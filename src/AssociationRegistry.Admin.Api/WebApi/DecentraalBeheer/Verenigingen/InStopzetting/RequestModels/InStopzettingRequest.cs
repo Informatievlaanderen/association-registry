@@ -16,5 +16,5 @@ public class InStopzettingRequest
     [Required]
     public bool InStopzetting { get; set; }
 
-    public UpdateInStopzettingCommand ToCommand(string vCode) => new(vCode, InStopzetting);
+    public UpdateInStopzettingCommand ToCommand(string vCode) => new(VCode.Create(vCode), InStopzetting);
 }

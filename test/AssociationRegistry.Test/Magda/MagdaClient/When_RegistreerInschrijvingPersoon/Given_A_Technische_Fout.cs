@@ -1,12 +1,13 @@
 ﻿namespace AssociationRegistry.Test.Magda.MagdaClient.When_RegistreerInschrijvingPersoon;
 
 using AssociationRegistry.Framework;
-using Hosts.Configuration;
 using AssociationRegistry.Integrations.Magda;
 using AssociationRegistry.Magda.Kbo;
-using Common.Configuration;
+using AssociationRegistry.Test.Common.AutoFixture;
 using AutoFixture;
+using Common.Configuration;
 using FluentAssertions;
+using Hosts.Configuration;
 using Integrations.Magda.Onderneming;
 using Integrations.Magda.Shared.Exceptions;
 using Integrations.Magda.Shared.Models;
@@ -17,7 +18,7 @@ using Xunit;
 
 public class Given_A_Technische_Fout
 {
-    private readonly Fixture _fixture = new();
+    private readonly Fixture _fixture = new Fixture().CustomizeDomain();
 
     [Fact]
     public async Task Then_It_Returns_RegistreerInschrijvingResponseBody()
@@ -27,12 +28,9 @@ public class Given_A_Technische_Fout
         var aanroependeFunctie = AanroependeFunctie.RegistreerVerenigingMetRechtspersoonlijkheid;
         var magdaClient = MagdaClientTestSetup.CreateMagdaClient(_fixture, commandMetadata, insz);
 
-        var magdaException = await Assert.ThrowsAsync<MagdaException>(() => magdaClient.RegistreerInschrijvingPersoon(insz,
-                                                                          aanroependeFunctie,
-                                                                          commandMetadata,
-                                                                          CancellationToken.None));
-
-
+        var magdaException = await Assert.ThrowsAsync<MagdaException>(() =>
+            magdaClient.RegistreerInschrijvingPersoon(insz, aanroependeFunctie, commandMetadata, CancellationToken.None)
+        );
 
         magdaException.Message.Should().Be("Magda fouten: Er heeft zich een technisch probleem voorgedaan");
     }
