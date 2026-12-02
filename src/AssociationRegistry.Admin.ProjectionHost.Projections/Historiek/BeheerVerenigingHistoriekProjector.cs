@@ -1020,6 +1020,14 @@ public class BeheerVerenigingHistoriekProjector
     }
 
     public static void Apply(
+        IEvent<KoepelstatusWerdTerugGezetNaarOnbekend> @event,
+        BeheerVerenigingHistoriekDocument document
+    )
+    {
+        AddHistoriekEntry(@event, @event.Data, document, "Koepelstatus werd teruggezet naar onbekend.");
+    }
+
+    public static void Apply(
         IEvent<KoepelPrivacyverklaringWerdGeaccepteerd> @event,
         BeheerVerenigingHistoriekDocument document
     )

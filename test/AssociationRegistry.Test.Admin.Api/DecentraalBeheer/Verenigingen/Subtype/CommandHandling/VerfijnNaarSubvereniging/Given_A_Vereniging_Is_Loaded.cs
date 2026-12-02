@@ -29,7 +29,8 @@ public class Given_A_Vereniging_Is_Loaded
 
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             scenario.VCode,
-            new SubverenigingVanDto(rechtspersoonScenario.VCode, null, null)
+            new SubverenigingVanDto(rechtspersoonScenario.VCode, null, null),
+            HandelendeKoepel.Create(rechtspersoonScenario.VCode, rechtspersoonScenario.VCode)
         );
 
         // we don't care if it throws, we want to check if the vereniging is correctly loaded

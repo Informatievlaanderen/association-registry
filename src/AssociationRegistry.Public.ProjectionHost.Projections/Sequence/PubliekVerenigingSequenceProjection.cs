@@ -542,6 +542,11 @@ public partial class PubliekVerenigingSequenceProjection
     ) => UpdateVersion(e, doc);
 
     public PubliekVerenigingSequenceDocument Apply(
+        IEvent<KoepelstatusWerdTerugGezetNaarOnbekend> e,
+        PubliekVerenigingSequenceDocument doc
+    ) => UpdateVersion(e, doc);
+
+    public PubliekVerenigingSequenceDocument Apply(
         IEvent<KoepelPrivacyverklaringWerdGeaccepteerd> e,
         PubliekVerenigingSequenceDocument doc
     ) => UpdateVersion(e, doc);

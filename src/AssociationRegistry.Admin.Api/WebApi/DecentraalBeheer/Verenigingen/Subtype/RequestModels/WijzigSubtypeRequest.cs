@@ -1,10 +1,10 @@
 ﻿namespace AssociationRegistry.Admin.Api.WebApi.Verenigingen.Subtype.RequestModels;
 
+using System.Runtime.Serialization;
 using AssociationRegistry.Vereniging;
 using CommandHandling.DecentraalBeheer.Acties.Subtype;
 using DecentraalBeheer.Vereniging;
 using DecentraalBeheer.Vereniging.Subtypes.Subvereniging;
-using System.Runtime.Serialization;
 
 [DataContract]
 public class WijzigSubtypeRequest
@@ -41,17 +41,28 @@ public class WijzigSubtypeRequest
     [DataMember(EmitDefaultValue = false)]
     public string? Beschrijving { get; set; }
 
-    public VerfijnSubtypeNaarFeitelijkeVerenigingCommand ToVerfijnSubtypeNaarFeitelijkeVerenigingCommand(string vCodeAsString)
-        => new(VCode.Create(vCodeAsString));
+    public VerfijnSubtypeNaarFeitelijkeVerenigingCommand ToVerfijnSubtypeNaarFeitelijkeVerenigingCommand(
+        string vCodeAsString
+    ) => new(VCode.Create(vCodeAsString));
 
-    public ZetSubtypeTerugNaarNietBepaaldCommand ToZetSubtypeTerugNaarNietBepaaldCommand(string vCodeAsString)
-        => new(VCode.Create(vCodeAsString));
+    public ZetSubtypeTerugNaarNietBepaaldCommand ToZetSubtypeTerugNaarNietBepaaldCommand(string vCodeAsString) =>
+        new(VCode.Create(vCodeAsString));
 
-    public VerfijnSubtypeNaarSubverenigingCommand ToWijzigSubtypeCommand(string vCodeAsString)
-        => new(
+    /// <summary>
+    ///     The value objects check the input before anything is loaded: vr-namens must be the koepel in andereVereniging.
+    /// </summary>
+    public VerfijnSubtypeNaarSubverenigingCommand ToWijzigSubtypeCommand(string vCodeAsString, VCode namens)
+    {
+        var andereVereniging = AndereVereniging is null ? null : VCode.Create(AndereVereniging);
+
+        return new(
             VCode.Create(vCodeAsString),
             new SubverenigingVanDto(
-                AndereVereniging is null ? null : VCode.Create(AndereVereniging!),
+                andereVereniging,
                 Identificatie is null ? null : SubverenigingIdentificatie.Create(Identificatie),
-                Beschrijving is null ? null : SubverenigingBeschrijving.Create(Beschrijving)));
+                Beschrijving is null ? null : SubverenigingBeschrijving.Create(Beschrijving)
+            ),
+            HandelendeKoepel.Create(namens, andereVereniging)
+        );
+    }
 }

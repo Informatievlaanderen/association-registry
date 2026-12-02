@@ -602,7 +602,7 @@ public static class EventFactory
     public static VerenigingWerdGeidentificeerdAlsGeenKoepel VerenigingWerdGeidentificeerdAlsGeenKoepel(VCode vCode) =>
         new(vCode.Value);
 
-    public static KoepelstatusWerdTerugGezetNaarNietBepaald KoepelstatusWerdTerugGezetNaarNietBepaald(VCode vCode) =>
+    public static KoepelstatusWerdTerugGezetNaarOnbekend KoepelstatusWerdTerugGezetNaarOnbekend(VCode vCode) =>
         new(vCode.Value);
 
     public static KoepelPrivacyverklaringWerdGeaccepteerd KoepelPrivacyverklaringWerdGeaccepteerd(VCode vCode) =>

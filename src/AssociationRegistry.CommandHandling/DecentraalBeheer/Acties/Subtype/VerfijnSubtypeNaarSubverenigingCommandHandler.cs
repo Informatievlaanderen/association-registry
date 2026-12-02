@@ -21,37 +21,38 @@ public class VerfijnSubtypeNaarSubverenigingCommandHandler
         CancellationToken cancellationToken = default
     )
     {
-        var vereniging = await _aggregateSession.Load<Vereniging>(
-            VCode.Create(envelope.Command.VCode),
-            envelope.Metadata
-        );
+        var command = envelope.Command;
 
-        if (envelope.Command.SubverenigingVan.AndereVereniging is not null)
+        var vereniging = await _aggregateSession.Load<Vereniging>(VCode.Create(command.VCode), envelope.Metadata);
+
+        VerenigingMetRechtspersoonlijkheid? koepel = null;
+
+        if (command.SubverenigingVan.AndereVereniging is not null)
         {
-            try
-            {
-                var verenigingMetRechtspersoonlijkheid =
-                    await _aggregateSession.Load<VerenigingMetRechtspersoonlijkheid>(
-                        VCode.Create(envelope.Command.SubverenigingVan.AndereVereniging),
-                        envelope.Metadata
-                    );
-
-                envelope.Command.SubverenigingVan.AndereVerenigingNaam = verenigingMetRechtspersoonlijkheid.Naam;
-            }
-            catch (VerenigingIsVerwijderd)
-            {
-                throw new AndereVerenigingIsVerwijderd();
-            }
-            catch (ActieIsNietToegestaanVoorVerenigingstype e)
-            {
-                throw new ActieIsNietToegestaanVoorAndereVerenigingVerenigingstype();
-            }
+            koepel = await LoadKoepel(command.SubverenigingVan.AndereVereniging, envelope.Metadata);
+            command.SubverenigingVan.AndereVerenigingNaam = koepel.Naam;
         }
 
-        vereniging.VerfijnNaarSubvereniging(envelope.Command.SubverenigingVan);
+        vereniging.VerfijnNaarSubvereniging(command.SubverenigingVan, command.HandelendeKoepel, koepel);
 
         var result = await _aggregateSession.Save(vereniging, envelope.Metadata, cancellationToken);
 
-        return CommandResult.Create(VCode.Create(envelope.Command.VCode), result);
+        return CommandResult.Create(VCode.Create(command.VCode), result);
+    }
+
+    private async Task<VerenigingMetRechtspersoonlijkheid> LoadKoepel(VCode vCode, CommandMetadata metadata)
+    {
+        try
+        {
+            return await _aggregateSession.Load<VerenigingMetRechtspersoonlijkheid>(vCode, metadata);
+        }
+        catch (VerenigingIsVerwijderd)
+        {
+            throw new AndereVerenigingIsVerwijderd();
+        }
+        catch (ActieIsNietToegestaanVoorVerenigingstype)
+        {
+            throw new ActieIsNietToegestaanVoorAndereVerenigingVerenigingstype();
+        }
     }
 }

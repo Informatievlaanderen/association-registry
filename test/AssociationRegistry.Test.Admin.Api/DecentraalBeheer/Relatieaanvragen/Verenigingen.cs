@@ -20,6 +20,10 @@ public static class Verenigingen
     public static VerenigingState GeenKoepel(VCode vCode) =>
         KboVereniging(vCode).Apply(new VerenigingWerdGeidentificeerdAlsGeenKoepel(vCode.Value));
 
+    public static VerenigingState OnbekendOfHetEenKoepelIs(VCode vCode) =>
+        KboVereniging(vCode).Apply(new KoepelstatusWerdTerugGezetNaarOnbekend(vCode.Value));
+
+    /// <summary>A KBO-vereniging as it is registered: its koepelstatus is NietBepaald.</summary>
     public static VerenigingState KboVereniging(VCode vCode) =>
         new VerenigingState().Apply(
             Fixture.Create<VerenigingMetRechtspersoonlijkheidWerdGeregistreerd>() with

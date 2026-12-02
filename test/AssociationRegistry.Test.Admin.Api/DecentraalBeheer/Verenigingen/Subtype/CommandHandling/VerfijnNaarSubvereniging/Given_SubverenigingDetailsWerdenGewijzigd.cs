@@ -69,11 +69,16 @@ public class Given_SubverenigingDetailsWerdenGewijzigd
     public async ValueTask With_The_Same_Koepel_Then_Nothing()
     {
         var aggregateSessionMock = new MultipleVerenigingAggregateSessionMock(_state);
-        aggregateSessionMock.WithVereniging(_koepelScenario.GetVerenigingState());
+        aggregateSessionMock.WithVereniging(
+            _koepelScenario
+                .GetVerenigingState()
+                .Apply(new VerenigingWerdGeidentificeerdAlsKoepel(_koepelScenario.VCode))
+        );
 
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
-            new SubverenigingVanDto(_koepelScenario.VCode, null, null)
+            new SubverenigingVanDto(_koepelScenario.VCode, null, null),
+            HandelendeKoepel.Create(_koepelScenario.VCode, _koepelScenario.VCode)
         );
 
         await new VerfijnSubtypeNaarSubverenigingCommandHandler(aggregateSessionMock).Handle(

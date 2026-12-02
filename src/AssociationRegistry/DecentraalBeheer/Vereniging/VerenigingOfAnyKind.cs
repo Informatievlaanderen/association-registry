@@ -973,9 +973,12 @@ public class VerenigingOfAnyKind : VerenigingsBase, IHydrate<VerenigingState>
     /// Een veld dat <c>null</c> is, blijft ongewijzigd.
     /// Enkel een vereniging met rechtspersoonlijkheid kan koepel zijn, en enkel een koepel kan de privacyverklaring accepteren.
     /// Wie geen koepel (meer) is, verliest automatisch de acceptatie van de privacyverklaring.
+    /// NietBepaald is enkel de beginwaarde: terugzetten kan enkel naar Onbekend.
     /// </summary>
     public void WijzigKoepelgegevens(Koepelstatus? koepelstatus, bool? privacyVerklaringGeaccepteerd)
     {
+        Throw<KoepelstatusKanNietNaarNietBepaaldGewijzigdWorden>.If(koepelstatus is { IsNietBepaald: true });
+
         var huidigeKoepelgegevens = State.Koepelgegevens;
         var nieuweKoepelstatus = koepelstatus ?? huidigeKoepelgegevens.Koepelstatus;
 
@@ -1012,6 +1015,6 @@ public class VerenigingOfAnyKind : VerenigingsBase, IHydrate<VerenigingState>
         if (nieuweKoepelstatus.IsGeenKoepel)
             return EventFactory.VerenigingWerdGeidentificeerdAlsGeenKoepel(VCode);
 
-        return EventFactory.KoepelstatusWerdTerugGezetNaarNietBepaald(VCode);
+        return EventFactory.KoepelstatusWerdTerugGezetNaarOnbekend(VCode);
     }
 }

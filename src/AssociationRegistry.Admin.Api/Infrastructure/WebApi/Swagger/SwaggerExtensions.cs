@@ -111,6 +111,7 @@ Bij het opvragen van deze verenigingen zonder de v2-header, worden echter nog st
                 options.OperationFilter<AppendAuthorizeToSummaryOperationFilter>();
                 options.OperationFilter<AppendCorrelationIdToHeaders>();
                 options.OperationFilter<AppendInitiatorToHeaders>();
+                options.DocumentFilter<RemoveUnusedTagsDocumentFilter>();
 
                 options.OrderActionsBy(a => $"{a.RelativePath}.{a.HttpMethod}");
 

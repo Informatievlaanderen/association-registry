@@ -35,7 +35,7 @@ public abstract class Relatieaanvraag
 
     /// <summary>
     ///     The partijen were checked by their value object, before the verenigingen were loaded. Then the koepel, and the
-    ///     rules of the type of relatieaanvraag.
+    ///     rules of the type of relatieaanvraag. A koepel that asks the relatie itself must be identified as koepel.
     /// </summary>
     public static async Task<Relatieaanvraag> DienIn(
         Partijen partijen,
@@ -49,7 +49,10 @@ public abstract class Relatieaanvraag
         IClock clock
     )
     {
-        var beoogdeKoepel = BeoogdeKoepel.Create(koepel.CurrentState);
+        var beoogdeKoepel =
+            partijen.AangevraagdDoor == partijen.KoepelVCode
+                ? BeoogdeKoepel.Create(koepel.CurrentState)
+                : BeoogdeKoepel.CreateAlsOntvanger(koepel.CurrentState);
 
         return relatieType.IsSubvereniging
             ? await Subverenigingsaanvraag.Create(
