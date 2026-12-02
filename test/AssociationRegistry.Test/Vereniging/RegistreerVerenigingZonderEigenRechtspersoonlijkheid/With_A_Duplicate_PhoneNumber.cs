@@ -87,7 +87,8 @@ public class With_A_Duplicate_PhoneNumber
                 false,
                 string.Empty,
                 vCodeService,
-                clock: new ClockStub(DateTime.Today)
+                clock: new ClockStub(DateTime.Today),
+                geregistreerdNamens: null
             )
         );
     }

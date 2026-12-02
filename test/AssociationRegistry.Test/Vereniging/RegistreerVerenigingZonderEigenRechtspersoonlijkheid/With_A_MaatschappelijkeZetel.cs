@@ -36,7 +36,8 @@ public class With_A_MaatschappelijkeZetel
                 potentialDuplicatesSkipped: false,
                 bevestigingsToken: string.Empty,
                 new StubVCodeService(VCode.Create(1001)),
-                new ClockStub(DateTime.Today)
+                new ClockStub(DateTime.Today),
+                geregistreerdNamens: null
             )
         );
     }

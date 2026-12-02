@@ -44,7 +44,8 @@ public static class NamensMachtigingMiddleware
         NamensMachtiging.Create(handelendeVereniging, vereniging, clock.Today);
     }
 
-    private static async Task<VerenigingOfAnyKind> LoadNamens(
+    /// <summary>Loads the vereniging from vr-namens: an unknown, verwijderde or dubbele vereniging cannot act.</summary>
+    internal static async Task<VerenigingOfAnyKind> LoadNamens(
         IAggregateSession aggregateSession,
         VCode namens,
         CommandMetadata metadata

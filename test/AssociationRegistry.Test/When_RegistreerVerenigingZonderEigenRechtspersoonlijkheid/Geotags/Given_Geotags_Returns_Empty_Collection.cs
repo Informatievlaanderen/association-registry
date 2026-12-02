@@ -50,7 +50,8 @@ public class Given_Geotags_Returns_Empty_Collection
             false,
             string.Empty,
             new StubVCodeService(vCode),
-            clock
+            clock,
+            geregistreerdNamens: null
         );
 
         await vereniging.BerekenGeotags(geotagsService.Object);

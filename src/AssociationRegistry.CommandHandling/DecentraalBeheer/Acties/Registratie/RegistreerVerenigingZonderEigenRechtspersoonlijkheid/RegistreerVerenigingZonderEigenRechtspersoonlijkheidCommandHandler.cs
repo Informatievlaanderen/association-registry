@@ -92,7 +92,8 @@ public class RegistreerVerenigingZonderEigenRechtspersoonlijkheidCommandHandler
             potentialDuplicates.PotentialDuplicatesSkipped,
             potentialDuplicates.Bevestigingstoken,
             _vCodeService,
-            _clock
+            _clock,
+            message.Metadata.Namens
         );
 
         var (metAdresId, zonderAdresId) = vereniging.GeefLocatiesMetEnZonderAdresId();
