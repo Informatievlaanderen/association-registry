@@ -30,7 +30,8 @@ public class Vereniging : VerenigingsBase, IHydrate<VerenigingState>
         bool potentialDuplicatesSkipped,
         string bevestigingsToken,
         IVCodeService vCodeService,
-        IClock clock
+        IClock clock,
+        VCode? geregistreerdNamens
     )
     {
         Throw<StartdatumMagNietInToekomstZijn>.If(registratieData.Startdatum?.IsInFutureOf(clock.Today) ?? false);
@@ -66,7 +67,8 @@ public class Vereniging : VerenigingsBase, IHydrate<VerenigingState>
                 ToEventBankrekeningnummers(toegevoegdeBankrekeningnummers),
                 potentialDuplicatesSkipped
                     ? Registratiedata.DuplicatieInfo.BevestigdGeenDuplicaat(bevestigingsToken)
-                    : Registratiedata.DuplicatieInfo.GeenDuplicaten
+                    : Registratiedata.DuplicatieInfo.GeenDuplicaten,
+                geregistreerdNamens?.Value
             )
         );
 

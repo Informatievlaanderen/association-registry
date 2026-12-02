@@ -3,6 +3,10 @@
 using System.Runtime.Serialization;
 using Vereniging.Bronnen;
 
+/// <param name="GeregistreerdNamens">
+///     The vereniging from vr-namens on whose behalf this vereniging was registered; null without vr-namens and for
+///     events from before vr-namens was stored.
+/// </param>
 public record VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerdZonderPersoonsgegevens(
     string VCode,
     string Naam,
@@ -16,7 +20,8 @@ public record VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerdZonderP
     Registratiedata.VertegenwoordigerZonderPersoonsgegevens[] Vertegenwoordigers,
     Registratiedata.HoofdactiviteitVerenigingsloket[] HoofdactiviteitenVerenigingsloket,
     Registratiedata.BankrekeningnummerZonderPersoonsgegevens[]? Bankrekeningnummers,
-    Registratiedata.DuplicatieInfo? DuplicatieInfo
+    Registratiedata.DuplicatieInfo? DuplicatieInfo,
+    string? GeregistreerdNamens = null
 ) : IEvent, IVerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerdZonderPersoonsgegevens
 {
     [IgnoreDataMember]
@@ -37,7 +42,8 @@ public record VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd(
     Registratiedata.Vertegenwoordiger[] Vertegenwoordigers,
     Registratiedata.HoofdactiviteitVerenigingsloket[] HoofdactiviteitenVerenigingsloket,
     Registratiedata.Bankrekeningnummer[] Bankrekeningnummers,
-    Registratiedata.DuplicatieInfo? DuplicatieInfo
+    Registratiedata.DuplicatieInfo? DuplicatieInfo,
+    string? GeregistreerdNamens = null
 ) : IEvent, IVerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd
 {
     [IgnoreDataMember]
@@ -57,7 +63,8 @@ public record VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd(
         builder.Append($"Vertegenwoordigers = {Vertegenwoordigers.Length} items, ");
         builder.Append($"HoofdactiviteitenVerenigingsloket = {HoofdactiviteitenVerenigingsloket.Length} items, ");
         builder.Append($"Bankrekeningnummers = {Bankrekeningnummers.Length} items, ");
-        builder.Append($"DuplicatieInfo = {DuplicatieInfo}");
+        builder.Append($"DuplicatieInfo = {DuplicatieInfo}, ");
+        builder.Append($"GeregistreerdNamens = {GeregistreerdNamens}");
         return true;
     }
 }

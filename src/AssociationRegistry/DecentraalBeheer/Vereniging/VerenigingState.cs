@@ -61,6 +61,13 @@ public record VerenigingState : IHasVersion
     public bool IsErkend { get; set; }
     public bool InStopzetting { get; set; }
     public Koepelgegevens Koepelgegevens { get; init; } = Koepelgegevens.Default;
+
+    /// <summary>
+    ///     The vereniging from vr-namens on whose behalf this vereniging was registered; null when a beheerder registered
+    ///     it, or when it was registered before vr-namens was stored.
+    /// </summary>
+    public VCode? GeregistreerdNamens { get; private init; }
+
     public bool IsVerwijderd { get; set; }
     public bool IsAuthentiekeVereniging => CorresponderendeVCodes.Length != 0;
     public string[] CorresponderendeVCodes { get; set; } = [];
@@ -256,6 +263,9 @@ public record VerenigingState : IHasVersion
             ),
             Werkingsgebieden = Werkingsgebieden.NietBepaald,
             VerenigingStatus = new VerenigingStatus.StatusActief(),
+            GeregistreerdNamens = string.IsNullOrEmpty(@event.GeregistreerdNamens)
+                ? null
+                : VCode.Hydrate(@event.GeregistreerdNamens),
         };
 
     public VerenigingState Apply(VerenigingMetRechtspersoonlijkheidWerdGeregistreerd @event) =>

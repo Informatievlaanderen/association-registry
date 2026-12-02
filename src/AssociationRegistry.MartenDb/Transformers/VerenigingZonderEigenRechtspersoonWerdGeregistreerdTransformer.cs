@@ -52,7 +52,8 @@ public class VerenigingZonderEigenRechtspersoonWerdGeregistreerdTransformer : IP
             vertegenwoordigersZonderPersoonsgegevens.ToArray(),
             originalEvent.HoofdactiviteitenVerenigingsloket,
             bankrekeningnummerZonderPersoonsgegevens.ToArray(),
-            originalEvent.DuplicatieInfo
+            originalEvent.DuplicatieInfo,
+            originalEvent.GeregistreerdNamens
         );
 
         return new EventTransformationResult(transformedEvent, extractedPersoonsgegevens.ToArray());
