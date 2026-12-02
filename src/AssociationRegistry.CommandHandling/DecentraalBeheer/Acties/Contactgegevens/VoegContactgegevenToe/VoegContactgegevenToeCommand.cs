@@ -1,5 +1,6 @@
 ﻿namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Contactgegevens.VoegContactgegevenToe;
 
+using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 
-public record VoegContactgegevenToeCommand(VCode VCode, Contactgegeven Contactgegeven);
+public record VoegContactgegevenToeCommand(VCode VCode, Contactgegeven Contactgegeven) : ITargetsVereniging;

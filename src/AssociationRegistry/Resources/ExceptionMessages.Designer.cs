@@ -1499,6 +1499,15 @@ namespace AssociationRegistry.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to De vereniging in vr-namens is niet gemachtigd om deze vereniging te beheren..
+        /// </summary>
+        public static string NamensIsNietGemachtigdVoorVereniging {
+            get {
+                return ResourceManager.GetString("NamensIsNietGemachtigdVoorVereniging", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to De beoogde koepel is als geen koepel geïdentificeerd..
         /// </summary>
         public static string BeoogdeKoepelIsAlsGeenKoepelGeidentificeerd {

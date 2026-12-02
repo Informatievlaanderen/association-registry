@@ -247,6 +247,9 @@ public class EventStore : IEventStore
         _session.SetHeader(key: MetadataHeaderNames.Tijdstip, InstantPattern.General.Format(metadata.Tijdstip));
         _session.CorrelationId = metadata.CorrelationId.ToString();
 
+        if (metadata.Namens is not null)
+            _session.SetHeader(key: MetadataHeaderNames.Namens, value: metadata.Namens.Value);
+
         if (metadata.AdditionalMetadata != null)
             foreach (var item in metadata.AdditionalMetadata.Items)
             {

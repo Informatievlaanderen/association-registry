@@ -1,0 +1,44 @@
+namespace AssociationRegistry.DecentraalBeheer.Vereniging.Koepels;
+
+using Exceptions;
+using Framework;
+
+/// <summary>
+///     The vereniging from vr-namens may act on a vereniging when it is that vereniging, or when it is its koepel:
+///     identified as koepel, with an accepted privacyverklaring, and the vereniging is its subvereniging or has a
+///     lidmaatschap with it that runs today.
+/// </summary>
+public sealed class NamensMachtiging
+{
+    private NamensMachtiging(VCode namens, VCode vereniging)
+    {
+        Namens = namens;
+        Vereniging = vereniging;
+    }
+
+    public VCode Namens { get; }
+    public VCode Vereniging { get; }
+
+    /// <param name="namens">The vereniging from vr-namens.</param>
+    /// <param name="vereniging">The vereniging the command changes.</param>
+    public static NamensMachtiging Create(VerenigingsBase namens, VerenigingsBase vereniging, DateOnly vandaag) =>
+        Create(namens.CurrentState, vereniging.CurrentState, vandaag);
+
+    public static NamensMachtiging Create(VerenigingState namens, VerenigingState vereniging, DateOnly vandaag)
+    {
+        if (namens.VCode == vereniging.VCode)
+            return new NamensMachtiging(namens.VCode, vereniging.VCode);
+
+        Throw<NamensIsNietGemachtigdVoorVereniging>.IfNot(namens.Koepelgegevens.Koepelstatus.IsKoepel);
+        Throw<NamensIsNietGemachtigdVoorVereniging>.IfNot(namens.Koepelgegevens.PrivacyVerklaringGeaccepteerd);
+        Throw<NamensIsNietGemachtigdVoorVereniging>.IfNot(IsLidOfSubverenigingVan(vereniging, namens.VCode, vandaag));
+
+        return new NamensMachtiging(namens.VCode, vereniging.VCode);
+    }
+
+    private static bool IsLidOfSubverenigingVan(VerenigingState vereniging, VCode koepel, DateOnly vandaag) =>
+        vereniging.Verenigingssubtype?.IsSubverenigingVan(koepel) == true
+        || vereniging.Lidmaatschappen.Any(lidmaatschap =>
+            lidmaatschap.AndereVereniging == koepel && lidmaatschap.Geldigheidsperiode.OverlapsWith(vandaag)
+        );
+}

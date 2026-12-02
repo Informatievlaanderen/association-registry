@@ -1,8 +1,6 @@
 ﻿namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Lidmaatschappen.WijzigLidmaatschap;
 
+using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 
-public record WijzigLidmaatschapCommand(
-    VCode VCode,
-    TeWijzigenLidmaatschap Lidmaatschap);
-
+public record WijzigLidmaatschapCommand(VCode VCode, TeWijzigenLidmaatschap Lidmaatschap) : ITargetsVereniging;

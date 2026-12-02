@@ -1,9 +1,10 @@
 ﻿namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Erkenningen.RegistreerErkenning;
 
+using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Erkenningen;
 
-public record RegistreerErkenningCommand(VCode VCode, TeRegistrerenErkenning Erkenning)
+public record RegistreerErkenningCommand(VCode VCode, TeRegistrerenErkenning Erkenning) : ITargetsVereniging
 {
     protected virtual bool PrintMembers(System.Text.StringBuilder builder)
     {

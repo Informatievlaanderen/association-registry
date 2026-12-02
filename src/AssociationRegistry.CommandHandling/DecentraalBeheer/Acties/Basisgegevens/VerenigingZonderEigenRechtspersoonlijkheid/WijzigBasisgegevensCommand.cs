@@ -12,4 +12,5 @@ public record WijzigBasisgegevensCommand(
     Doelgroep? Doelgroep = null,
     HoofdactiviteitVerenigingsloket[]? HoofdactiviteitenVerenigingsloket = null,
     Werkingsgebied[]? Werkingsgebieden = null,
-    bool? IsUitgeschrevenUitPubliekeDatastroom = null);
+    bool? IsUitgeschrevenUitPubliekeDatastroom = null
+) : Middleware.ITargetsVereniging;

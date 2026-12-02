@@ -1,9 +1,10 @@
 ﻿namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Erkenningen.WijzigErkenning;
 
+using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Erkenningen;
 
-public record WijzigErkenningCommand(VCode VCode, TeWijzigenErkenning Erkenning)
+public record WijzigErkenningCommand(VCode VCode, TeWijzigenErkenning Erkenning) : ITargetsVereniging
 {
     protected virtual bool PrintMembers(System.Text.StringBuilder builder)
     {

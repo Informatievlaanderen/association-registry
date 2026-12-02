@@ -378,6 +378,7 @@ public class Program
                 new BadHttpRequestExceptionHandler(problemDetailsHelper),
                 new CouldNotParseRequestExceptionHandler(problemDetailsHelper),
                 new UnexpectedAggregateVersionExceptionHandler(problemDetailsHelper),
+                new NamensIsNietGemachtigdExceptionHandler(problemDetailsHelper),
                 new JsonReaderExceptionHandler(problemDetailsHelper),
             },
             problemDetailsHelper: problemDetailsHelper

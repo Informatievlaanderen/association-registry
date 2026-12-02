@@ -1,5 +1,6 @@
 ﻿namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Dubbelbeheer.Commands.CorrigeerMarkeringAlsDubbelVan;
 
+using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 
-public record CorrigeerMarkeringAlsDubbelVanCommand(VCode VCode);
+public record CorrigeerMarkeringAlsDubbelVanCommand(VCode VCode) : ITargetsVereniging;

@@ -1,6 +1,9 @@
 ﻿namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.InStopzetting.UpdateInStopzetting;
 
-public record UpdateInStopzettingCommand(string VCode, bool InStopzetting)
+using AssociationRegistry.DecentraalBeheer.Vereniging;
+using Middleware;
+
+public record UpdateInStopzettingCommand(VCode VCode, bool InStopzetting) : ITargetsVereniging
 {
     protected virtual bool PrintMembers(System.Text.StringBuilder builder)
     {

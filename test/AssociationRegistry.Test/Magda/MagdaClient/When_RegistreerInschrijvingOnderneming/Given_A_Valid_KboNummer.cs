@@ -1,16 +1,17 @@
 ﻿namespace AssociationRegistry.Test.Magda.MagdaClient.When_RegistreerInschrijvingOnderneming;
 
 using AssociationRegistry.Framework;
-using Hosts.Configuration;
-using Hosts.Configuration.ConfigurationBindings;
 using AssociationRegistry.Integrations.Magda;
 using AssociationRegistry.Integrations.Magda.Repertorium.RegistreerInschrijving0201;
 using AssociationRegistry.Magda.Kbo;
-using Common.Configuration;
-using Framework;
+using AssociationRegistry.Test.Common.AutoFixture;
 using AutoFixture;
+using Common.Configuration;
 using FluentAssertions;
 using FluentAssertions.Execution;
+using Framework;
+using Hosts.Configuration;
+using Hosts.Configuration.ConfigurationBindings;
 using Integrations.Magda.Onderneming;
 using Integrations.Magda.Shared.Models;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -20,7 +21,7 @@ using Xunit;
 public class Given_A_Valid_KboNummer
 {
     private const string KboNummer = "0442528054";
-    private readonly Fixture _fixture = new();
+    private readonly Fixture _fixture = new Fixture().CustomizeDomain();
 
     [IgnoreMagdaTestsTheory]
     [MemberData(nameof(GetData))]
@@ -30,7 +31,12 @@ public class Given_A_Valid_KboNummer
         var aanroependeFunctie = AanroependeFunctie.RegistreerVerenigingMetRechtspersoonlijkheid;
         var magdaClient = MagdaClientTestSetup.CreateMagdaClient(_fixture, commandMetadata, KboNummer);
 
-        var response = await magdaClient.RegistreerInschrijvingOnderneming(KboNummer, aanroependeFunctie, commandMetadata, CancellationToken.None);
+        var response = await magdaClient.RegistreerInschrijvingOnderneming(
+            KboNummer,
+            aanroependeFunctie,
+            commandMetadata,
+            CancellationToken.None
+        );
 
         using (new AssertionScope())
         {
@@ -51,9 +57,6 @@ public class Given_A_Valid_KboNummer
             ConfigurationHelper.GetConfiguration().GetMagdaOptionsSection("WiremockMagdaOptions"),
         };
 
-        yield return new object[]
-        {
-            ConfigurationHelper.GetConfiguration().GetMagdaOptionsSection("LiveMagdaOptions"),
-        };
+        yield return new object[] { ConfigurationHelper.GetConfiguration().GetMagdaOptionsSection("LiveMagdaOptions") };
     }
 }

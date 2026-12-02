@@ -4,6 +4,7 @@ using AssociationRegistry.Framework;
 using AssociationRegistry.Hosts.Configuration;
 using AssociationRegistry.Integrations.Magda;
 using AssociationRegistry.Magda.Kbo;
+using AssociationRegistry.Test.Common.AutoFixture;
 using AssociationRegistry.Test.Common.Configuration;
 using AutoFixture;
 using FluentAssertions;
@@ -17,7 +18,7 @@ using ResultaatEnumType = Integrations.Magda.Repertorium.RegistreerInschrijving0
 
 public class Given_A_Persoon
 {
-    private readonly Fixture _fixture = new();
+    private readonly Fixture _fixture = new Fixture().CustomizeDomain();
 
     [Fact]
     public async Task Then_It_Returns_ResponsePersoonsBody()

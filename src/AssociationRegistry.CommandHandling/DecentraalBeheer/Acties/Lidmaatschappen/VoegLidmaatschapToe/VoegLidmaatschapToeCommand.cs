@@ -1,8 +1,6 @@
 ﻿namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Lidmaatschappen.VoegLidmaatschapToe;
 
+using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 
-public record VoegLidmaatschapToeCommand(
-    VCode VCode,
-    ToeTeVoegenLidmaatschap Lidmaatschap);
-
+public record VoegLidmaatschapToeCommand(VCode VCode, ToeTeVoegenLidmaatschap Lidmaatschap) : ITargetsVereniging;

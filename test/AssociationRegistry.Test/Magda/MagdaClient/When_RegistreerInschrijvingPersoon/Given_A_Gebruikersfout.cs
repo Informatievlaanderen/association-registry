@@ -2,6 +2,7 @@
 
 using AssociationRegistry.Framework;
 using AssociationRegistry.Magda.Kbo;
+using AssociationRegistry.Test.Common.AutoFixture;
 using AutoFixture;
 using DecentraalBeheer.Vereniging.Exceptions;
 using FluentAssertions;
@@ -10,7 +11,7 @@ using Xunit;
 
 public class Given_A_Gebruikersfout
 {
-    private readonly Fixture _fixture = new();
+    private readonly Fixture _fixture = new Fixture().CustomizeDomain();
 
     [Theory]
     [InlineData("0725459040")]
@@ -24,12 +25,10 @@ public class Given_A_Gebruikersfout
         var aanroependeFunctie = AanroependeFunctie.RegistreerVerenigingMetRechtspersoonlijkheid;
         var magdaClient = MagdaClientTestSetup.CreateMagdaClient(_fixture, commandMetadata, insz);
 
-        var exception = await Assert.ThrowsAsync<EenOfMeerdereInszWaardenKunnenNietGevalideerdWordenBijKsz>(() => magdaClient.RegistreerInschrijvingPersoon(insz,
-                                                                     aanroependeFunctie,
-                                                                     commandMetadata,
-                                                                     CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<EenOfMeerdereInszWaardenKunnenNietGevalideerdWordenBijKsz>(() =>
+            magdaClient.RegistreerInschrijvingPersoon(insz, aanroependeFunctie, commandMetadata, CancellationToken.None)
+        );
 
         exception.Message.Should().Be(ExceptionMessages.EenOfMeerdereInszWaardenKunnenNietGevalideerdWordenBijKsz);
     }
-
 }

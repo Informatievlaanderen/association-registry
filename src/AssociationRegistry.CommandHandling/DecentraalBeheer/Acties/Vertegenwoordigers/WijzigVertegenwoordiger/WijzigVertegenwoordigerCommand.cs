@@ -1,6 +1,7 @@
 ﻿namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Vertegenwoordigers.WijzigVertegenwoordiger;
 
 using System.Text;
+using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Emails;
 using AssociationRegistry.DecentraalBeheer.Vereniging.SocialMedias;
@@ -9,7 +10,7 @@ using AssociationRegistry.DecentraalBeheer.Vereniging.TelefoonNummers;
 public record WijzigVertegenwoordigerCommand(
     VCode VCode,
     WijzigVertegenwoordigerCommand.CommandVertegenwoordiger Vertegenwoordiger
-)
+) : ITargetsVereniging
 {
     public record CommandVertegenwoordiger(
         int VertegenwoordigerId,
