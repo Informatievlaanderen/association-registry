@@ -496,9 +496,6 @@
   <data name="RelatieaanvraagWerdAlIngetrokken">
     <value>De relatieaanvraag werd al ingetrokken.</value>
   </data>
-  <data name="NamensIsNietDeKoepelVanDeSubvereniging">
-    <value>Enkel de koepel kan een vereniging tot haar subvereniging maken of die subvereniging wijzigen.</value>
-  </data>
   <data name="KoepelstatusKanNietNaarNietBepaaldGewijzigdWorden">
     <value>De koepelstatus kan niet naar '{0}' gewijzigd worden. Gebruik '{1}' om de koepelstatus terug te zetten.</value>
   </data>

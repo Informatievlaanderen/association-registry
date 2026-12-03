@@ -37,7 +37,7 @@ public class Given_The_Vereniging_Is_Already_LidVan_The_Subvereniging
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             scenario.VCode,
             new SubverenigingVanDto(rechtspersoonScenario.VCode, null, null),
-            HandelendeKoepel.Create(rechtspersoonScenario.VCode, rechtspersoonScenario.VCode)
+            HandelendeKoepel: null
         );
 
         var exception = await Assert.ThrowsAnyAsync<VerenigingKanGeenSubverenigingWordenWaarvanZijAlReedsLidIs>(() =>
@@ -69,7 +69,7 @@ public class Given_The_Vereniging_Is_Already_LidVan_The_Subvereniging
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             scenario.VCode,
             new SubverenigingVanDto(rechtspersoonScenario.VCode, null, null),
-            HandelendeKoepel.Create(rechtspersoonScenario.VCode, rechtspersoonScenario.VCode)
+            HandelendeKoepel: null
         );
 
         var exception = await Assert.ThrowsAnyAsync<VerenigingKanGeenSubverenigingWordenWaarvanZijAlReedsLidIs>(() =>

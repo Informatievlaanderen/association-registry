@@ -47,11 +47,13 @@ public class WijzigSubtypeController : ApiController
     ///     Deze aanvullende gegevens kunnen gewijzigd worden via dit endpoint, door opnieuw te
     ///     verfijnen naar subvereniging met de gewijzigde aanvullende gegevens.
     ///
-    ///     Enkel de koepel kan een vereniging tot haar subvereniging maken of die subvereniging wijzigen. Bij het
-    ///     verfijnen naar subvereniging is de `vr-namens` header daarom verplicht en moet die de vCode van de koepel
-    ///     bevatten: de waarde van `andereVereniging`, of zonder `andereVereniging` de koepel waarvan de vereniging
-    ///     al subvereniging is. De vereniging in `andereVereniging` moet als koepel geïdentificeerd zijn: de koepelstatus
-    ///     wordt nooit automatisch gezet.
+    ///     De vereniging in `andereVereniging` moet als koepel geïdentificeerd zijn: de koepelstatus wordt nooit
+    ///     automatisch gezet.
+    ///
+    ///     Met de `vr-namens` header handelt een koepel zelf, en dan moet die header de vCode van de koepel bevatten: de
+    ///     waarde van `andereVereniging`, of zonder `andereVereniging` de koepel waarvan de vereniging al subvereniging is.
+    ///     Een koepel kan enkel een vereniging tot haar subvereniging maken die namens haar geregistreerd werd; een
+    ///     subvereniging die al de hare is, kan ze altijd wijzigen.
     ///
     ///     Na het uitvoeren van deze actie wordt een sequentie teruggegeven via de `VR-Sequence` header.
     ///     Deze waarde kan gebruikt worden in andere endpoints om op te volgen of de aanpassing
@@ -62,7 +64,7 @@ public class WijzigSubtypeController : ApiController
     /// <param name="validator"></param>
     /// <param name="metadataProvider"></param>
     /// <param name="ifMatch">If-Match header met ETag van de laatst gekende versie van de vereniging.</param>
-    /// <param name="namens">De vCode van de koepel. Verplicht bij het verfijnen naar of wijzigen van een subvereniging.</param>
+    /// <param name="namens">De vCode van de koepel die handelt, bij het verfijnen naar of wijzigen van een subvereniging.</param>
     /// <param name="cancellationToken"></param>
     /// <response code="200">Er waren geen wijzigingen.</response>
     /// <response code="202">Het subtype van de vereniging werd aangepast.</response>
@@ -116,11 +118,7 @@ public class WijzigSubtypeController : ApiController
 
         if (gewenstSubtype.IsSubVereniging)
         {
-            return await Handle(
-                request.ToWijzigSubtypeCommand(vCode, VrNamensHeader.Verplicht(namens)),
-                metaData,
-                cancellationToken
-            );
+            return await Handle(request.ToWijzigSubtypeCommand(vCode, metaData.Namens), metaData, cancellationToken);
         }
 
         throw new UnreachableException(
