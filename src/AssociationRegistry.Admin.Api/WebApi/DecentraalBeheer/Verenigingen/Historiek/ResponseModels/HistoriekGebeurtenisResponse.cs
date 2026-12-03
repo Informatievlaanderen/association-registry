@@ -25,4 +25,11 @@ public class HistoriekGebeurtenisResponse
     /// <summary>Het tijdstip waarop de gebeurtenis plaatsvond</summary>
     [DataMember(Name = "tijdstip")]
     public string Tijdstip { get; set; } = null!;
+
+    /// <summary>
+    /// De vCode van de vereniging namens wie de actie gebeurde (de `vr-namens` header).
+    /// Afwezig als een beheerder of een proces de actie deed.
+    /// </summary>
+    [DataMember(Name = "namens", EmitDefaultValue = false)]
+    public string? Namens { get; set; }
 }
