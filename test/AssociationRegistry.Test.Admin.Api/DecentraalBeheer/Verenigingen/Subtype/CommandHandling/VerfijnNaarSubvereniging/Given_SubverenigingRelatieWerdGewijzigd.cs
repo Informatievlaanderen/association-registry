@@ -3,6 +3,7 @@ namespace AssociationRegistry.Test.Admin.Api.DecentraalBeheer.Verenigingen.Subty
 using AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Subtype;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
+using AssociationRegistry.DecentraalBeheer.Vereniging.Koepels.Exceptions;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Subtypes.Subvereniging;
 using AssociationRegistry.Events;
 using AssociationRegistry.Framework;
@@ -49,7 +50,7 @@ public class Given_SubverenigingRelatieWerdGewijzigd
     private VCode HuidigeKoepel => VCode.Create(_relatieWerdGewijzigd.AndereVereniging);
 
     [Fact]
-    public async ValueTask With_Details_Namens_The_Previous_Koepel_Then_Throw_NamensIsNietDeKoepelVanDeSubvereniging()
+    public async ValueTask With_Details_Namens_The_Previous_Koepel_Then_Throw_NamensIsNietGemachtigdVoorVereniging()
     {
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
@@ -57,7 +58,7 @@ public class Given_SubverenigingRelatieWerdGewijzigd
             HandelendeKoepel.Create(VCode.Create(Verfijnd.AndereVereniging), null)
         );
 
-        await Assert.ThrowsAsync<NamensIsNietDeKoepelVanDeSubvereniging>(() =>
+        await Assert.ThrowsAsync<NamensIsNietGemachtigdVoorVereniging>(() =>
             _commandHandler.Handle(
                 new CommandEnvelope<VerfijnSubtypeNaarSubverenigingCommand>(command, _fixture.Create<CommandMetadata>())
             )

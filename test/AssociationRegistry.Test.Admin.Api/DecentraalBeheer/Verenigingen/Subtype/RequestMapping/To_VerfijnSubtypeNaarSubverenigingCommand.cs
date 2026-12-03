@@ -4,6 +4,7 @@ using AssociationRegistry.Admin.Api.WebApi.Verenigingen.Subtype.RequestModels;
 using AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Subtype;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
+using AssociationRegistry.DecentraalBeheer.Vereniging.Koepels.Exceptions;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Subtypes.Subvereniging;
 using AssociationRegistry.Resources;
 using AutoFixture;
@@ -32,7 +33,7 @@ public class To_WijzigSubtypeCommandTests
         command.Should().BeOfType(typeof(VerfijnSubtypeNaarSubverenigingCommand));
 
         command.VCode.Should().Be(vCode);
-        command.HandelendeKoepel.VCode.Should().Be(VCode.Create(request.AndereVereniging));
+        command.HandelendeKoepel!.VCode.Should().Be(VCode.Create(request.AndereVereniging));
         command
             .SubverenigingVan.Beschrijving.Should()
             .BeEquivalentTo(SubverenigingBeschrijving.Create(request.Beschrijving));
@@ -44,7 +45,7 @@ public class To_WijzigSubtypeCommandTests
     }
 
     [Fact]
-    public void With_Namens_Another_Vereniging_Than_AndereVereniging_Then_Throws_NamensIsNietDeKoepelVanDeSubvereniging()
+    public void With_Namens_Another_Vereniging_Than_AndereVereniging_Then_Throws_NamensIsNietGemachtigdVoorVereniging()
     {
         var fixture = new Fixture().CustomizeAdminApi();
 
@@ -58,8 +59,8 @@ public class To_WijzigSubtypeCommandTests
 
         toCommand
             .Should()
-            .Throw<NamensIsNietDeKoepelVanDeSubvereniging>()
-            .WithMessage(ExceptionMessages.NamensIsNietDeKoepelVanDeSubvereniging);
+            .Throw<NamensIsNietGemachtigdVoorVereniging>()
+            .WithMessage(ExceptionMessages.NamensIsNietGemachtigdVoorVereniging);
     }
 
     [Fact]
@@ -81,10 +82,27 @@ public class To_WijzigSubtypeCommandTests
         command.Should().BeOfType(typeof(VerfijnSubtypeNaarSubverenigingCommand));
 
         command.VCode.Should().Be(vCode);
-        command.HandelendeKoepel.VCode.Should().Be(namens);
+        command.HandelendeKoepel!.VCode.Should().Be(namens);
         command.SubverenigingVan.Beschrijving.Should().BeNull();
         command.SubverenigingVan.Identificatie.Should().BeNull();
         command.SubverenigingVan.AndereVereniging.Should().BeNull();
         command.SubverenigingVan.AndereVerenigingNaam.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Without_Namens_Then_No_Koepel_Acts()
+    {
+        var fixture = new Fixture().CustomizeAdminApi();
+
+        var request = new WijzigSubtypeRequest()
+        {
+            Subtype = VerenigingssubtypeCode.Subvereniging.Code,
+            AndereVereniging = fixture.Create<VCode>(),
+        };
+
+        var command = request.ToWijzigSubtypeCommand(fixture.Create<VCode>(), namens: null);
+
+        command.HandelendeKoepel.Should().BeNull();
+        command.SubverenigingVan.AndereVereniging.Should().Be(VCode.Create(request.AndereVereniging));
     }
 }

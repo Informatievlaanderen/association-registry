@@ -49,9 +49,10 @@ public class WijzigSubtypeRequest
         new(VCode.Create(vCodeAsString));
 
     /// <summary>
-    ///     The value objects check the input before anything is loaded: vr-namens must be the koepel in andereVereniging.
+    ///     The value objects check the input before anything is loaded: with vr-namens, it must be the koepel in
+    ///     andereVereniging.
     /// </summary>
-    public VerfijnSubtypeNaarSubverenigingCommand ToWijzigSubtypeCommand(string vCodeAsString, VCode namens)
+    public VerfijnSubtypeNaarSubverenigingCommand ToWijzigSubtypeCommand(string vCodeAsString, VCode? namens)
     {
         var andereVereniging = AndereVereniging is null ? null : VCode.Create(AndereVereniging);
 
@@ -62,7 +63,7 @@ public class WijzigSubtypeRequest
                 Identificatie is null ? null : SubverenigingIdentificatie.Create(Identificatie),
                 Beschrijving is null ? null : SubverenigingBeschrijving.Create(Beschrijving)
             ),
-            HandelendeKoepel.Create(namens, andereVereniging)
+            namens is null ? null : HandelendeKoepel.Create(namens, andereVereniging)
         );
     }
 }

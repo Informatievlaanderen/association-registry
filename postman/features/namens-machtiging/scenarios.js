@@ -6,7 +6,10 @@
 // - Met vr-namens: toegestaan als het dezelfde vereniging is, of haar koepel: als koepel geïdentificeerd, met een
 //   geaccepteerde privacyverklaring, en de vereniging is haar subvereniging of heeft een lidmaatschap dat vandaag loopt.
 // - Anders 403, met één bericht voor elke reden. Een ongeldige vCode in vr-namens geeft 400, op elk endpoint.
-// - Eigen regels, zonder deze controle: relatieaanvragen en verfijnen naar subvereniging.
+// - Eigen regels, zonder deze controle: relatieaanvragen en verfijnen naar subvereniging. Met vr-namens kan een koepel
+//   een vereniging enkel tot haar subvereniging maken als die namens haar geregistreerd werd; een subvereniging die al
+//   de hare is, kan ze altijd wijzigen. andereVereniging moet dan vr-namens zijn (zonder andereVereniging: de huidige
+//   koepel), anders 403. Zonder vr-namens (een beheerder) gelden enkel de gewone regels.
 //
 // Rollen: A is een nieuwe VZER (of een KBO-vereniging voor de acties die enkel daarop bestaan), K en L zijn
 // KBO-verenigingen (op Test hergebruikt), B en X zijn nieuwe VZER's. Elk scenario zet de koepelgegevens van K eerst
@@ -15,8 +18,8 @@
 // Per feature heeft elke actie (voeg toe, wijzig, verwijder, ...) twee scenario's: namens de koepel van A -> 202 (de
 // gebeurtenis 1x in de historiek) en namens een koepel zonder band met A -> 403 (de gebeurtenis niet).
 // Ids per feature: locaties NM1-19, basisgegevens NM20-29, contactgegevens NM30-39, bankrekeningnummers NM40-49,
-// vertegenwoordigers NM50-59, erkenningen NM60-79, lidmaatschappen NM80-89, koepels NM90-91, subverenigingen NM92-99,
-// stopzetting NM100-109, dubbelmerge NM110-119, verwijderen NM120-129, vr-namens NM130-139.
+// vertegenwoordigers NM50-59, erkenningen NM60-79, lidmaatschappen NM80-89, koepels NM90-91, subverenigingen NM92-99
+// en NM140-149, stopzetting NM100-109, dubbelmerge NM110-119, verwijderen NM120-129, vr-namens NM130-139.
 
 // ================================================================ test data
 
@@ -90,13 +93,22 @@ const koepelZonderPrivacy = (rol = 'K') =>
 const geenKoepel = (rol = 'K') => koepelgegevens(rol, `Identificeer ${rol} als geen koepel`, { koepelstatus: 'GeenKoepel' });
 
 const wachtOp = (rol) => ({ wachtOp: rol });
-// Verfijnen naar subvereniging heeft zijn eigen regel: vr-namens moet de koepel zijn, en die moet koepel zijn.
+// De band met de koepel klaarzetten, door een beheerder (zonder vr-namens): met vr-namens moet A namens de koepel
+// geregistreerd zijn (zie de groep Subverenigingen).
 const subverenigingVan = (rol) => ({
   naam: `Maak A subvereniging van ${rol}`,
   actie: 'PATCH',
   pad: 'subtype',
-  headers: namensHeader(rol),
   body: { subtype: 'SUB', andereVereniging: vCode(rol) },
+});
+// A registreren namens een koepel: na de koepel, dus als stap (geenRegistratie in het scenario).
+const registreerANamens = (rol) => ({
+  naam: `Registreer A namens ${rol}`,
+  actie: 'POST',
+  url: '{{registreerVereniging}}',
+  headers: namensHeader(rol),
+  body: { naam: 'Regressie A namens ' + rol + ' {{$randomUUID}}' },
+  bewaarId: 'vCodeA',
 });
 const lidmaatschap = (rol, { tot } = {}) => ({
   naam: `Voeg lidmaatschap van A bij ${rol} toe${tot ? ' tot ' + tot : ''}`,
@@ -449,7 +461,18 @@ const koepels = [
 ];
 
 // Wijzig subtype naar FV of NB; A is lid van K (subvereniging is zelf een subtype). Verfijnen naar subvereniging heeft
-// zijn eigen regels (de relatieaanvragen en subverenigingVan hierboven).
+// zijn eigen regels: NM96-99.
+const maakSubverenigingVan = (koepel) =>
+  bewerking(`Verfijn subtype naar subvereniging van ${koepel}`, 'PATCH', 'subtype', {
+    subtype: 'SUB',
+    andereVereniging: vCode(koepel),
+  });
+const maakSubvereniging = maakSubverenigingVan('K');
+const wijzigSubvereniging = bewerking('Wijzig beschrijving van de subvereniging', 'PATCH', 'subtype', {
+  subtype: 'SUB',
+  beschrijving: 'Subvereniging van de Shire',
+});
+const VERFIJND_NAAR_SUB = 'VerenigingssubtypeWerdVerfijndNaarSubvereniging';
 const subverenigingen = [
   ...beide(['NM92', 'NM93'], {
     actie: 'Verfijn subtype naar feitelijke vereniging',
@@ -464,6 +487,60 @@ const subverenigingen = [
     doe: bewerking('Zet subtype terug naar niet bepaald', 'PATCH', 'subtype', { subtype: 'NB' }),
     gebeurtenis: 'VerenigingssubtypeWerdTerugGezetNaarNietBepaald',
   }),
+  {
+    id: 'NM96',
+    name: 'Verfijn subtype naar subvereniging namens de koepel die de vereniging registreerde -> 202',
+    geenRegistratie: true,
+    verenigingen: KOEPEL,
+    stappen: [koepelMetPrivacy(), registreerANamens('K'), maakSubvereniging('K')],
+    historiek: eenmaal(VERFIJND_NAAR_SUB),
+  },
+  {
+    id: 'NM97',
+    name: 'Verfijn subtype naar subvereniging namens een koepel die de vereniging niet registreerde -> 403, niets gewijzigd',
+    verenigingen: KOEPEL,
+    stappen: [koepelMetPrivacy(), maakSubvereniging('K', VERBODEN)],
+    historiek: geen(VERFIJND_NAAR_SUB),
+  },
+  {
+    id: 'NM98',
+    name: 'Wijzig subvereniging namens haar koepel, die de vereniging niet registreerde -> 202',
+    verenigingen: KOEPEL,
+    stappen: [koepelMetPrivacy(), subverenigingVan('K'), wijzigSubvereniging('K')],
+    historiek: eenmaal('SubverenigingDetailsWerdenGewijzigd'),
+  },
+  {
+    id: 'NM99',
+    name: 'Verfijn subtype naar subvereniging zonder vr-namens -> 202',
+    verenigingen: KOEPEL,
+    stappen: [koepelMetPrivacy(), maakSubvereniging(null)],
+    historiek: eenmaal(VERFIJND_NAAR_SUB),
+  },
+  {
+    id: 'NM140',
+    name: 'Verfijn subtype naar subvereniging van een andere koepel dan vr-namens -> 403, niets gewijzigd',
+    geenRegistratie: true,
+    verenigingen: TWEE_KOEPELS,
+    stappen: [
+      koepelMetPrivacy('K'),
+      koepelMetPrivacy('L'),
+      registreerANamens('K'),
+      maakSubverenigingVan('L')('K', VERBODEN),
+    ],
+    historiek: geen(VERFIJND_NAAR_SUB),
+  },
+  {
+    id: 'NM141',
+    name: 'Wijzig subvereniging zonder andereVereniging namens een andere koepel dan haar koepel -> 403, niets gewijzigd',
+    verenigingen: TWEE_KOEPELS,
+    stappen: [
+      koepelMetPrivacy('K'),
+      koepelMetPrivacy('L'),
+      subverenigingVan('K'),
+      wijzigSubvereniging('L', VERBODEN),
+    ],
+    historiek: geen('SubverenigingDetailsWerdenGewijzigd'),
+  },
 ];
 
 const stopzetting = [

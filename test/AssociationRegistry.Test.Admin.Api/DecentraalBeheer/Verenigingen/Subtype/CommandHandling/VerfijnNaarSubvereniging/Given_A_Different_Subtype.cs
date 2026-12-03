@@ -67,7 +67,7 @@ public class Given_A_Different_Subtype
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
             new SubverenigingVanDto(_rechtspersoonScenario.VCode, null, null),
-            HandelendeKoepel.Create(_rechtspersoonScenario.VCode, _rechtspersoonScenario.VCode)
+            HandelendeKoepel: null
         );
 
         var exception = await Assert.ThrowsAsync<BeoogdeKoepelIsNietAlsKoepelGeidentificeerd>(() =>
@@ -87,7 +87,7 @@ public class Given_A_Different_Subtype
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
             new SubverenigingVanDto(_rechtspersoonScenario.VCode, null, null),
-            HandelendeKoepel.Create(_rechtspersoonScenario.VCode, _rechtspersoonScenario.VCode)
+            HandelendeKoepel: null
         );
 
         await _commandHandler.Handle(
@@ -106,7 +106,7 @@ public class Given_A_Different_Subtype
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
             new SubverenigingVanDto(_rechtspersoonScenario.VCode, null, null),
-            HandelendeKoepel.Create(_rechtspersoonScenario.VCode, _rechtspersoonScenario.VCode)
+            HandelendeKoepel: null
         );
 
         await _commandHandler.Handle(
@@ -133,7 +133,7 @@ public class Given_A_Different_Subtype
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
             new SubverenigingVanDto(null, null, null),
-            HandelendeKoepel.Create(_rechtspersoonScenario.VCode, null)
+            HandelendeKoepel: null
         );
 
         await Assert.ThrowsAsync<VCodeFormaatIsOngeldig>(() =>

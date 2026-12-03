@@ -3,6 +3,7 @@ namespace AssociationRegistry.Test.Admin.Api.DecentraalBeheer.Verenigingen.Subty
 using AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Subtype;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
+using AssociationRegistry.DecentraalBeheer.Vereniging.Koepels.Exceptions;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Subtypes.Subvereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Subtypes.Subvereniging;
 using AssociationRegistry.Events;
@@ -46,7 +47,7 @@ public class Given_The_Same_Subtype
         VCode.Create(_scenario.VerenigingssubtypeWerdVerfijndNaarSubvereniging.SubverenigingVan.AndereVereniging);
 
     [Fact]
-    public async ValueTask With_Detail_Changes_Namens_Another_Vereniging_Then_Throw_NamensIsNietDeKoepelVanDeSubvereniging()
+    public async ValueTask With_Detail_Changes_Namens_Another_Vereniging_Then_Throw_NamensIsNietGemachtigdVoorVereniging()
     {
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
@@ -54,13 +55,13 @@ public class Given_The_Same_Subtype
             HandelendeKoepel.Create(_rechtspersoonScenario.VCode, null)
         );
 
-        var exception = await Assert.ThrowsAsync<NamensIsNietDeKoepelVanDeSubvereniging>(() =>
+        var exception = await Assert.ThrowsAsync<NamensIsNietGemachtigdVoorVereniging>(() =>
             _commandHandler.Handle(
                 new CommandEnvelope<VerfijnSubtypeNaarSubverenigingCommand>(command, _fixture.Create<CommandMetadata>())
             )
         );
 
-        exception.Message.Should().Be(ExceptionMessages.NamensIsNietDeKoepelVanDeSubvereniging);
+        exception.Message.Should().Be(ExceptionMessages.NamensIsNietGemachtigdVoorVereniging);
     }
 
     [Fact]
@@ -69,7 +70,7 @@ public class Given_The_Same_Subtype
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
             new SubverenigingVanDto(_rechtspersoonScenario.VCode, null, null),
-            HandelendeKoepel.Create(_rechtspersoonScenario.VCode, _rechtspersoonScenario.VCode)
+            HandelendeKoepel: null
         );
 
         await _commandHandler.Handle(
