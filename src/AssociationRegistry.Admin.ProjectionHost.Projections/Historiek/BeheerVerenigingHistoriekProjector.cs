@@ -294,6 +294,7 @@ public class BeheerVerenigingHistoriekProjector
     {
         var initiator = @event.GetHeaderString(MetadataHeaderNames.Initiator);
         var tijdstip = @event.GetHeaderInstant(MetadataHeaderNames.Tijdstip).FormatAsZuluTime();
+        var namens = @event.GetHeaderStringOrEmpty(MetadataHeaderNames.Namens);
 
         document.Gebeurtenissen = document
             .Gebeurtenissen.Append(
@@ -302,7 +303,8 @@ public class BeheerVerenigingHistoriekProjector
                     @event.Data.GetType().Name,
                     @event.Data,
                     initiator,
-                    tijdstip
+                    tijdstip,
+                    namens
                 )
             )
             .ToList();
@@ -317,6 +319,7 @@ public class BeheerVerenigingHistoriekProjector
     {
         var initiator = @event.GetHeaderString(MetadataHeaderNames.Initiator);
         var tijdstip = @event.GetHeaderInstant(MetadataHeaderNames.Tijdstip).FormatAsZuluTime();
+        var namens = @event.GetHeaderStringOrEmpty(MetadataHeaderNames.Namens);
 
         document.Gebeurtenissen = document
             .Gebeurtenissen.Append(
@@ -325,7 +328,8 @@ public class BeheerVerenigingHistoriekProjector
                     @event.Data.GetType().Name,
                     data,
                     initiator,
-                    tijdstip
+                    tijdstip,
+                    namens
                 )
             )
             .ToList();

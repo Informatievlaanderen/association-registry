@@ -486,16 +486,20 @@ ${indent(specChecks(s.id, 'beheer detail', s.final.beheerDetail), 4)}
   };
 }
 
-// historiek = { bevat: [{ gebeurtenis, data?, beschrijving?, aantal?, naam?, nietIn? }], geen: ['prefix van gebeurtenis'],
-//               totaal? }
+// historiek = { bevat: [{ gebeurtenis, data?, beschrijving?, aantal?, naam?, nietIn?, namens? }],
+//               geen: ['prefix van gebeurtenis'], totaal? }
 // data is a subset match; aantal = exact number of matching gebeurtenissen (default: at least one).
+// namens: the vr-namens every matching gebeurtenis was done with (a vCode or '{{vCodeK}}'); null = without vr-namens
+// (the gebeurtenis has no namens). Left out: not checked.
 // totaal: exact number of gebeurtenissen in the historiek (e.g. 1 after verwijderen, which clears the historiek).
 // naam: test title instead of the data (for large data). nietIn: values that must not appear in the matching
 // gebeurtenissen (persoonsgegevens; an IBAN is checked in every format).
 // Retried on 412 and until every bevat holds (a gebeurtenis written in the same transaction as another vereniging).
 function historiek(s) {
   const h = s.historiek;
-  const label = (e) => e.naam || `${e.gebeurtenis}${e.data ? ' ' + kaal(e.data) : ''}`;
+  const namensLabel = (e) =>
+    e.namens === undefined ? '' : e.namens === null ? ' zonder vr-namens' : ` namens ${kaal(e.namens)}`;
+  const label = (e) => (e.naam || `${e.gebeurtenis}${e.data ? ' ' + kaal(e.data) : ''}`) + namensLabel(e);
   const checks = [
     ...(h.bevat || []).flatMap((e, i) => [
       `pm.test('${title(`${s.id} historiek: ${e.aantal !== undefined ? e.aantal + 'x ' : ''}${label(e)}`)}', () => {
@@ -505,6 +509,7 @@ function historiek(s) {
     if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);
     else pm.expect(gevonden.length, context).to.be.above(0);
     if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);
+    if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));
 });`,
       ...(e.nietIn || []).map(
         (v, j) => `pm.test('${title(`${s.id} historiek: ${label(e)} bevat geen ${kaal(v)}`)}', () => {

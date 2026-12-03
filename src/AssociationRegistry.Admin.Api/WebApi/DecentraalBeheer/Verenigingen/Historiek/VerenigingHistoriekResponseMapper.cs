@@ -13,23 +13,22 @@ public class VerenigingHistoriekResponseMapper
         _appSettings = appSettings;
     }
 
-    public HistoriekResponse Map(string vCode, BeheerVerenigingHistoriekDocument historiek)
-        => new()
+    public HistoriekResponse Map(string vCode, BeheerVerenigingHistoriekDocument historiek) =>
+        new()
         {
             Context = $"{_appSettings.PublicApiBaseUrl}/v1/contexten/beheer/historiek-vereniging-context.json",
             VCode = vCode,
-            Gebeurtenissen = historiek.Gebeurtenissen
-                                      .Select(Map)
-                                      .ToArray(),
+            Gebeurtenissen = historiek.Gebeurtenissen.Select(Map).ToArray(),
         };
 
-    private static HistoriekGebeurtenisResponse Map(BeheerVerenigingHistoriekGebeurtenis gebeurtenis)
-        => new()
+    private static HistoriekGebeurtenisResponse Map(BeheerVerenigingHistoriekGebeurtenis gebeurtenis) =>
+        new()
         {
             Beschrijving = gebeurtenis.Beschrijving,
             Gebeurtenis = gebeurtenis.Gebeurtenis,
             Data = gebeurtenis.Data,
             Initiator = gebeurtenis.Initiator,
             Tijdstip = gebeurtenis.Tijdstip,
+            Namens = string.IsNullOrEmpty(gebeurtenis.Namens) ? null : gebeurtenis.Namens,
         };
 }

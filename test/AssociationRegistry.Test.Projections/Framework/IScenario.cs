@@ -14,6 +14,12 @@ public interface IInszScenario : IScenario
     public string Insz { get; }
 }
 
+/// <summary>The events of the scenario are saved with this vr-namens in the metadata.</summary>
+public interface INamensScenario : IScenario
+{
+    public string Namens { get; }
+}
+
 public abstract class InszScenarioBase : IInszScenario
 {
     public Fixture AutoFixture { get; }

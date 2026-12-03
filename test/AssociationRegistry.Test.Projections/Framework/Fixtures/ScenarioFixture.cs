@@ -25,6 +25,9 @@ public abstract class ScenarioFixture<TScenario, TResult, TContext>(TContext con
         var session = store.LightweightSession();
         session.SetHeader(MetadataHeaderNames.Initiator, MetadataInitiator);
         session.SetHeader(MetadataHeaderNames.Tijdstip, MetadataTijdstip);
+
+        if (Scenario is INamensScenario namensScenario)
+            session.SetHeader(MetadataHeaderNames.Namens, namensScenario.Namens);
         session.CorrelationId = Guid.NewGuid().ToString();
 
         await Context.SaveAsync(Scenario.Events, session);
@@ -37,8 +40,7 @@ public abstract class ScenarioFixture<TScenario, TResult, TContext>(TContext con
 
     protected abstract IDocumentStore DocumentStore { get; }
     protected abstract Task RefreshProjectionsAsync(IProjectionDaemon daemon);
-    protected abstract Task<TResult> GetResultAsync(
-        IDocumentSession session,
-        TScenario scenario);
+    protected abstract Task<TResult> GetResultAsync(IDocumentSession session, TScenario scenario);
+
     public ValueTask DisposeAsync() => new(Task.CompletedTask);
 }

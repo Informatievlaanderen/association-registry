@@ -5,6 +5,8 @@
 // - Zonder vr-namens: geen controle (een beheerder of een proces handelt).
 // - Met vr-namens: toegestaan als het dezelfde vereniging is, of haar koepel: als koepel geïdentificeerd, met een
 //   geaccepteerde privacyverklaring, en de vereniging is haar subvereniging of heeft een lidmaatschap dat vandaag loopt.
+// - De historiek toont bij elke gebeurtenis namens wie ze gebeurde (namens = vr-namens; zonder vr-namens geen namens):
+//   elk 202-scenario controleert dat.
 // - Anders 403, met één bericht voor elke reden. Een ongeldige vCode in vr-namens geeft 400, op elk endpoint.
 // - Eigen regels, zonder deze controle: relatieaanvragen en verfijnen naar subvereniging. Met vr-namens kan een koepel
 //   een vereniging enkel tot haar subvereniging maken als die namens haar geregistreerd werd; een subvereniging die al
@@ -121,7 +123,9 @@ const KOEPEL = { K: { kbo: true } };
 const TWEE_KOEPELS = { K: { kbo: true }, L: { kbo: true } };
 
 // historiek van A
-const eenmaal = (gebeurtenis) => ({ bevat: [{ gebeurtenis, aantal: 1 }] });
+// namens: de vereniging in vr-namens die de historiek bij de gebeurtenis toont (een rol); null = zonder vr-namens
+const metNamens = (namens) => (namens === undefined ? {} : { namens: namens === null ? null : vCode(namens) });
+const eenmaal = (gebeurtenis, namens) => ({ bevat: [{ gebeurtenis, aantal: 1, ...metNamens(namens) }] });
 const geen = (gebeurtenis) => ({ geen: [gebeurtenis] });
 const LOCATIE = 'LocatieWerdToegevoegd';
 const KORTE_NAAM = 'KorteNaamWerdGewijzigd';
@@ -156,7 +160,7 @@ const toegestaan = ({ id, actie, doe, gebeurtenis, voor = [], relatie = 'sub', v
   verenigingen: { ...KOEPEL, ...verenigingen },
   ...(vereist ? { vereist } : {}),
   stappen: [koepelMetPrivacy(), ...(relatie === 'sub' ? [subverenigingVan('K')] : [wachtOp('K'), lidmaatschap('K')]), ...voor, doe('K')],
-  historiek: eenmaal(gebeurtenis),
+  historiek: eenmaal(gebeurtenis, 'K'),
 });
 const verboden = ({ id, actie, doe, gebeurtenis, voor = [], verenigingen = {}, vereist }) => ({
   id,
@@ -203,20 +207,20 @@ const locaties = [
     name: 'Voeg locatie toe namens de koepel van een subvereniging -> 202',
     verenigingen: KOEPEL,
     stappen: [koepelMetPrivacy(), subverenigingVan('K'), voegLocatieToe('K')],
-    historiek: eenmaal(LOCATIE),
+    historiek: eenmaal(LOCATIE, 'K'),
   },
   {
     id: 'NM2',
     name: 'Voeg locatie toe namens de koepel van een actief lid -> 202',
     verenigingen: KOEPEL,
     stappen: [koepelMetPrivacy(), wachtOp('K'), lidmaatschap('K'), voegLocatieToe('K')],
-    historiek: eenmaal(LOCATIE),
+    historiek: eenmaal(LOCATIE, 'K'),
   },
   {
     id: 'NM3',
     name: 'Voeg locatie toe namens de vereniging zelf -> 202',
     stappen: [voegLocatieToe('A')],
-    historiek: eenmaal(LOCATIE),
+    historiek: eenmaal(LOCATIE, 'A'),
   },
   {
     id: 'NM4',
@@ -264,13 +268,13 @@ const basisgegevens = [
     name: 'Wijzig basisgegevens namens de koepel van een subvereniging -> 202',
     verenigingen: KOEPEL,
     stappen: [koepelMetPrivacy(), subverenigingVan('K'), wijzigKorteNaam('K')],
-    historiek: eenmaal(KORTE_NAAM),
+    historiek: eenmaal(KORTE_NAAM, 'K'),
   },
   {
     id: 'NM21',
     name: 'Wijzig basisgegevens namens de vereniging zelf -> 202',
     stappen: [wijzigKorteNaam('A')],
-    historiek: eenmaal(KORTE_NAAM),
+    historiek: eenmaal(KORTE_NAAM, 'A'),
   },
   {
     id: 'NM22',
@@ -493,7 +497,12 @@ const subverenigingen = [
     geenRegistratie: true,
     verenigingen: KOEPEL,
     stappen: [koepelMetPrivacy(), registreerANamens('K'), maakSubvereniging('K')],
-    historiek: eenmaal(VERFIJND_NAAR_SUB),
+    historiek: {
+      bevat: [
+        { gebeurtenis: 'VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd', aantal: 1, ...metNamens('K') },
+        { gebeurtenis: VERFIJND_NAAR_SUB, aantal: 1, ...metNamens('K') },
+      ],
+    },
   },
   {
     id: 'NM97',
@@ -507,14 +516,14 @@ const subverenigingen = [
     name: 'Wijzig subvereniging namens haar koepel, die de vereniging niet registreerde -> 202',
     verenigingen: KOEPEL,
     stappen: [koepelMetPrivacy(), subverenigingVan('K'), wijzigSubvereniging('K')],
-    historiek: eenmaal('SubverenigingDetailsWerdenGewijzigd'),
+    historiek: eenmaal('SubverenigingDetailsWerdenGewijzigd', 'K'),
   },
   {
     id: 'NM99',
     name: 'Verfijn subtype naar subvereniging zonder vr-namens -> 202',
     verenigingen: KOEPEL,
     stappen: [koepelMetPrivacy(), maakSubvereniging(null)],
-    historiek: eenmaal(VERFIJND_NAAR_SUB),
+    historiek: eenmaal(VERFIJND_NAAR_SUB, null),
   },
   {
     id: 'NM140',
@@ -589,7 +598,12 @@ const vrNamens = [
     id: 'NM130',
     name: 'Zonder vr-namens -> geen controle, 202 zoals voorheen',
     stappen: [voegLocatieToe(null), wijzigKorteNaam(null)],
-    historiek: { bevat: [{ gebeurtenis: LOCATIE, aantal: 1 }, { gebeurtenis: KORTE_NAAM, aantal: 1 }] },
+    historiek: {
+      bevat: [
+        { gebeurtenis: LOCATIE, aantal: 1, ...metNamens(null) },
+        { gebeurtenis: KORTE_NAAM, aantal: 1, ...metNamens(null) },
+      ],
+    },
   },
   {
     id: 'NM131',
