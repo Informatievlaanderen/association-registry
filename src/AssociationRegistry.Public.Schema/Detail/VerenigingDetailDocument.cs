@@ -176,7 +176,8 @@ public class PubliekVerenigingDetailDocument : IVCode, ISoftDeleted, ICanBeUitge
             DateOnly? Van,
             DateOnly? Tot,
             string Identificatie,
-            string Beschrijving
+            string Beschrijving,
+            string Status
         );
 
         public class AdresId

@@ -146,6 +146,7 @@ public static class VerenigingZoekDocumentMapping
                         },
                         ["datumVan"] = new TextProperty(),
                         ["datumTot"] = new TextProperty(),
+                        ["status"] = new KeywordProperty(),
                         ["beschrijving"] = new TextProperty
                         {
                             Analyzer = BeheerZoekenAnalyzer,

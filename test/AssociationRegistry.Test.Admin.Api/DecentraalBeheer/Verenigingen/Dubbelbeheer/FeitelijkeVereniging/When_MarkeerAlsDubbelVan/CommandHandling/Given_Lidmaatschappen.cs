@@ -7,6 +7,7 @@ using AssociationRegistry.Events;
 using AssociationRegistry.Framework;
 using AssociationRegistry.Test.Common.AutoFixture;
 using AssociationRegistry.Test.Common.DubbelMerge;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
 using AssociationRegistry.Test.Common.StubsMocksFakes.Faktories;
 using AssociationRegistry.Test.Common.StubsMocksFakes.VerenigingsRepositories;
 using AutoFixture;
@@ -193,7 +194,8 @@ public class Given_Lidmaatschappen
                 dubbeleVerenigingen: [Moria],
                 gestopteVerenigingen: [Dale]
             ),
-            GeotagsServiceFactory.ReturnsUnchangedGeotags()
+            GeotagsServiceFactory.ReturnsUnchangedGeotags(),
+            new ClockStub(new DateOnly(2025, 1, 1))
         ).Handle(new CommandEnvelope<MarkeerAlsDubbelVanCommand>(command, Fixture.Create<CommandMetadata>()));
 
         return session
@@ -313,7 +315,19 @@ public class Given_Lidmaatschappen
         string naam,
         DateOnly? van,
         DateOnly? tot
-    ) => new(id, andereVereniging, naam, van, tot, Identificatie: "", Beschrijving: "");
+    ) =>
+        new(
+            id,
+            andereVereniging,
+            naam,
+            van,
+            tot,
+            Identificatie: "",
+            Beschrijving: "",
+            Status: LidmaatschapStatus
+                .Bepaal(new Geldigheidsperiode(new GeldigVan(van), new GeldigTot(tot)), new DateOnly(2025, 1, 1))
+                .Value
+        );
 }
 
 /// <summary>
@@ -360,7 +374,8 @@ public class Given_Lidmaatschappen_And_The_Authentieke_Is_Subvereniging
         await new MarkeerAlsDubbelVanCommandHandler(
             session,
             new VerenigingsStateQueriesMock(),
-            GeotagsServiceFactory.ReturnsUnchangedGeotags()
+            GeotagsServiceFactory.ReturnsUnchangedGeotags(),
+            new ClockStub(new DateOnly(2025, 1, 1))
         ).Handle(new CommandEnvelope<MarkeerAlsDubbelVanCommand>(command, fixture.Create<CommandMetadata>()));
 
         var samengevoegd = session

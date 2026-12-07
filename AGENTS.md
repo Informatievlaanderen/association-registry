@@ -3,9 +3,11 @@
 ## Database record classes (`*Document`)
 
 - **No nullable primitives** on Marten `*Document` classes.
-  This applies to: `bool?`, `int?`, `DateOnly?`, `DateTime?`, `decimal?`, and any other value-type nullable property.
+  This applies to: `bool?`, `int?`, `DateTime?`, `decimal?`, and any other value-type nullable property.
 - Instead of a nullable primitive, use a default value or model absence as a separate type.
-- **Only exception:** `DateTimeOffset? DeletedAt` for soft-delete (Marten `ISoftDeleted`).
+- **Exceptions:**
+  - `DateOnly?` for an optional date: `null` means there is no date. No sentinels like `DateOnly.MinValue`/`MaxValue`. A query must handle `null` explicitly where it matters (a comparison with `NULL` is never true in Postgres).
+  - `DateTimeOffset? DeletedAt` for soft-delete (Marten `ISoftDeleted`).
 
 ## Value objects
 

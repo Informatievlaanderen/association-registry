@@ -253,6 +253,7 @@ public class SearchVerenigingenResponseMapper
             AndereVereniging = l.AndereVereniging,
             Van = l.DatumVan,
             Tot = l.DatumTot,
+            Status = l.Status,
             Beschrijving = l.Beschrijving,
             Identificatie = l.Identificatie,
         };

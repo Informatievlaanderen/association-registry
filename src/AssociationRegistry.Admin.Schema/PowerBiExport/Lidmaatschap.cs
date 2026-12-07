@@ -6,4 +6,6 @@ public record Lidmaatschap(
     string Van,
     string Tot,
     string Identificatie,
-    string Beschrijving);
+    string Beschrijving,
+    string Status
+);

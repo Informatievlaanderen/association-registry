@@ -28,11 +28,11 @@ public class Given_An_Overlapping_Periode_For_The_Same_Andere_Vereniging
             AndereVereniging = andereVereniging,
         };
 
-        var sut = Lidmaatschappen.Empty.Hydrate([
-            bestaandLidmaatschap,
-        ]);
+        var sut = Lidmaatschappen.Empty.Hydrate([bestaandLidmaatschap]);
 
-        var exception = Assert.Throws<LidmaatschapIsOverlappend>(() => sut.VoegToe(toeTeVoegenLidmaatschap));
+        var exception = Assert.Throws<LidmaatschapIsOverlappend>(() =>
+            sut.VoegToe(toeTeVoegenLidmaatschap, new DateOnly(2025, 1, 1))
+        );
         exception.Message.Should().Be(ExceptionMessages.LidmaatschapIsOverlappend);
     }
 }

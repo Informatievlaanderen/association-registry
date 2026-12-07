@@ -7,4 +7,6 @@ public record Lidmaatschap(
     DateOnly? Van,
     DateOnly? Tot,
     string Identificatie,
-    string Beschrijving);
+    string Beschrijving,
+    string Status
+);

@@ -37,20 +37,27 @@ public class Given_No_Overlapping_Periode_For_The_Same_Andere_Vereniging
             GeldigTot = new GeldigTot(2015, 10, 10),
         };
 
-        var sut = Lidmaatschappen.Empty.Hydrate([
-            bestaandLidmaatschap,
-            teWijzigenLidmaatschap,
-        ]);
+        var sut = Lidmaatschappen.Empty.Hydrate([bestaandLidmaatschap, teWijzigenLidmaatschap]);
 
-        var actual = sut.Wijzig(command);
+        var actual = sut.Wijzig(command, new DateOnly(2025, 1, 1));
 
-        actual.Should().BeEquivalentTo(Lidmaatschap.Hydrate(
-                                           new LidmaatschapId(command.LidmaatschapId),
-                                           teWijzigenLidmaatschap.AndereVereniging,
-                                           teWijzigenLidmaatschap.AndereVerenigingNaam,
-                                           new Geldigheidsperiode(command.GeldigVan.Value,
-                                                                  command.GeldigTot.Value),
-                                           command.Identificatie,
-                                           command.Beschrijving));
+        actual
+            .Should()
+            .BeEquivalentTo(
+                Lidmaatschap.Hydrate(
+                    new LidmaatschapId(command.LidmaatschapId),
+                    teWijzigenLidmaatschap.AndereVereniging,
+                    teWijzigenLidmaatschap.AndereVerenigingNaam,
+                    new Geldigheidsperiode(command.GeldigVan.Value, command.GeldigTot.Value),
+                    command.Identificatie,
+                    command.Beschrijving,
+                    LidmaatschapStatus
+                        .Bepaal(
+                            new Geldigheidsperiode(command.GeldigVan.Value, command.GeldigTot.Value),
+                            new DateOnly(2025, 1, 1)
+                        )
+                        .Value
+                )
+            );
     }
 }

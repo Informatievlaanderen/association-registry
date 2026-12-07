@@ -7,6 +7,7 @@ using AssociationRegistry.Resources;
 using AssociationRegistry.Test.Common.AutoFixture;
 using AssociationRegistry.Test.Common.Framework;
 using AssociationRegistry.Test.Common.Scenarios.CommandHandling.FeitelijkeVereniging;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
 using AssociationRegistry.Test.Common.StubsMocksFakes.Faktories;
 using AssociationRegistry.Test.Common.StubsMocksFakes.VerenigingsRepositories;
 using AutoFixture;
@@ -32,7 +33,8 @@ public class Given_VCode_Equals_IsDubbelVan
         _commandHandler = new MarkeerAlsDubbelVanCommandHandler(
             _aggregateSessionMock,
             verenigingsStateQueriesMock,
-            GeotagsServiceFactory.ReturnsUnchangedGeotags()
+            GeotagsServiceFactory.ReturnsUnchangedGeotags(),
+            new ClockStub(new DateOnly(2025, 1, 1))
         );
     }
 

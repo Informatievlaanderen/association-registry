@@ -132,7 +132,7 @@ public class VerenigingOfAnyKind : VerenigingsBase, IHydrate<VerenigingState>
         AddEvent(EventFactory.LocatieWerdVerwijderd(State.VCode, locatie));
     }
 
-    public Lidmaatschap VoegLidmaatschapToe(ToeTeVoegenLidmaatschap lidmaatschap)
+    public Lidmaatschap VoegLidmaatschapToe(ToeTeVoegenLidmaatschap lidmaatschap, DateOnly today)
     {
         Throw<LidmaatschapMagNietVerwijzenNaarEigenVereniging>.If(VCode == lidmaatschap.AndereVereniging);
 
@@ -140,7 +140,7 @@ public class VerenigingOfAnyKind : VerenigingsBase, IHydrate<VerenigingState>
             State.Verenigingssubtype.IsSubverenigingVan(lidmaatschap.AndereVereniging)
         );
 
-        var toegevoegdLidmaatschap = State.Lidmaatschappen.VoegToe(lidmaatschap);
+        var toegevoegdLidmaatschap = State.Lidmaatschappen.VoegToe(lidmaatschap, today);
 
         AddEvent(EventFactory.LidmaatschapWerdToegevoegd(VCode, toegevoegdLidmaatschap));
 
@@ -166,7 +166,8 @@ public class VerenigingOfAnyKind : VerenigingsBase, IHydrate<VerenigingState>
                 new Geldigheidsperiode(new GeldigVan(bevestigingsDatum), GeldigTot.Infinite),
                 identificatie,
                 beschrijving
-            )
+            ),
+            bevestigingsDatum
         );
 
         if (State.Verenigingssubtype is DefaultSubtype or NietBepaaldSubtype)
@@ -199,14 +200,35 @@ public class VerenigingOfAnyKind : VerenigingsBase, IHydrate<VerenigingState>
         AddEvent(EventFactory.LidmaatschapWerdVerwijderd(State.VCode, locatie));
     }
 
-    public void WijzigLidmaatschap(TeWijzigenLidmaatschap lidmaatschap)
+    public void WijzigLidmaatschap(TeWijzigenLidmaatschap lidmaatschap, DateOnly today)
     {
-        var toegevoegdLidmaatschap = State.Lidmaatschappen.Wijzig(lidmaatschap);
+        var toegevoegdLidmaatschap = State.Lidmaatschappen.Wijzig(lidmaatschap, today);
 
         if (toegevoegdLidmaatschap is null)
             return;
 
         AddEvent(EventFactory.LidmaatschapWerdGewijzigd(VCode, toegevoegdLidmaatschap));
+    }
+
+    /// <summary>
+    ///     From the job of the scheduled host: the status of the lidmaatschap for today. A command can come more than
+    ///     once, so a lidmaatschap that is gone, or whose status is already right, changes nothing.
+    /// </summary>
+    public void ActualiseerLidmaatschapStatus(LidmaatschapId lidmaatschapId, DateOnly today)
+    {
+        if (!State.Lidmaatschappen.HasKey(lidmaatschapId))
+            return;
+
+        var lidmaatschap = State.Lidmaatschappen[lidmaatschapId];
+        var geactualiseerd = lidmaatschap.Actualiseer(today);
+
+        if (geactualiseerd.Status == lidmaatschap.Status)
+            return;
+
+        if (geactualiseerd.Status == LidmaatschapStatus.Actief)
+            AddEvent(EventFactory.LidmaatschapWerdGeactiveerd(VCode, lidmaatschapId));
+        else if (geactualiseerd.Status == LidmaatschapStatus.Verlopen)
+            AddEvent(EventFactory.LidmaatschapWerdVerlopen(VCode, lidmaatschapId));
     }
 
     public async Task HeradresseerLocaties(
@@ -535,7 +557,8 @@ public class VerenigingOfAnyKind : VerenigingsBase, IHydrate<VerenigingState>
     /// </param>
     public void VoegDubbeleVerenigingSamen(
         VerenigingsBase dubbeleVereniging,
-        IReadOnlyDictionary<VCode, AndereVerenigingStatus> statusAndereVerenigingen
+        IReadOnlyDictionary<VCode, AndereVerenigingStatus> statusAndereVerenigingen,
+        DateOnly today
     )
     {
         var dubbeleState = dubbeleVereniging.CurrentState;
@@ -564,7 +587,8 @@ public class VerenigingOfAnyKind : VerenigingsBase, IHydrate<VerenigingState>
         var lidmaatschappen = LidmaatschappenSamenvoeging.Merge(
             State,
             dubbeleState.Lidmaatschappen,
-            statusAndereVerenigingen
+            statusAndereVerenigingen,
+            today
         );
 
 #pragma warning disable CS0618

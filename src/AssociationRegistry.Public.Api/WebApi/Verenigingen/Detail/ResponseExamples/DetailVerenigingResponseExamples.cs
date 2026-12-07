@@ -171,6 +171,7 @@ public class DetailVerenigingResponseExamples : IMultipleExamplesProvider<Publie
             Naam = "De andere vereniging",
             Van = "2002-11-15",
             Tot = "2002-11-16",
+            Status = LidmaatschapStatus.Verlopen.Value,
             Identificatie = "Een identificatie",
             AndereVereniging = "V0001111",
         };

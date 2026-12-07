@@ -958,7 +958,8 @@ public static class PubliekVerenigingDetailProjector
             lidmaatschap.DatumVan,
             lidmaatschap.DatumTot,
             lidmaatschap.Identificatie,
-            lidmaatschap.Beschrijving
+            lidmaatschap.Beschrijving,
+            lidmaatschap.Status
         );
 
     public static void Apply(
@@ -969,6 +970,24 @@ public static class PubliekVerenigingDetailProjector
         document.Lidmaatschappen = document
             .Lidmaatschappen.Where(l => l.LidmaatschapId != lidmaatschapWerdGewijzigd.Data.Lidmaatschap.LidmaatschapId)
             .Append(MapLidmaatschap(lidmaatschapWerdGewijzigd.Data.Lidmaatschap, document.VCode))
+            .OrderBy(l => l.LidmaatschapId)
+            .ToArray();
+    }
+
+    public static void Apply(IEvent<LidmaatschapWerdGeactiveerd> @event, PubliekVerenigingDetailDocument document) =>
+        WijzigLidmaatschapStatus(@event.Data.LidmaatschapId, LidmaatschapStatus.Actief, document);
+
+    public static void Apply(IEvent<LidmaatschapWerdVerlopen> @event, PubliekVerenigingDetailDocument document) =>
+        WijzigLidmaatschapStatus(@event.Data.LidmaatschapId, LidmaatschapStatus.Verlopen, document);
+
+    private static void WijzigLidmaatschapStatus(
+        int lidmaatschapId,
+        LidmaatschapStatus status,
+        PubliekVerenigingDetailDocument document
+    )
+    {
+        document.Lidmaatschappen = document
+            .Lidmaatschappen.Select(l => l.LidmaatschapId == lidmaatschapId ? l with { Status = status.Value } : l)
             .OrderBy(l => l.LidmaatschapId)
             .ToArray();
     }

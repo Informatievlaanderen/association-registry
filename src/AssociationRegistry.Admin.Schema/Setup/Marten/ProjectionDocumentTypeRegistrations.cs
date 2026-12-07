@@ -8,6 +8,7 @@ using Erkenningen;
 using Grar.NutsLau;
 using Historiek;
 using KboSync;
+using Lidmaatschappen;
 using Locaties;
 using Persoonsgegevens;
 using PowerBiExport;
@@ -45,6 +46,10 @@ public static class ProjectionDocumentTypeRegistrations
         opts.RegisterDocumentType<ErkenningDocument>();
 
         opts.Schema.For<ErkenningDocument>().UseNumericRevisions(true).UseOptimisticConcurrency(false);
+
+        opts.RegisterDocumentType<LidmaatschapDocument>();
+
+        opts.Schema.For<LidmaatschapDocument>().UseNumericRevisions(true).UseOptimisticConcurrency(false);
 
         opts.RegisterDocumentType<BeheerKboSyncHistoriekGebeurtenisDocument>();
         opts.RegisterDocumentType<VertegenwoordigerPersoonsgegevensDocument>();

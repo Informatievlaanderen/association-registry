@@ -145,6 +145,7 @@ public class BeheerVerenigingDetailMapper
             Naam = verplichteNamenVoorVCodesMapper.MapNaamVoorVCode(lidmaatschap.AndereVereniging),
             Van = lidmaatschap.Van.FormatAsBelgianDate(),
             Tot = lidmaatschap.Tot.FormatAsBelgianDate(),
+            Status = lidmaatschap.Status,
             LidmaatschapId = lidmaatschap.LidmaatschapId,
         };
 

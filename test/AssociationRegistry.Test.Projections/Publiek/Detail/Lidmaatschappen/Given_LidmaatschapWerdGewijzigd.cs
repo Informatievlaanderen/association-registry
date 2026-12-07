@@ -8,19 +8,21 @@ public class Given_LidmaatschapWerdGewijzigd(PubliekDetailScenarioFixture<Lidmaa
     : PubliekDetailScenarioClassFixture<LidmaatschapWerdGewijzigdScenario>
 {
     [Fact]
-    public void Document_Is_Updated()
-        => fixture.Result
-                  .Lidmaatschappen[0]
-                  .Should()
-                  .BeEquivalentTo(
-                       new PubliekVerenigingDetailDocument.Types.Lidmaatschap(
-                           JsonLdMetadata: null,
-                           fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.LidmaatschapId,
-                           fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.AndereVereniging,
-                           fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.DatumVan,
-                           fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.DatumTot,
-                           fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.Identificatie,
-                           fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.Beschrijving
-                       ),
-                       config: options => options.Excluding(x => x.JsonLdMetadata));
+    public void Document_Is_Updated() =>
+        fixture
+            .Result.Lidmaatschappen[0]
+            .Should()
+            .BeEquivalentTo(
+                new PubliekVerenigingDetailDocument.Types.Lidmaatschap(
+                    JsonLdMetadata: null,
+                    fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.LidmaatschapId,
+                    fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.AndereVereniging,
+                    fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.DatumVan,
+                    fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.DatumTot,
+                    fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.Identificatie,
+                    fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.Beschrijving,
+                    fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.Status
+                ),
+                config: options => options.Excluding(x => x.JsonLdMetadata)
+            );
 }

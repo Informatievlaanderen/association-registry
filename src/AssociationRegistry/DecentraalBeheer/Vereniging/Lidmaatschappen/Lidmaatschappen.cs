@@ -1,15 +1,14 @@
 ﻿namespace AssociationRegistry.DecentraalBeheer.Vereniging;
 
-using Framework;
-using Exceptions;
 using System.Collections.ObjectModel;
+using Exceptions;
+using Framework;
 
 public class Lidmaatschappen : ReadOnlyCollection<Lidmaatschap>
 {
     public LidmaatschapId NextId { get; }
 
-    public static Lidmaatschappen Empty
-        => new(Array.Empty<Lidmaatschap>(), LidmaatschapId.InitialId);
+    public static Lidmaatschappen Empty => new(Array.Empty<Lidmaatschap>(), LidmaatschapId.InitialId);
 
     private Lidmaatschappen(IEnumerable<Lidmaatschap> lidmaatschappen, LidmaatschapId nextId)
         : base(lidmaatschappen.ToArray())
@@ -32,21 +31,19 @@ public class Lidmaatschappen : ReadOnlyCollection<Lidmaatschap>
         return new LidmaatschapId(Math.Max(lidmaatschappen.Max(x => x.LidmaatschapId).Next, NextId));
     }
 
-    public Lidmaatschap VoegToe(ToeTeVoegenLidmaatschap lidmaatschap)
+    public Lidmaatschap VoegToe(ToeTeVoegenLidmaatschap lidmaatschap, DateOnly today)
     {
-        var toeTeVoegenLidmaatschap = Lidmaatschap.Create(
-            new LidmaatschapId(NextId),
-            lidmaatschap);
+        var toeTeVoegenLidmaatschap = Lidmaatschap.Create(new LidmaatschapId(NextId), lidmaatschap, today);
 
         ThrowIfCannotAppendOrUpdate(toeTeVoegenLidmaatschap);
 
         return toeTeVoegenLidmaatschap;
     }
 
-    public Lidmaatschap? Wijzig(TeWijzigenLidmaatschap teWijzigenLidmaatschap)
+    public Lidmaatschap? Wijzig(TeWijzigenLidmaatschap teWijzigenLidmaatschap, DateOnly today)
     {
         var lidmaatschap = Get(teWijzigenLidmaatschap.LidmaatschapId);
-        var gewijzigdeLidmaatschap = lidmaatschap.Wijzig(teWijzigenLidmaatschap);
+        var gewijzigdeLidmaatschap = lidmaatschap.Wijzig(teWijzigenLidmaatschap, today);
 
         if (lidmaatschap.Equals(gewijzigdeLidmaatschap))
             return null;
@@ -84,14 +81,13 @@ public class Lidmaatschappen : ReadOnlyCollection<Lidmaatschap>
     {
         Throw<LidmaatschapIsOverlappend>.If(
             Items
-               .Without(lidmaatschap)
-               .Where(x => lidmaatschap.AndereVereniging == x.AndereVereniging)
-               .Any(x => lidmaatschap.Geldigheidsperiode.OverlapsWith(x.Geldigheidsperiode)));
+                .Without(lidmaatschap)
+                .Where(x => lidmaatschap.AndereVereniging == x.AndereVereniging)
+                .Any(x => lidmaatschap.Geldigheidsperiode.OverlapsWith(x.Geldigheidsperiode))
+        );
     }
 
-    public new Lidmaatschap this[int lidmaatschapId]
-        => this.Single(l => l.LidmaatschapId == lidmaatschapId);
+    public new Lidmaatschap this[int lidmaatschapId] => this.Single(l => l.LidmaatschapId == lidmaatschapId);
 
-    public bool HasKey(int lidmaatschapId)
-        => this.Any(lidmaatschap => lidmaatschap.LidmaatschapId == lidmaatschapId);
+    public bool HasKey(int lidmaatschapId) => this.Any(lidmaatschap => lidmaatschap.LidmaatschapId == lidmaatschapId);
 }

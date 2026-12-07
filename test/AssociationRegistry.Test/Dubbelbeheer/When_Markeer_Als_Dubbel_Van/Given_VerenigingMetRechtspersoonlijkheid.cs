@@ -38,7 +38,8 @@ public class Given_VerenigingMetRechtspersoonlijkheid
         var sut = new MarkeerAlsDubbelVanCommandHandler(
             aggregateSession,
             verenigingsStateQueriesMock,
-            GeotagsServiceFactory.ReturnsUnchangedGeotags()
+            GeotagsServiceFactory.ReturnsUnchangedGeotags(),
+            new Clock()
         );
 
         var exception = await Assert.ThrowsAsync<ActieIsNietToegestaanVoorVerenigingstype>(async () =>

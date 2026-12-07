@@ -83,6 +83,7 @@ public static class Registratiedata
 
     public record Werkingsgebied(string Code, string Naam);
 
+    /// <param name="Status">Gepland, Actief or Verlopen on the day of the event (see LidmaatschapStatus).</param>
     public record Lidmaatschap(
         int LidmaatschapId,
         string AndereVereniging,
@@ -90,7 +91,8 @@ public static class Registratiedata
         DateOnly? DatumVan,
         DateOnly? DatumTot,
         string Identificatie,
-        string Beschrijving
+        string Beschrijving,
+        string Status
     );
 
     public record SubverenigingVan(

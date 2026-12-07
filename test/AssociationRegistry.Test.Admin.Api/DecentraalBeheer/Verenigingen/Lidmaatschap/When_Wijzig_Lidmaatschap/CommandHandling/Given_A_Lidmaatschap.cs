@@ -7,6 +7,7 @@ using AssociationRegistry.Framework;
 using AssociationRegistry.Test.Common.AutoFixture;
 using AssociationRegistry.Test.Common.Framework;
 using AssociationRegistry.Test.Common.Scenarios.CommandHandling;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
 using AssociationRegistry.Vereniging;
 using AutoFixture;
 using Common.StubsMocksFakes.VerenigingsRepositories;
@@ -23,7 +24,10 @@ public class Given_A_Lidmaatschap
 
         var verenigingRepositoryMock = new AggregateSessionMock(scenario.GetVerenigingState());
 
-        var commandHandler = new WijzigLidmaatschapCommandHandler(verenigingRepositoryMock);
+        var commandHandler = new WijzigLidmaatschapCommandHandler(
+            verenigingRepositoryMock,
+            new ClockStub(new DateOnly(2025, 1, 1))
+        );
 
         var command = fixture.Create<WijzigLidmaatschapCommand>() with
         {
@@ -48,7 +52,16 @@ public class Given_A_Lidmaatschap
                     command.Lidmaatschap.GeldigVan,
                     command.Lidmaatschap.GeldigTot,
                     command.Lidmaatschap.Identificatie,
-                    command.Lidmaatschap.Beschrijving
+                    command.Lidmaatschap.Beschrijving,
+                    LidmaatschapStatus
+                        .Bepaal(
+                            new Geldigheidsperiode(
+                                new GeldigVan(command.Lidmaatschap.GeldigVan),
+                                new GeldigTot(command.Lidmaatschap.GeldigTot)
+                            ),
+                            new DateOnly(2025, 1, 1)
+                        )
+                        .Value
                 )
             )
         );

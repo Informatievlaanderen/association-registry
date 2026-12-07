@@ -633,6 +633,12 @@ public static class HistoriekGebeurtenisMapper
                 Tot = request.Tot,
                 Identificatie = request.Identificatie,
                 Beschrijving = request.Beschrijving,
+                Status = LidmaatschapStatus
+                    .Bepaal(
+                        new Geldigheidsperiode(new GeldigVan(request.Van), new GeldigTot(request.Tot)),
+                        new AssociationRegistry.Framework.Clock().Today
+                    )
+                    .Value,
             },
             Initiator = AuthenticationSetup.Initiator,
             Tijdstip = "2024-07-30T11:08:05Z",
@@ -656,6 +662,12 @@ public static class HistoriekGebeurtenisMapper
                 Tot = request.Tot.Value,
                 Identificatie = request.Identificatie,
                 Beschrijving = request.Beschrijving,
+                Status = LidmaatschapStatus
+                    .Bepaal(
+                        new Geldigheidsperiode(new GeldigVan(request.Van.Value), new GeldigTot(request.Tot.Value)),
+                        new AssociationRegistry.Framework.Clock().Today
+                    )
+                    .Value,
             },
             Initiator = AuthenticationSetup.Initiator,
             Tijdstip = "2024-07-30T11:08:05Z",
@@ -674,6 +686,7 @@ public static class HistoriekGebeurtenisMapper
                 Tot = lidmaatschap.Lidmaatschap.DatumTot,
                 Identificatie = lidmaatschap.Lidmaatschap.Identificatie,
                 Beschrijving = lidmaatschap.Lidmaatschap.Beschrijving,
+                Status = lidmaatschap.Lidmaatschap.Status,
             },
             Initiator = AuthenticationSetup.Initiator,
             Tijdstip = "2024-07-30T11:08:05Z",

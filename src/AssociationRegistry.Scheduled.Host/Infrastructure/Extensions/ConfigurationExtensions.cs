@@ -8,6 +8,7 @@ using Erkenningen.Activeer;
 using Erkenningen.Verloop;
 using Framework;
 using Hosts.Configuration.ConfigurationBindings;
+using Lidmaatschappen.Actualiseer;
 using Microsoft.Extensions.Configuration;
 using PowerBi;
 using Relatieaanvragen.Verval;
@@ -116,6 +117,25 @@ public static class ConfigurationExtensions
         Throw<ArgumentNullException>.IfNullOrWhiteSpace(
             options.Cron,
             $"{nameof(VervalRelatieaanvragenOptions)}.{nameof(VervalRelatieaanvragenOptions.Cron)}"
+        );
+
+        return options;
+    }
+
+    public static ActualiseerLidmaatschappenOptions GetActualiseerLidmaatschappenOptions(
+        this IConfiguration configuration
+    )
+    {
+        var options = configuration
+            .GetSection(nameof(ActualiseerLidmaatschappenOptions))
+            .Get<ActualiseerLidmaatschappenOptions>();
+
+        if (options is null)
+            throw new ArgumentNullException(nameof(options));
+
+        Throw<ArgumentNullException>.IfNullOrWhiteSpace(
+            options.Cron,
+            $"{nameof(ActualiseerLidmaatschappenOptions)}.{nameof(ActualiseerLidmaatschappenOptions.Cron)}"
         );
 
         return options;

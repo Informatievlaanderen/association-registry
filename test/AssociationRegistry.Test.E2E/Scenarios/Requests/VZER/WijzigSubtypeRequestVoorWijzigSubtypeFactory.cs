@@ -40,8 +40,6 @@ public class WijzigSubtypeRequestVoorWijzigSubtypeFactory : ITestRequestFactory<
                         $"/v1/verenigingen/{_scenario.BaseScenario.VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd.VCode}/subtype"
                     );
 
-                s.WithRequestHeader(WellknownHeaderNames.Namens, request.AndereVereniging);
-
                 s.StatusCodeShouldBe(HttpStatusCode.Accepted);
             })
         ).Context.Response;

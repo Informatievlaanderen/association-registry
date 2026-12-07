@@ -52,15 +52,15 @@ public class LidmaatschappenExportTests
     {
         var stringBuilder = new StringBuilder();
 
-        stringBuilder.Append(
-            "lidmaatschapId,andereVereniging,van,tot,identificatie,beschrijving,vCode\r\n");
+        stringBuilder.Append("lidmaatschapId,andereVereniging,van,tot,identificatie,beschrijving,vCode,status\r\n");
 
         foreach (var doc in docs)
         {
             foreach (var lidmaatschap in doc.Lidmaatschappen)
             {
                 stringBuilder.Append(
-                    $"{lidmaatschap.LidmaatschapId},{lidmaatschap.AndereVereniging},{lidmaatschap.Van},{lidmaatschap.Tot},{lidmaatschap.Identificatie},{lidmaatschap.Beschrijving},{doc.VCode}\r\n");
+                    $"{lidmaatschap.LidmaatschapId},{lidmaatschap.AndereVereniging},{lidmaatschap.Van},{lidmaatschap.Tot},{lidmaatschap.Identificatie},{lidmaatschap.Beschrijving},{doc.VCode},{lidmaatschap.Status}\r\n"
+                );
             }
         }
 
@@ -71,20 +71,23 @@ public class LidmaatschappenExportTests
     {
         var s3ClientMock = new Mock<IAmazonS3>();
 
-        s3ClientMock.Setup(x => x.PutObjectAsync(It.IsAny<PutObjectRequest>(), default))
-                    .Callback<PutObjectRequest, CancellationToken>((request, _) => _resultStream = request.InputStream)
-                    .ReturnsAsync(new PutObjectResponse { HttpStatusCode = HttpStatusCode.OK });
+        s3ClientMock
+            .Setup(x => x.PutObjectAsync(It.IsAny<PutObjectRequest>(), default))
+            .Callback<PutObjectRequest, CancellationToken>((request, _) => _resultStream = request.InputStream)
+            .ReturnsAsync(new PutObjectResponse { HttpStatusCode = HttpStatusCode.OK });
 
         return s3ClientMock;
     }
 
     private async Task Export(IEnumerable<PowerBiExportDocument> docs)
     {
-        var exporter = new Exporter<PowerBiExportDocument>(WellKnownFileNames.Lidmaatschappen,
-                                                           bucketName: "something",
-                                                           new LidmaatschappenRecordWriter(),
-                                                           _s3ClientMock.Object,
-                                                           new NullLogger<Exporter<PowerBiExportDocument>>());
+        var exporter = new Exporter<PowerBiExportDocument>(
+            WellKnownFileNames.Lidmaatschappen,
+            bucketName: "something",
+            new LidmaatschappenRecordWriter(),
+            _s3ClientMock.Object,
+            new NullLogger<Exporter<PowerBiExportDocument>>()
+        );
 
         await exporter.Export(docs);
     }

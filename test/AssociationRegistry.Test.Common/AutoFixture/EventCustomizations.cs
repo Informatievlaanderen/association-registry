@@ -17,6 +17,7 @@ public static class EventCustomizations
     {
         fixture.CustomizeFeitelijkeVerenigingWerdGeregistreerd();
         fixture.CustomizeVerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd();
+        fixture.CustomizeVerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerdZonderPersoonsgegevens();
         fixture.CustomizeVerenigingMetRechtspersoonlijkheidWerdGeregistreerd();
         fixture.CustomizeContactgegevenWerdToegevoegd();
         fixture.CustomizeVertegenwoordigerWerdToegevoegd();
@@ -39,20 +40,26 @@ public static class EventCustomizations
         fixture.Customize<LidmaatschapWerdToegevoegd>(composer =>
             composer
                 .FromFactory(() =>
-                    new LidmaatschapWerdToegevoegd(
+                {
+                    var geldigheidsperiode = fixture.Create<Geldigheidsperiode>();
+
+                    return new LidmaatschapWerdToegevoegd(
                         fixture.Create<VCode>(),
                         EventFactory.Lidmaatschap(
                             Lidmaatschap.Hydrate(
                                 fixture.Create<int>(),
                                 fixture.Create<VCode>(),
                                 fixture.Create<string>(),
-                                fixture.Create<Geldigheidsperiode>(),
+                                geldigheidsperiode,
                                 fixture.Create<string>(),
-                                fixture.Create<string>()
+                                fixture.Create<string>(),
+                                LidmaatschapStatus
+                                    .Bepaal(geldigheidsperiode, DateOnly.FromDateTime(DateTime.Today))
+                                    .Value
                             )
                         )
-                    )
-                )
+                    );
+                })
                 .OmitAutoProperties()
         );
     }
@@ -256,6 +263,19 @@ public static class EventCustomizations
                     )
                 )
                 .OmitAutoProperties()
+        );
+    }
+
+    /// <summary>
+    ///     Registered without vr-namens by default: a random string is no VCode. A test that needs it sets
+    ///     GeregistreerdNamens itself.
+    /// </summary>
+    private static void CustomizeVerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerdZonderPersoonsgegevens(
+        this IFixture fixture
+    )
+    {
+        fixture.Customize<VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerdZonderPersoonsgegevens>(composer =>
+            composer.With(geregistreerd => geregistreerd.GeregistreerdNamens, (string?)null)
         );
     }
 

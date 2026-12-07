@@ -215,6 +215,12 @@ public partial class BeheerVerenigingHistoriekProjection : EventProjection
     public async Task Project(IEvent<LidmaatschapWerdGewijzigd> @event, IDocumentOperations ops) =>
         await Update(@event, ops, BeheerVerenigingHistoriekProjector.Apply);
 
+    public async Task Project(IEvent<LidmaatschapWerdGeactiveerd> @event, IDocumentOperations ops) =>
+        await Update(@event, ops, BeheerVerenigingHistoriekProjector.Apply);
+
+    public async Task Project(IEvent<LidmaatschapWerdVerlopen> @event, IDocumentOperations ops) =>
+        await Update(@event, ops, BeheerVerenigingHistoriekProjector.Apply);
+
     public async Task Project(IEvent<LidmaatschapWerdVerwijderd> @event, IDocumentOperations ops) =>
         await Update(@event, ops, BeheerVerenigingHistoriekProjector.Apply);
 

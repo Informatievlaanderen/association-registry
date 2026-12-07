@@ -23,17 +23,18 @@ public class Given_AndereVerwijstNaamEigenVereniging
         var context = new SpecimenContext(fixture);
 
         var sut = new VerenigingOfAnyKind();
-        var verenigingWerdGeregistreerd = (IVerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd)context.Resolve(verenigingType);
+        var verenigingWerdGeregistreerd = (IVerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd)
+            context.Resolve(verenigingType);
         sut.Hydrate(new VerenigingState().Apply((dynamic)verenigingWerdGeregistreerd));
 
-        var toeTeVoegenLidmaatschap = fixture.Create<ToeTeVoegenLidmaatschap>()
-            with
-            {
-                AndereVereniging = VCode.Create(verenigingWerdGeregistreerd.VCode),
-            };
+        var toeTeVoegenLidmaatschap = fixture.Create<ToeTeVoegenLidmaatschap>() with
+        {
+            AndereVereniging = VCode.Create(verenigingWerdGeregistreerd.VCode),
+        };
 
-        var exception = Assert.Throws<LidmaatschapMagNietVerwijzenNaarEigenVereniging>(
-            () => sut.VoegLidmaatschapToe(toeTeVoegenLidmaatschap));
+        var exception = Assert.Throws<LidmaatschapMagNietVerwijzenNaarEigenVereniging>(() =>
+            sut.VoegLidmaatschapToe(toeTeVoegenLidmaatschap, new DateOnly(2025, 1, 1))
+        );
 
         exception.Message.Should().Be(ExceptionMessages.LidmaatschapMagNietVerwijzenNaarEigenVereniging);
     }

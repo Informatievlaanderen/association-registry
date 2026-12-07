@@ -5,6 +5,7 @@ using DubbelBeheer;
 using Erkenningen;
 using Erkenningen.Activeer;
 using Erkenningen.Verloop;
+using Lidmaatschappen.Actualiseer;
 using Microsoft.AspNetCore.Builder;
 using PowerBi;
 using Quartz;
@@ -51,6 +52,14 @@ public static class TriggerScheduleControllersExtensions
             handler: async (ISchedulerFactory schedulerFactory) =>
             {
                 await TriggerJob(VervalRelatieaanvragenJob.JobName, schedulerFactory);
+            }
+        );
+
+        app.MapPost(
+            pattern: "v1/trigger/actualiseer-lidmaatschappen",
+            handler: async (ISchedulerFactory schedulerFactory) =>
+            {
+                await TriggerJob(ActualiseerLidmaatschappenJob.JobName, schedulerFactory);
             }
         );
 

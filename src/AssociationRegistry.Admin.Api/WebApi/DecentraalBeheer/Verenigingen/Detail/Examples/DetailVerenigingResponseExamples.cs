@@ -338,6 +338,7 @@ public class DetailVerenigingResponseExamples : IMultipleExamplesProvider<Detail
             Naam = "De andere vereniging",
             Van = "2002-11-15",
             Tot = "2002-11-16",
+            Status = LidmaatschapStatus.Verlopen.Value,
             Identificatie = "Een identificatie",
             AndereVereniging = "V0001111",
         };
@@ -352,6 +353,7 @@ public class DetailVerenigingResponseExamples : IMultipleExamplesProvider<Detail
             Naam = "De andere vereniging",
             Van = DateOnly.FromDateTime(DateTime.Today.AddYears(-1)).ToString(WellknownFormats.DateOnly),
             Tot = DateOnly.FromDateTime(DateTime.Today).ToString(WellknownFormats.DateOnly),
+            Status = LidmaatschapStatus.Actief.Value,
             Beschrijving = "Gewoon een lid",
             Identificatie = "L1234",
         };
@@ -366,6 +368,7 @@ public class DetailVerenigingResponseExamples : IMultipleExamplesProvider<Detail
             AndereVereniging = "V0001003",
             Van = DateOnly.FromDateTime(DateTime.Today.AddMonths(-5)).ToString(WellknownFormats.DateOnly),
             Tot = DateOnly.FromDateTime(DateTime.Today.AddDays(-5)).ToString(WellknownFormats.DateOnly),
+            Status = LidmaatschapStatus.Verlopen.Value,
             Beschrijving = "Tijdelijk lidmaatschap",
             Identificatie = "L4321",
         };

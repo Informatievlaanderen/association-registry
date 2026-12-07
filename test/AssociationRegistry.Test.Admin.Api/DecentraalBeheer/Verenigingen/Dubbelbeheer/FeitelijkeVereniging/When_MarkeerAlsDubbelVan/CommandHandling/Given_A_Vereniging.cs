@@ -8,6 +8,7 @@ using AssociationRegistry.Framework;
 using AssociationRegistry.Test.Common.AutoFixture;
 using AssociationRegistry.Test.Common.DubbelMerge;
 using AssociationRegistry.Test.Common.Scenarios.CommandHandling.FeitelijkeVereniging;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
 using AssociationRegistry.Test.Common.StubsMocksFakes.Faktories;
 using AssociationRegistry.Test.Common.StubsMocksFakes.VerenigingsRepositories;
 using AutoFixture;
@@ -56,7 +57,8 @@ public class Given_A_Vereniging
         _commandHandler = new MarkeerAlsDubbelVanCommandHandler(
             _aggregateSessionMock,
             new VerenigingsStateQueriesMock(),
-            GeotagsServiceFactory.ReturnsUnchangedGeotags()
+            GeotagsServiceFactory.ReturnsUnchangedGeotags(),
+            new ClockStub(new DateOnly(2025, 1, 1))
         );
 
         _command = _fixture.Create<MarkeerAlsDubbelVanCommand>() with

@@ -29,16 +29,17 @@ public class Given_First_Attempt_Failed
             Geldigheidsperiode = Geldigheidsperiode.Infinity,
         };
 
-        var sut = Lidmaatschappen.Empty.Hydrate([
-            bestaandLidmaatschap,
-        ]);
+        var sut = Lidmaatschappen.Empty.Hydrate([bestaandLidmaatschap]);
 
-        sut.Wijzig(fixture.Create<TeWijzigenLidmaatschap>() with
-        {
-            LidmaatschapId = bestaandLidmaatschap.LidmaatschapId,
-        });
+        sut.Wijzig(
+            fixture.Create<TeWijzigenLidmaatschap>() with
+            {
+                LidmaatschapId = bestaandLidmaatschap.LidmaatschapId,
+            },
+            new DateOnly(2025, 1, 1)
+        );
 
-        var lidmaatschap = sut.VoegToe(toeTeVoegenLidmaatschap);
+        var lidmaatschap = sut.VoegToe(toeTeVoegenLidmaatschap, new DateOnly(2025, 1, 1));
 
         lidmaatschap.LidmaatschapId.Should().Be(new LidmaatschapId(2));
     }

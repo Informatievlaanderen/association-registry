@@ -62,7 +62,8 @@ public class Given_A_Version_Conflict
         new(
             _aggregateSession.Object,
             new VerenigingsStateQueriesMock(),
-            GeotagsServiceFactory.ReturnsUnchangedGeotags()
+            GeotagsServiceFactory.ReturnsUnchangedGeotags(),
+            new Clock()
         );
 
     [Fact]

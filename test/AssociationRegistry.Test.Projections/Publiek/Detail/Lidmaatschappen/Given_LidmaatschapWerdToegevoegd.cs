@@ -8,19 +8,21 @@ public class Given_LidmaatschapWerdToegevoegd(PubliekDetailScenarioFixture<Lidma
     : PubliekDetailScenarioClassFixture<LidmaatschapWerdToegevoegdScenario>
 {
     [Fact]
-    public void Document_Is_Updated()
-        => fixture.Result
-                  .Lidmaatschappen[0]
-                  .Should()
-                  .BeEquivalentTo(
-                       new PubliekVerenigingDetailDocument.Types.Lidmaatschap(
-                           JsonLdMetadata: null,
-                           fixture.Scenario.LidmaatschapWerdToegevoegdFirst.Lidmaatschap.LidmaatschapId,
-                           fixture.Scenario.LidmaatschapWerdToegevoegdFirst.Lidmaatschap.AndereVereniging,
-                           fixture.Scenario.LidmaatschapWerdToegevoegdFirst.Lidmaatschap.DatumVan,
-                           fixture.Scenario.LidmaatschapWerdToegevoegdFirst.Lidmaatschap.DatumTot,
-                           fixture.Scenario.LidmaatschapWerdToegevoegdFirst.Lidmaatschap.Identificatie,
-                           fixture.Scenario.LidmaatschapWerdToegevoegdFirst.Lidmaatschap.Beschrijving
-                       ),
-                       config: options => options.Excluding(x => x.JsonLdMetadata));
+    public void Document_Is_Updated() =>
+        fixture
+            .Result.Lidmaatschappen[0]
+            .Should()
+            .BeEquivalentTo(
+                new PubliekVerenigingDetailDocument.Types.Lidmaatschap(
+                    JsonLdMetadata: null,
+                    fixture.Scenario.LidmaatschapWerdToegevoegdFirst.Lidmaatschap.LidmaatschapId,
+                    fixture.Scenario.LidmaatschapWerdToegevoegdFirst.Lidmaatschap.AndereVereniging,
+                    fixture.Scenario.LidmaatschapWerdToegevoegdFirst.Lidmaatschap.DatumVan,
+                    fixture.Scenario.LidmaatschapWerdToegevoegdFirst.Lidmaatschap.DatumTot,
+                    fixture.Scenario.LidmaatschapWerdToegevoegdFirst.Lidmaatschap.Identificatie,
+                    fixture.Scenario.LidmaatschapWerdToegevoegdFirst.Lidmaatschap.Beschrijving,
+                    fixture.Scenario.LidmaatschapWerdToegevoegdFirst.Lidmaatschap.Status
+                ),
+                config: options => options.Excluding(x => x.JsonLdMetadata)
+            );
 }

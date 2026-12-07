@@ -219,6 +219,7 @@ public static class VerenigingZoekDocumentMapping
                         },
                         ["datumVan"] = new TextProperty(),
                         ["datumTot"] = new TextProperty(),
+                        ["status"] = new KeywordProperty(),
                         ["identificatie"] = new TextProperty
                         {
                             Fields = new Properties

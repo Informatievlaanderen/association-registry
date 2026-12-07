@@ -390,15 +390,19 @@ public static class AutoFixtureCustomizations
         fixture.Customize<Lidmaatschap>(composer =>
             composer
                 .FromFactory(() =>
-                    Lidmaatschap.Hydrate(
+                {
+                    var geldigheidsperiode = fixture.Create<Geldigheidsperiode>();
+
+                    return Lidmaatschap.Hydrate(
                         fixture.Create<LidmaatschapId>(),
                         fixture.Create<VCode>(),
                         fixture.Create<string>(),
-                        fixture.Create<Geldigheidsperiode>(),
+                        geldigheidsperiode,
                         fixture.Create<string>(),
-                        fixture.Create<string>()
-                    )
-                )
+                        fixture.Create<string>(),
+                        LidmaatschapStatus.Bepaal(geldigheidsperiode, DateOnly.FromDateTime(DateTime.Today)).Value
+                    );
+                })
                 .OmitAutoProperties()
         );
     }

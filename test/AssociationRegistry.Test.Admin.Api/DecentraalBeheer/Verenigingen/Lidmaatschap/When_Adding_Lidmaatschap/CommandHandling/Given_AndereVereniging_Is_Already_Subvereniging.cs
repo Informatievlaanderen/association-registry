@@ -4,6 +4,7 @@ using AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Lidmaatschappe
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
 using AssociationRegistry.Framework;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
 using AssociationRegistry.Test.Common.StubsMocksFakes.VerenigingsRepositories;
 using AutoFixture;
 using Common.AutoFixture;
@@ -29,7 +30,8 @@ public class Given_AndereVereniging_Is_Already_Subvereniging
         var verenigingsStateQueriesMock = new VerenigingsStateQueriesMock();
         var commandHandler = new VoegLidmaatschapToeCommandHandler(
             verenigingRepositoryMock,
-            verenigingsStateQueriesMock
+            verenigingsStateQueriesMock,
+            new ClockStub(new DateOnly(2025, 1, 1))
         );
 
         var command = fixture.Create<VoegLidmaatschapToeCommand>() with

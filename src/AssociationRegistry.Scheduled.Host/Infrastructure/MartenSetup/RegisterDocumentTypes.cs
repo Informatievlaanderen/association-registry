@@ -3,6 +3,7 @@ namespace AssociationRegistry.Scheduled.Host.Infrastructure.MartenSetup;
 using Admin.ProjectionHost.Projections.PowerBiExport;
 using Admin.Schema.Bewaartermijn;
 using Admin.Schema.Erkenningen;
+using Admin.Schema.Lidmaatschappen;
 using Admin.Schema.Persoonsgegevens;
 using Admin.Schema.PowerBiExport;
 using Admin.Schema.Setup.Marten;
@@ -25,6 +26,10 @@ public static class RegisterDocumentTypes
         opts.RegisterDubbelImportDocumentTypes();
 
         opts.Schema.For<ErkenningDocument>().UseNumericRevisions(true).UseOptimisticConcurrency(false);
+
+        // The lidmaatschappen job reads them: the same registration as the admin projection host.
+        opts.RegisterDocumentType<LidmaatschapDocument>();
+        opts.Schema.For<LidmaatschapDocument>().UseNumericRevisions(true).UseOptimisticConcurrency(false);
 
         opts.Schema.For<PowerBiExportDubbelDetectieDocument>()
             .UseNumericRevisions(true)

@@ -20,7 +20,8 @@ public class Given_LidmaatschapWerdGewijzigd(PowerBiScenarioFixture<Lidmaatschap
                 fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.DatumVan.FormatAsBelgianDate(),
                 fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.DatumTot.FormatAsBelgianDate(),
                 fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.Identificatie,
-                fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.Beschrijving
+                fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.Beschrijving,
+                fixture.Scenario.LidmaatschapWerdGewijzigd.Lidmaatschap.Status
             ),
         ];
 
@@ -33,7 +34,6 @@ public class Given_LidmaatschapWerdGewijzigd(PowerBiScenarioFixture<Lidmaatschap
         fixture.Result.VCode.Should().Be(fixture.Scenario.LidmaatschapWerdGewijzigd.VCode);
         fixture.Result.Historiek.Should().NotBeEmpty();
 
-        fixture.Result.Historiek.Should()
-                             .ContainSingle(x => x.EventType == nameof(LidmaatschapWerdGewijzigd));
+        fixture.Result.Historiek.Should().ContainSingle(x => x.EventType == nameof(LidmaatschapWerdGewijzigd));
     }
 }

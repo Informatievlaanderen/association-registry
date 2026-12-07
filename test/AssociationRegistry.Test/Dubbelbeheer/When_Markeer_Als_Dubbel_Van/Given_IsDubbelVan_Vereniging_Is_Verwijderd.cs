@@ -39,7 +39,8 @@ public class Given_IsDubbelVan_Vereniging_Is_Verwijderd
         var sut = new MarkeerAlsDubbelVanCommandHandler(
             aggregateSession: aggregateSession.Object,
             queryService: verenigingsStateQueriesMock.Object,
-            geotagsService: GeotagsServiceFactory.ReturnsUnchangedGeotags()
+            geotagsService: GeotagsServiceFactory.ReturnsUnchangedGeotags(),
+            clock: new Clock()
         );
 
         var exception = await Assert.ThrowsAsync<VerenigingKanGeenDubbelWordenVanVerwijderdeVereniging>(async () =>

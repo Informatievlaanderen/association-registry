@@ -42,6 +42,8 @@ public class BeheerZoekenHandledEvents
         typeof(LocatieDuplicaatWerdVerwijderdNaAdresMatch),
         typeof(LidmaatschapWerdToegevoegd),
         typeof(LidmaatschapWerdGewijzigd),
+        typeof(LidmaatschapWerdGeactiveerd),
+        typeof(LidmaatschapWerdVerlopen),
         typeof(LidmaatschapWerdVerwijderd),
         typeof(VerenigingWerdGemarkeerdAlsDubbelVan),
 #pragma warning disable CS0618

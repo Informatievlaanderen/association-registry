@@ -5,6 +5,7 @@ using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
 using AssociationRegistry.Events;
 using AssociationRegistry.Framework;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
 using AssociationRegistry.Test.Common.StubsMocksFakes.VerenigingsRepositories;
 using AutoFixture;
 using Common.AutoFixture;
@@ -38,7 +39,8 @@ public class Given_AndereVereniging_Is_Koepel_After_SubverenigingDetailsWerdenGe
 
         var commandHandler = new VoegLidmaatschapToeCommandHandler(
             new AggregateSessionMock(state),
-            new VerenigingsStateQueriesMock()
+            new VerenigingsStateQueriesMock(),
+            new ClockStub(new DateOnly(2025, 1, 1))
         );
 
         var command = fixture.Create<VoegLidmaatschapToeCommand>() with

@@ -186,7 +186,8 @@ public class Given_DubbeleVerenigingWerdSamengevoegdMetAuthentiekeVereniging(
                     lidmaatschap.DatumVan.FormatAsBelgianDate(),
                     lidmaatschap.DatumTot.FormatAsBelgianDate(),
                     lidmaatschap.Identificatie,
-                    lidmaatschap.Beschrijving
+                    lidmaatschap.Beschrijving,
+                    lidmaatschap.Status
                 ),
             ]);
     }

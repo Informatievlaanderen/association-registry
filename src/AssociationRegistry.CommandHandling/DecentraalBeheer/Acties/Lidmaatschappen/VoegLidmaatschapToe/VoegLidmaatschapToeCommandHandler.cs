@@ -11,14 +11,17 @@ public class VoegLidmaatschapToeCommandHandler
 {
     private readonly IAggregateSession _aggregateSession;
     private readonly IVerenigingStateQueryService _queryService;
+    private readonly IClock _clock;
 
     public VoegLidmaatschapToeCommandHandler(
         IAggregateSession aggregateSession,
-        IVerenigingStateQueryService queryService
+        IVerenigingStateQueryService queryService,
+        IClock clock
     )
     {
         _aggregateSession = aggregateSession;
         _queryService = queryService;
+        _clock = clock;
     }
 
     public async Task<EntityCommandResult> Handle(
@@ -36,7 +39,7 @@ public class VoegLidmaatschapToeCommandHandler
         if (await _queryService.IsVerwijderd(envelope.Command.Lidmaatschap.AndereVereniging))
             throw new VerenigingKanGeenLidWordenVanVerwijderdeVereniging();
 
-        var toegevoegdLidmaatschap = vereniging.VoegLidmaatschapToe(envelope.Command.Lidmaatschap);
+        var toegevoegdLidmaatschap = vereniging.VoegLidmaatschapToe(envelope.Command.Lidmaatschap, _clock.Today);
 
         var result = await _aggregateSession.Save(
             vereniging: vereniging,
