@@ -105,6 +105,8 @@ public class PubliekZoekenEventsConsumer : IMartenEventsConsumer
                 case nameof(LocatieDuplicaatWerdVerwijderdNaAdresMatch):
                 case nameof(LidmaatschapWerdToegevoegd):
                 case nameof(LidmaatschapWerdGewijzigd):
+                case nameof(LidmaatschapWerdGeactiveerd):
+                case nameof(LidmaatschapWerdVerlopen):
                 case nameof(LidmaatschapWerdVerwijderd):
                 case nameof(VerenigingWerdGemarkeerdAlsDubbelVan):
 #pragma warning disable CS0618

@@ -50,4 +50,11 @@ public class Lidmaatschap
     /// <summary>De datum waarop het lidmaatschap stopt</summary>
     [DataMember(Name = "Tot")]
     public string Tot { get; init; } = string.Empty;
+
+    /// <summary>
+    /// De status van het lidmaatschap vandaag: Gepland voor de van-datum, Actief van de van- tot en met de tot-datum,
+    /// Verlopen na de tot-datum
+    /// </summary>
+    [DataMember(Name = "Status")]
+    public string Status { get; init; } = null!;
 }

@@ -19,16 +19,19 @@ public class MarkeerAlsDubbelVanCommandHandler
     private readonly IAggregateSession _aggregateSession;
     private readonly IVerenigingStateQueryService _queryService;
     private readonly IGeotagsService _geotagsService;
+    private readonly IClock _clock;
 
     public MarkeerAlsDubbelVanCommandHandler(
         IAggregateSession aggregateSession,
         IVerenigingStateQueryService queryService,
-        IGeotagsService geotagsService
+        IGeotagsService geotagsService,
+        IClock clock
     )
     {
         _aggregateSession = aggregateSession;
         _queryService = queryService;
         _geotagsService = geotagsService;
+        _clock = clock;
     }
 
     public Task<CommandResult> Handle(
@@ -65,7 +68,8 @@ public class MarkeerAlsDubbelVanCommandHandler
         authentiekeVereniging.AanvaardDubbeleVereniging(message.Command.VCode);
         authentiekeVereniging.VoegDubbeleVerenigingSamen(
             vereniging,
-            await StatusVanVerenigingenVanLidmaatschappen(vereniging)
+            await StatusVanVerenigingenVanLidmaatschappen(vereniging),
+            _clock.Today
         );
 
         // De samenvoeging kan locaties en werkingsgebieden toevoegen.

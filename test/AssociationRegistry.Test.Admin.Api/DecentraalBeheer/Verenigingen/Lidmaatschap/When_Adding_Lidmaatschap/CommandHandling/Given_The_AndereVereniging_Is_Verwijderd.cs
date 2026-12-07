@@ -6,6 +6,7 @@ using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
 using AssociationRegistry.Framework;
 using AssociationRegistry.Test.Common.AutoFixture;
 using AssociationRegistry.Test.Common.Scenarios.CommandHandling.FeitelijkeVereniging;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
 using AutoFixture;
 using Common.StubsMocksFakes.VerenigingsRepositories;
 using MartenDb.Store;
@@ -32,7 +33,8 @@ public class Given_The_AndereVereniging_Is_Verwijderd
 
         var commandHandler = new VoegLidmaatschapToeCommandHandler(
             aggregateSession: aggregateSession.Object,
-            queryService: verenigingStateQueryService.Object
+            queryService: verenigingStateQueryService.Object,
+            clock: new ClockStub(new DateOnly(2025, 1, 1))
         );
 
         await Assert.ThrowsAsync<VerenigingKanGeenLidWordenVanVerwijderdeVereniging>(async () =>

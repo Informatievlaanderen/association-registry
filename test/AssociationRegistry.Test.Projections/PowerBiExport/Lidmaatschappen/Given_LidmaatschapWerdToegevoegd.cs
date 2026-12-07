@@ -20,7 +20,8 @@ public class Given_LidmaatschapWerdToegevoegd(PowerBiScenarioFixture<Lidmaatscha
                 fixture.Scenario.LidmaatschapWerdToegevoegd.Lidmaatschap.DatumVan.FormatAsBelgianDate(),
                 fixture.Scenario.LidmaatschapWerdToegevoegd.Lidmaatschap.DatumTot.FormatAsBelgianDate(),
                 fixture.Scenario.LidmaatschapWerdToegevoegd.Lidmaatschap.Identificatie,
-                fixture.Scenario.LidmaatschapWerdToegevoegd.Lidmaatschap.Beschrijving
+                fixture.Scenario.LidmaatschapWerdToegevoegd.Lidmaatschap.Beschrijving,
+                fixture.Scenario.LidmaatschapWerdToegevoegd.Lidmaatschap.Status
             ),
         ];
 
@@ -33,7 +34,6 @@ public class Given_LidmaatschapWerdToegevoegd(PowerBiScenarioFixture<Lidmaatscha
         fixture.Result.VCode.Should().Be(fixture.Scenario.LidmaatschapWerdToegevoegd.VCode);
         fixture.Result.Historiek.Should().NotBeEmpty();
 
-        fixture.Result.Historiek.Should()
-                             .ContainSingle(x => x.EventType == nameof(LidmaatschapWerdToegevoegd));
+        fixture.Result.Historiek.Should().ContainSingle(x => x.EventType == nameof(LidmaatschapWerdToegevoegd));
     }
 }

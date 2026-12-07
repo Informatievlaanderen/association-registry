@@ -664,6 +664,16 @@ public class BeheerVerenigingHistoriekProjector
         );
     }
 
+    public static void Apply(IEvent<LidmaatschapWerdGeactiveerd> @event, BeheerVerenigingHistoriekDocument document)
+    {
+        AddHistoriekEntry(@event, @event.Data, document, "Lidmaatschap werd geactiveerd.");
+    }
+
+    public static void Apply(IEvent<LidmaatschapWerdVerlopen> @event, BeheerVerenigingHistoriekDocument document)
+    {
+        AddHistoriekEntry(@event, @event.Data, document, "Lidmaatschap werd verlopen.");
+    }
+
     public static void Apply(IEvent<LidmaatschapWerdVerwijderd> @event, BeheerVerenigingHistoriekDocument document)
     {
         AddHistoriekEntry(

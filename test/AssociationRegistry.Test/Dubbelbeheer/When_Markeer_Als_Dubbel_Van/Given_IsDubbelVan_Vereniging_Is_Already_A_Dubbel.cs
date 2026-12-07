@@ -37,7 +37,8 @@ public class Given_IsDubbelVan_Vereniging_Is_Already_A_Dubbel
         var sut = new MarkeerAlsDubbelVanCommandHandler(
             aggregateSession: aggregateSession.Object,
             queryService: verenigingsStateQueriesMock.Object,
-            geotagsService: GeotagsServiceFactory.ReturnsUnchangedGeotags()
+            geotagsService: GeotagsServiceFactory.ReturnsUnchangedGeotags(),
+            clock: new Clock()
         );
 
         var exception = await Assert.ThrowsAsync<VerenigingKanGeenDubbelWordenVanEenVerenigingReedsGemarkeerdAlsDubbel>(

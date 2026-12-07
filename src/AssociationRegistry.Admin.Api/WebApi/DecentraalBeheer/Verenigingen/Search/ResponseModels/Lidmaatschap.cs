@@ -32,6 +32,13 @@ public class Lidmaatschap
     public string? Tot { get; set; }
 
     /// <summary>
+    /// De status van het lidmaatschap vandaag: Gepland voor de van-datum, Actief van de van- tot en met de tot-datum,
+    /// Verlopen na de tot-datum
+    /// </summary>
+    [DataMember]
+    public string Status { get; set; } = null!;
+
+    /// <summary>
     /// De externe identificatie voor het lidmaatschap
     /// </summary>
     [DataMember]

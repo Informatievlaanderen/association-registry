@@ -190,7 +190,8 @@ public static class ExpectedBeheerDetail
             lidmaatschap.DatumVan,
             lidmaatschap.DatumTot,
             lidmaatschap.Identificatie,
-            lidmaatschap.Beschrijving
+            lidmaatschap.Beschrijving,
+            lidmaatschap.Status
         );
 
     public static SubverenigingVan SubverenigingVan(Registratiedata.SubverenigingVan subverenigingVan) =>

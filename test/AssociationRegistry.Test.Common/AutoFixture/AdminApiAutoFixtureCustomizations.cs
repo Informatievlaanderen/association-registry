@@ -599,16 +599,25 @@ public static class AdminApiAutoFixtureCustomizations
         fixture.Customize<Registratiedata.Lidmaatschap>(composerTransformation: composer =>
             composer
                 .FromFactory(factory: () =>
-                    new Registratiedata.Lidmaatschap(
+                {
+                    var tot = date.AddDays(value: new Random().Next(minValue: 1, maxValue: 99));
+
+                    return new Registratiedata.Lidmaatschap(
                         fixture.Create<int>(),
                         fixture.Create<VCode>(),
                         fixture.Create<string>(),
                         date,
-                        date.AddDays(value: new Random().Next(minValue: 1, maxValue: 99)),
+                        tot,
                         fixture.Create<string>(),
-                        fixture.Create<string>()
-                    )
-                )
+                        fixture.Create<string>(),
+                        LidmaatschapStatus
+                            .Bepaal(
+                                new Geldigheidsperiode(new GeldigVan(date), new GeldigTot(tot)),
+                                DateOnly.FromDateTime(DateTime.Today)
+                            )
+                            .Value
+                    );
+                })
                 .OmitAutoProperties()
         );
     }

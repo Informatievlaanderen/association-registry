@@ -178,6 +178,7 @@ public class PubliekZoekResponseMapper
                 Identificatie = request.Identificatie,
                 Van = request.Van!.Value.FormatAsBelgianDate(),
                 Tot = request.Tot!.Value.FormatAsBelgianDate(),
+                Status = LidmaatschapStatusMapper.MapStatus(request.Van!.Value, request.Tot!.Value),
             },
         ];
 
@@ -197,6 +198,7 @@ public class PubliekZoekResponseMapper
                 Identificatie = request.Identificatie,
                 Van = request.Van!.Value.FormatAsBelgianDate(),
                 Tot = request.Tot!.Value.FormatAsBelgianDate(),
+                Status = LidmaatschapStatusMapper.MapStatus(request.Van!.Value, request.Tot!.Value),
             },
         ];
 }

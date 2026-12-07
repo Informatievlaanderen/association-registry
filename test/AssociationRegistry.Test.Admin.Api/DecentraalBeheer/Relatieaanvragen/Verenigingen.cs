@@ -56,7 +56,13 @@ public static class Verenigingen
                     van,
                     tot,
                     string.Empty,
-                    string.Empty
+                    string.Empty,
+                    LidmaatschapStatus
+                        .Bepaal(
+                            new Geldigheidsperiode(new GeldigVan(van), new GeldigTot(tot)),
+                            DateOnly.FromDateTime(DateTime.Today)
+                        )
+                        .Value
                 )
             )
         );

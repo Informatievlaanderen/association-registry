@@ -9,4 +9,6 @@ record LidmaatschappenRecord(
     [property: Name("tot"), Index(3)] string Tot,
     [property: Name("identificatie"), Index(4)] string Identificatie,
     [property: Name("beschrijving"), Index(5)] string Beschrijving,
-    [property: Name("vCode"), Index(6)] string VCode);
+    [property: Name("vCode"), Index(6)] string VCode,
+    [property: Name("status"), Index(7)] string Status
+);

@@ -24,7 +24,8 @@ public class PowerBiExportMapper
             lid.DatumVan.FormatAsBelgianDate(),
             lid.DatumTot.FormatAsBelgianDate(),
             lid.Identificatie,
-            lid.Beschrijving
+            lid.Beschrijving,
+            lid.Status
         );
 
     public static Locatie MapLocatie(Registratiedata.Locatie loc, string bron, string vCode) =>

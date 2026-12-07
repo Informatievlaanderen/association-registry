@@ -1096,11 +1096,32 @@ public class BeheerVerenigingDetailProjector
         document.Lidmaatschappen = document
             .Lidmaatschappen.UpdateSingle(
                 identityFunc: l => l.LidmaatschapId == lidmaatschapWerdGewijzigd.Data.Lidmaatschap.LidmaatschapId,
-                update: l =>
+                update: _ =>
                     BeheerVerenigingDetailMapper.MapLidmaatschap(
                         lidmaatschapWerdGewijzigd.Data.Lidmaatschap,
                         document.VCode
                     )
+            )
+            .OrderBy(l => l.LidmaatschapId)
+            .ToArray();
+    }
+
+    public static void Apply(IEvent<LidmaatschapWerdGeactiveerd> @event, BeheerVerenigingDetailDocument document) =>
+        WijzigLidmaatschapStatus(@event.Data.LidmaatschapId, LidmaatschapStatus.Actief, document);
+
+    public static void Apply(IEvent<LidmaatschapWerdVerlopen> @event, BeheerVerenigingDetailDocument document) =>
+        WijzigLidmaatschapStatus(@event.Data.LidmaatschapId, LidmaatschapStatus.Verlopen, document);
+
+    private static void WijzigLidmaatschapStatus(
+        int lidmaatschapId,
+        LidmaatschapStatus status,
+        BeheerVerenigingDetailDocument document
+    )
+    {
+        document.Lidmaatschappen = document
+            .Lidmaatschappen.UpdateSingle(
+                identityFunc: l => l.LidmaatschapId == lidmaatschapId,
+                update: l => l with { Status = status.Value }
             )
             .OrderBy(l => l.LidmaatschapId)
             .ToArray();

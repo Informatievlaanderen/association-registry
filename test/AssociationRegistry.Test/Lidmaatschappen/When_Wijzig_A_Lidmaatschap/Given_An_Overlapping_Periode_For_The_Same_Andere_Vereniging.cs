@@ -41,12 +41,9 @@ public class Given_An_Overlapping_Periode_For_The_Same_Andere_Vereniging
             GeldigTot = overlappendePeriode.Tot,
         };
 
-        var sut = Lidmaatschappen.Empty.Hydrate([
-            bestaandLidmaatschap,
-            teWijzigenLidmaatschap,
-        ]);
+        var sut = Lidmaatschappen.Empty.Hydrate([bestaandLidmaatschap, teWijzigenLidmaatschap]);
 
-        var exception = Assert.Throws<LidmaatschapIsOverlappend>(() => sut.Wijzig(command));
+        var exception = Assert.Throws<LidmaatschapIsOverlappend>(() => sut.Wijzig(command, new DateOnly(2025, 1, 1)));
         exception.Message.Should().Be(ExceptionMessages.LidmaatschapIsOverlappend);
     }
 }

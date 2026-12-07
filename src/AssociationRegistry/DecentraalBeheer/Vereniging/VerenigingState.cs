@@ -533,6 +533,27 @@ public record VerenigingState : IHasVersion
             ),
         };
 
+    public VerenigingState Apply(LidmaatschapWerdGeactiveerd @event) =>
+        MetLidmaatschapStatus(@event.LidmaatschapId, LidmaatschapStatus.Actief);
+
+    public VerenigingState Apply(LidmaatschapWerdVerlopen @event) =>
+        MetLidmaatschapStatus(@event.LidmaatschapId, LidmaatschapStatus.Verlopen);
+
+    private VerenigingState MetLidmaatschapStatus(int lidmaatschapId, LidmaatschapStatus status)
+    {
+        var lidmaatschap = Lidmaatschappen.SingleOrDefault(x => x.LidmaatschapId == lidmaatschapId);
+
+        if (lidmaatschap is null)
+            return this;
+
+        return this with
+        {
+            Lidmaatschappen = Lidmaatschappen.Hydrate(
+                Lidmaatschappen.Without(lidmaatschapId).Append(lidmaatschap with { Status = status })
+            ),
+        };
+    }
+
     public VerenigingState Apply(LidmaatschapWerdVerwijderd @event) =>
         this with
         {

@@ -1137,7 +1137,8 @@ public partial class PowerBiExportProjection : SingleStreamProjection<PowerBiExp
                     lidmaatschapWerdToegevoegd.Data.Lidmaatschap.DatumVan.FormatAsBelgianDate(),
                     lidmaatschapWerdToegevoegd.Data.Lidmaatschap.DatumTot.FormatAsBelgianDate(),
                     lidmaatschapWerdToegevoegd.Data.Lidmaatschap.Identificatie,
-                    lidmaatschapWerdToegevoegd.Data.Lidmaatschap.Beschrijving
+                    lidmaatschapWerdToegevoegd.Data.Lidmaatschap.Beschrijving,
+                    lidmaatschapWerdToegevoegd.Data.Lidmaatschap.Status
                 )
             )
             .OrderBy(l => l.LidmaatschapId)
@@ -1162,6 +1163,7 @@ public partial class PowerBiExportProjection : SingleStreamProjection<PowerBiExp
                         Tot = lidmaatschapWerdGewijzigd.Data.Lidmaatschap.DatumTot.FormatAsBelgianDate(),
                         Identificatie = lidmaatschapWerdGewijzigd.Data.Lidmaatschap.Identificatie,
                         Beschrijving = lidmaatschapWerdGewijzigd.Data.Lidmaatschap.Beschrijving,
+                        Status = lidmaatschapWerdGewijzigd.Data.Lidmaatschap.Status,
                     }
             )
             .OrderBy(l => l.LidmaatschapId)
@@ -1172,6 +1174,34 @@ public partial class PowerBiExportProjection : SingleStreamProjection<PowerBiExp
             .ConvertAndFormatToBelgianDate();
 
         UpdateHistoriek(document, lidmaatschapWerdGewijzigd);
+    }
+
+    public void Apply(IEvent<LidmaatschapWerdGeactiveerd> @event, PowerBiExportDocument document) =>
+        WijzigStatusVanLidmaatschap(@event, @event.Data.LidmaatschapId, LidmaatschapStatus.Actief, document);
+
+    public void Apply(IEvent<LidmaatschapWerdVerlopen> @event, PowerBiExportDocument document) =>
+        WijzigStatusVanLidmaatschap(@event, @event.Data.LidmaatschapId, LidmaatschapStatus.Verlopen, document);
+
+    private void WijzigStatusVanLidmaatschap(
+        IEvent @event,
+        int lidmaatschapId,
+        LidmaatschapStatus status,
+        PowerBiExportDocument document
+    )
+    {
+        document.Lidmaatschappen = document
+            .Lidmaatschappen.UpdateSingle(
+                identityFunc: l => l.LidmaatschapId == lidmaatschapId,
+                update: l => l with { Status = status.Value }
+            )
+            .OrderBy(l => l.LidmaatschapId)
+            .ToArray();
+
+        document.DatumLaatsteAanpassing = @event
+            .GetHeaderInstant(MetadataHeaderNames.Tijdstip)
+            .ConvertAndFormatToBelgianDate();
+
+        UpdateHistoriek(document, @event);
     }
 
     public void Apply(IEvent<LidmaatschapWerdVerwijderd> lidmaatschapWerdVerwijderd, PowerBiExportDocument document)
@@ -1391,7 +1421,8 @@ public partial class PowerBiExportProjection : SingleStreamProjection<PowerBiExp
                     x.NieuweWaarde.DatumVan.FormatAsBelgianDate(),
                     x.NieuweWaarde.DatumTot.FormatAsBelgianDate(),
                     x.NieuweWaarde.Identificatie,
-                    x.NieuweWaarde.Beschrijving
+                    x.NieuweWaarde.Beschrijving,
+                    x.NieuweWaarde.Status
                 )),
                 l => l.LidmaatschapId
             )

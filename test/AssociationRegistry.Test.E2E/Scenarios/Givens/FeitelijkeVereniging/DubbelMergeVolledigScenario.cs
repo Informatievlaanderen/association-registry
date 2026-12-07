@@ -198,5 +198,20 @@ public class DubbelMergeVolledigScenario : MultipleWerdGeregistreerdScenario
         FeitelijkeVerenigingWerdGeregistreerd andereVereniging,
         DateOnly? van,
         DateOnly? tot
-    ) => new(id, andereVereniging.VCode, andereVereniging.Naam, van, tot, Identificatie: "", Beschrijving: "");
+    ) =>
+        new(
+            id,
+            andereVereniging.VCode,
+            andereVereniging.Naam,
+            van,
+            tot,
+            Identificatie: "",
+            Beschrijving: "",
+            Status: LidmaatschapStatus
+                .Bepaal(
+                    new Geldigheidsperiode(new GeldigVan(van), new GeldigTot(tot)),
+                    DateOnly.FromDateTime(DateTime.Today)
+                )
+                .Value
+        );
 }

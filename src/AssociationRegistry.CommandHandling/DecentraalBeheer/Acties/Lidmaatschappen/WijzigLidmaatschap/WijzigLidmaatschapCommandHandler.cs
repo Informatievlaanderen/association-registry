@@ -9,10 +9,12 @@ using MartenDb.Store;
 public class WijzigLidmaatschapCommandHandler
 {
     private readonly IAggregateSession _aggregateSession;
+    private readonly IClock _clock;
 
-    public WijzigLidmaatschapCommandHandler(IAggregateSession aggregateSession)
+    public WijzigLidmaatschapCommandHandler(IAggregateSession aggregateSession, IClock clock)
     {
         _aggregateSession = aggregateSession;
+        _clock = clock;
     }
 
     public async Task<CommandResult> Handle(
@@ -25,7 +27,7 @@ public class WijzigLidmaatschapCommandHandler
             envelope.Metadata
         );
 
-        vereniging.WijzigLidmaatschap(envelope.Command.Lidmaatschap);
+        vereniging.WijzigLidmaatschap(envelope.Command.Lidmaatschap, _clock.Today);
 
         var result = await _aggregateSession.Save(vereniging, envelope.Metadata, cancellationToken);
 

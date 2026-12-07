@@ -18,13 +18,18 @@ public class EqualsTest
 
         var lidmaatschap2 = Lidmaatschap.Create(
             lidmaatschap1.LidmaatschapId,
-            new ToeTeVoegenLidmaatschap(lidmaatschap1.AndereVereniging,
-                                                                   lidmaatschap1.AndereVerenigingNaam,
-                                                                   new Geldigheidsperiode(
-                                                                       new GeldigVan(lidmaatschap1.Geldigheidsperiode.Van),
-                                                                       new GeldigTot(lidmaatschap1.Geldigheidsperiode.Tot)),
-                                                                   lidmaatschap1.Identificatie,
-                                                                   lidmaatschap1.Beschrijving));
+            new ToeTeVoegenLidmaatschap(
+                lidmaatschap1.AndereVereniging,
+                lidmaatschap1.AndereVerenigingNaam,
+                new Geldigheidsperiode(
+                    new GeldigVan(lidmaatschap1.Geldigheidsperiode.Van),
+                    new GeldigTot(lidmaatschap1.Geldigheidsperiode.Tot)
+                ),
+                lidmaatschap1.Identificatie,
+                lidmaatschap1.Beschrijving
+            ),
+            new DateOnly(2025, 1, 1)
+        );
 
         Assert.True(lidmaatschap1.Equals(lidmaatschap2));
     }
@@ -37,7 +42,10 @@ public class EqualsTest
 
         var lidmaatschap2 = lidmaatschap1 with
         {
-            Geldigheidsperiode = new Geldigheidsperiode(new GeldigVan(), new GeldigTot(lidmaatschap1.Geldigheidsperiode.Tot)),
+            Geldigheidsperiode = new Geldigheidsperiode(
+                new GeldigVan(),
+                new GeldigTot(lidmaatschap1.Geldigheidsperiode.Tot)
+            ),
         };
 
         Assert.False(lidmaatschap1.Equals(lidmaatschap2));
@@ -51,7 +59,10 @@ public class EqualsTest
 
         var lidmaatschap2 = lidmaatschap1 with
         {
-            Geldigheidsperiode = new Geldigheidsperiode(new GeldigVan(lidmaatschap1.Geldigheidsperiode.Van), new GeldigTot())
+            Geldigheidsperiode = new Geldigheidsperiode(
+                new GeldigVan(lidmaatschap1.Geldigheidsperiode.Van),
+                new GeldigTot()
+            ),
         };
 
         Assert.False(lidmaatschap1.Equals(lidmaatschap2));
@@ -63,10 +74,7 @@ public class EqualsTest
         var fixture = new Fixture().CustomizeDomain();
         var lidmaatschap1 = fixture.Create<Lidmaatschap>();
 
-        var lidmaatschap2 = lidmaatschap1 with
-        {
-            Beschrijving = fixture.Create<LidmaatschapBeschrijving>(),
-        };
+        var lidmaatschap2 = lidmaatschap1 with { Beschrijving = fixture.Create<LidmaatschapBeschrijving>() };
 
         Assert.False(lidmaatschap1.Equals(lidmaatschap2));
     }
@@ -77,10 +85,7 @@ public class EqualsTest
         var fixture = new Fixture().CustomizeDomain();
         var lidmaatschap1 = fixture.Create<Lidmaatschap>();
 
-        var lidmaatschap2 = lidmaatschap1 with
-        {
-            Identificatie = fixture.Create<LidmaatschapIdentificatie>(),
-        };
+        var lidmaatschap2 = lidmaatschap1 with { Identificatie = fixture.Create<LidmaatschapIdentificatie>() };
 
         Assert.False(lidmaatschap1.Equals(lidmaatschap2));
     }
@@ -91,10 +96,7 @@ public class EqualsTest
         var fixture = new Fixture().CustomizeDomain();
         var lidmaatschap1 = fixture.Create<Lidmaatschap>();
 
-        var lidmaatschap2 = lidmaatschap1 with
-        {
-            AndereVereniging = fixture.Create<VCode>(),
-        };
+        var lidmaatschap2 = lidmaatschap1 with { AndereVereniging = fixture.Create<VCode>() };
 
         Assert.False(lidmaatschap1.Equals(lidmaatschap2));
     }
@@ -105,10 +107,7 @@ public class EqualsTest
         var fixture = new Fixture().CustomizeDomain();
         var lidmaatschap1 = fixture.Create<Lidmaatschap>();
 
-        var lidmaatschap2 = lidmaatschap1 with
-        {
-            AndereVerenigingNaam = fixture.Create<string>(),
-        };
+        var lidmaatschap2 = lidmaatschap1 with { AndereVerenigingNaam = fixture.Create<string>() };
 
         Assert.False(lidmaatschap1.Equals(lidmaatschap2));
     }

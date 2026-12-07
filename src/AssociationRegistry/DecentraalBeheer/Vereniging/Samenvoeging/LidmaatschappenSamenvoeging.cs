@@ -57,7 +57,8 @@ public static class LidmaatschappenSamenvoeging
     ) Merge(
         VerenigingState authentiekeVereniging,
         Lidmaatschappen dubbeleVereniging,
-        IReadOnlyDictionary<VCode, AndereVerenigingStatus> statusAndereVerenigingen
+        IReadOnlyDictionary<VCode, AndereVerenigingStatus> statusAndereVerenigingen,
+        DateOnly today
     )
     {
         var lidmaatschappen = authentiekeVereniging.Lidmaatschappen;
@@ -92,10 +93,10 @@ public static class LidmaatschappenSamenvoeging
             if (overlappend.Length == 1)
             {
                 var bestaand = overlappend[0];
-                var verruimd = bestaand with
-                {
-                    Geldigheidsperiode = Verruim(bestaand.Geldigheidsperiode, lidmaatschap.Geldigheidsperiode),
-                };
+                var verruimd = bestaand.MetGeldigheidsperiode(
+                    Verruim(bestaand.Geldigheidsperiode, lidmaatschap.Geldigheidsperiode),
+                    today
+                );
 
                 if (HeeftDezelfdeGeldigheidsperiode(bestaand, verruimd))
                 {
@@ -122,7 +123,8 @@ public static class LidmaatschappenSamenvoeging
                     lidmaatschap.Geldigheidsperiode,
                     lidmaatschap.Identificatie,
                     lidmaatschap.Beschrijving
-                )
+                ),
+                today
             );
             lidmaatschappen = lidmaatschappen.Hydrate(lidmaatschappen.Append(added));
 

@@ -6,6 +6,7 @@ using Bewaartermijnen;
 using CommandHandling.Bewaartermijnen.Acties.Verlopen;
 using CommandHandling.DecentraalBeheer.Acties.Erkenningen.ActiveerErkenning;
 using CommandHandling.DecentraalBeheer.Acties.Erkenningen.VerloopErkenning;
+using CommandHandling.DecentraalBeheer.Acties.Lidmaatschappen.ActualiseerLidmaatschapStatus;
 using CommandHandling.DecentraalBeheer.Acties.Relatieaanvragen.VervalRelatieaanvraag;
 using DecentraalBeheer.Relatieaanvragen;
 using DecentraalBeheer.Vereniging;
@@ -21,6 +22,7 @@ using Infrastructure.Metrics;
 using Infrastructure.Program.WebApplicationBuilder;
 using Integrations.Slack;
 using JasperFx;
+using Lidmaatschappen.Actualiseer;
 using MartenDb.BankrekeningnummerPersoonsgegevens;
 using MartenDb.Relatieaanvragen;
 using MartenDb.Store;
@@ -119,6 +121,7 @@ public class Program
         var activeerErkenningenOptions = builder.Configuration.GetActiveerErkenningenOptions();
         var verloopErkenningenOptions = builder.Configuration.GetVerloopErkenningenOptions();
         var vervalRelatieaanvragenOptions = builder.Configuration.GetVervalRelatieaanvragenOptions();
+        var actualiseerLidmaatschappenOptions = builder.Configuration.GetActualiseerLidmaatschappenOptions();
         var dubbelImportOptions = builder.Configuration.GetDubbelImportOptions();
 
         builder.ConfigureOpenTelemetry(new ScheduledHostInstrumentation());
@@ -172,6 +175,19 @@ public class Program
                     opts.ForJob(relatieaanvragenVervalJob)
                         .WithCronSchedule(
                             vervalRelatieaanvragenOptions.Cron,
+                            schedule => schedule.InTimeZone(TimeZoneInfo.Utc)
+                        )
+                );
+            })
+            .AddQuartz(q =>
+            {
+                var lidmaatschappenActualiseerJob = new JobKey(ActualiseerLidmaatschappenJob.JobName);
+                q.AddJob<ActualiseerLidmaatschappenJob>(opts => opts.WithIdentity(lidmaatschappenActualiseerJob));
+
+                q.AddTrigger(opts =>
+                    opts.ForJob(lidmaatschappenActualiseerJob)
+                        .WithCronSchedule(
+                            actualiseerLidmaatschappenOptions.Cron,
                             schedule => schedule.InTimeZone(TimeZoneInfo.Utc)
                         )
                 );
@@ -238,6 +254,9 @@ public class Program
             .AddScoped<VervalRelatieaanvraagCommandHandler>()
             .AddScoped<IVervalRelatieaanvragenProcessor, VervalRelatieaanvragenProcessor>()
             .AddScoped<ITeVervallenRelatieaanvragenQuery, TeVervallenRelatieaanvragenQuery>()
+            .AddScoped<ActualiseerLidmaatschapStatusCommandHandler>()
+            .AddScoped<IActualiseerLidmaatschappenProcessor, ActualiseerLidmaatschappenProcessor>()
+            .AddScoped<ITeActualiserenLidmaatschappenQuery, TeActualiserenLidmaatschappenQuery>()
             .AddScoped<VerloopBewaartermijnCommandHandler>()
             .AddScoped<IVerlopenBewaartermijnenProcessor, VerlopenBewaartermijnenProcessor>()
             .AddScoped<IVerlopenBewaartermijnQuery, VerlopenBewaartermijnQuery>()

@@ -355,6 +355,16 @@ public partial class PubliekVerenigingSequenceProjection
     ) => UpdateVersion(e, doc);
 
     public PubliekVerenigingSequenceDocument Apply(
+        IEvent<LidmaatschapWerdGeactiveerd> e,
+        PubliekVerenigingSequenceDocument doc
+    ) => UpdateVersion(e, doc);
+
+    public PubliekVerenigingSequenceDocument Apply(
+        IEvent<LidmaatschapWerdVerlopen> e,
+        PubliekVerenigingSequenceDocument doc
+    ) => UpdateVersion(e, doc);
+
+    public PubliekVerenigingSequenceDocument Apply(
         IEvent<LidmaatschapWerdVerwijderd> e,
         PubliekVerenigingSequenceDocument doc
     ) => UpdateVersion(e, doc);

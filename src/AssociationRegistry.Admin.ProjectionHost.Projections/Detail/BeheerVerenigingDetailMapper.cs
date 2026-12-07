@@ -33,7 +33,8 @@ public class BeheerVerenigingDetailMapper
             lid.DatumVan,
             lid.DatumTot,
             lid.Identificatie,
-            lid.Beschrijving
+            lid.Beschrijving,
+            lid.Status
         );
 
     public static Locatie MapLocatie(Registratiedata.Locatie loc, string bron, string vCode) =>

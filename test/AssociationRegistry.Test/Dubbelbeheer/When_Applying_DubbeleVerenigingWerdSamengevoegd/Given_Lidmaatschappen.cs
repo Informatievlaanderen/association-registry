@@ -33,7 +33,8 @@ public class Given_Lidmaatschappen
             DatumVan: new DateOnly(2020, 1, 1),
             DatumTot: new DateOnly(2021, 12, 31),
             Identificatie: "ROHAN",
-            Beschrijving: ""
+            Beschrijving: "",
+            Status: LidmaatschapStatus.Verlopen.Value
         );
 
         _verruimd = bestaand with { DatumVan = new DateOnly(2019, 6, 1) };
@@ -45,7 +46,8 @@ public class Given_Lidmaatschappen
             DatumVan: new DateOnly(2024, 1, 1),
             DatumTot: null,
             Identificatie: "Dwergen",
-            Beschrijving: "Lid van de Raad van Erebor"
+            Beschrijving: "Lid van de Raad van Erebor",
+            Status: LidmaatschapStatus.Actief.Value
         );
 
         var samengevoegd = EventFactory.DubbeleVerenigingWerdSamengevoegdMetAuthentiekeVereniging(

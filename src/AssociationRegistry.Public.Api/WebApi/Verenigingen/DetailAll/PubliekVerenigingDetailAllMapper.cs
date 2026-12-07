@@ -26,8 +26,8 @@ public class PubliekVerenigingDetailAllMapper
         _verenigingstypeMapper = new VerenigingstypeMapperV2();
     }
 
-    public PubliekVerenigingDetailResponse Map(PubliekVerenigingDetailDocument document, AppSettings appSettings)
-        => new()
+    public PubliekVerenigingDetailResponse Map(PubliekVerenigingDetailDocument document, AppSettings appSettings) =>
+        new()
         {
             Context = $"{appSettings.BaseUrl}/v1/contexten/publiek/detail-all-vereniging-context.json",
             Vereniging = new Vereniging
@@ -35,17 +35,20 @@ public class PubliekVerenigingDetailAllMapper
                 type = document.JsonLdMetadataType,
                 VCode = document.VCode,
                 Verenigingstype = Map(document.Verenigingstype),
-                Verenigingssubtype =
-                    _verenigingstypeMapper.MapSubtype<Verenigingssubtype, PubliekVerenigingDetailDocument.Types.Verenigingssubtype>(
-                        document.Verenigingssubtype),
+                Verenigingssubtype = _verenigingstypeMapper.MapSubtype<
+                    Verenigingssubtype,
+                    PubliekVerenigingDetailDocument.Types.Verenigingssubtype
+                >(document.Verenigingssubtype),
                 SubverenigingVan = _verenigingstypeMapper.MapSubverenigingVan(
                     document.Verenigingssubtype,
-                    () => new SubverenigingVan()
-                    {
-                        AndereVereniging = document.SubverenigingVan.AndereVereniging,
-                        Identificatie = document.SubverenigingVan.Identificatie,
-                        Beschrijving = document.SubverenigingVan.Beschrijving,
-                    }),
+                    () =>
+                        new SubverenigingVan()
+                        {
+                            AndereVereniging = document.SubverenigingVan.AndereVereniging,
+                            Identificatie = document.SubverenigingVan.Identificatie,
+                            Beschrijving = document.SubverenigingVan.Beschrijving,
+                        }
+                ),
                 Naam = document.Naam,
                 Roepnaam = document.Roepnaam,
                 KorteNaam = document.KorteNaam,
@@ -70,8 +73,8 @@ public class PubliekVerenigingDetailAllMapper
             Metadata = new Metadata { DatumLaatsteAanpassing = document.DatumLaatsteAanpassing },
         };
 
-    private Lidmaatschap Map(PubliekVerenigingDetailDocument.Types.Lidmaatschap l)
-        => new()
+    private Lidmaatschap Map(PubliekVerenigingDetailDocument.Types.Lidmaatschap l) =>
+        new()
         {
             id = l.JsonLdMetadata.Id,
             type = l.JsonLdMetadata.Type,
@@ -80,10 +83,11 @@ public class PubliekVerenigingDetailAllMapper
             Identificatie = l.Identificatie,
             Van = l.Van.FormatAsBelgianDate(),
             Tot = l.Tot.FormatAsBelgianDate(),
+            Status = l.Status,
         };
 
-    private Relatie Map(AppSettings appSettings, PubliekVerenigingDetailDocument.Types.Relatie r)
-        => new()
+    private Relatie Map(AppSettings appSettings, PubliekVerenigingDetailDocument.Types.Relatie r) =>
+        new()
         {
             Relatietype = r.Relatietype,
             AndereVereniging = new Relatie.GerelateerdeVereniging
@@ -97,8 +101,8 @@ public class PubliekVerenigingDetailAllMapper
             },
         };
 
-    private Contactgegeven Map(PubliekVerenigingDetailDocument.Types.Contactgegeven info)
-        => new()
+    private Contactgegeven Map(PubliekVerenigingDetailDocument.Types.Contactgegeven info) =>
+        new()
         {
             id = info.JsonLdMetadata.Id,
             type = info.JsonLdMetadata.Type,
@@ -108,15 +112,11 @@ public class PubliekVerenigingDetailAllMapper
             IsPrimair = info.IsPrimair,
         };
 
-    private Verenigingstype Map(PubliekVerenigingDetailDocument.Types.Verenigingstype verenigingstype)
-        => new()
-        {
-            Code = verenigingstype.Code,
-            Naam = verenigingstype.Naam,
-        };
+    private Verenigingstype Map(PubliekVerenigingDetailDocument.Types.Verenigingstype verenigingstype) =>
+        new() { Code = verenigingstype.Code, Naam = verenigingstype.Naam };
 
-    private Sleutel Map(PubliekVerenigingDetailDocument.Types.Sleutel s)
-        => new()
+    private Sleutel Map(PubliekVerenigingDetailDocument.Types.Sleutel s) =>
+        new()
         {
             id = s.JsonLdMetadata.Id,
             type = s.JsonLdMetadata.Type,
@@ -133,8 +133,10 @@ public class PubliekVerenigingDetailAllMapper
             Waarde = s.Waarde,
         };
 
-    private HoofdactiviteitVerenigingsloket Map(PubliekVerenigingDetailDocument.Types.HoofdactiviteitVerenigingsloket ha)
-        => new()
+    private HoofdactiviteitVerenigingsloket Map(
+        PubliekVerenigingDetailDocument.Types.HoofdactiviteitVerenigingsloket ha
+    ) =>
+        new()
         {
             id = ha.JsonLdMetadata.Id,
             type = ha.JsonLdMetadata.Type,
@@ -142,8 +144,8 @@ public class PubliekVerenigingDetailAllMapper
             Naam = ha.Naam,
         };
 
-    private Werkingsgebied Map(PubliekVerenigingDetailDocument.Types.Werkingsgebied wg)
-        => new()
+    private Werkingsgebied Map(PubliekVerenigingDetailDocument.Types.Werkingsgebied wg) =>
+        new()
         {
             id = wg.JsonLdMetadata.Id,
             type = wg.JsonLdMetadata.Type,
@@ -151,8 +153,8 @@ public class PubliekVerenigingDetailAllMapper
             Naam = wg.Naam,
         };
 
-    private Locatie Map(PubliekVerenigingDetailDocument.Types.Locatie loc)
-        => new()
+    private Locatie Map(PubliekVerenigingDetailDocument.Types.Locatie loc) =>
+        new()
         {
             id = loc.JsonLdMetadata.Id,
             type = loc.JsonLdMetadata.Type,
@@ -167,26 +169,17 @@ public class PubliekVerenigingDetailAllMapper
 
     private AdresVerwijzing? Map(PubliekVerenigingDetailDocument.Types.Locatie.AdresVerwijzing? verwijzing)
     {
-        if (verwijzing is null) return null;
+        if (verwijzing is null)
+            return null;
 
-        return new AdresVerwijzing
-        {
-            id = verwijzing.JsonLdMetadata.Id,
-            type = verwijzing.JsonLdMetadata.Type,
-        };
+        return new AdresVerwijzing { id = verwijzing.JsonLdMetadata.Id, type = verwijzing.JsonLdMetadata.Type };
     }
 
-    private AdresId? Map(PubliekVerenigingDetailDocument.Types.AdresId? adresId)
-        => adresId is not null
-            ? new AdresId
-            {
-                Broncode = adresId.Broncode,
-                Bronwaarde = adresId.Bronwaarde,
-            }
-            : null;
+    private AdresId? Map(PubliekVerenigingDetailDocument.Types.AdresId? adresId) =>
+        adresId is not null ? new AdresId { Broncode = adresId.Broncode, Bronwaarde = adresId.Bronwaarde } : null;
 
-    private Adres? Map(PubliekVerenigingDetailDocument.Types.Adres? adres)
-        => adres is not null
+    private Adres? Map(PubliekVerenigingDetailDocument.Types.Adres? adres) =>
+        adres is not null
             ? new Adres
             {
                 id = adres.JsonLdMetadata.Id,
@@ -215,12 +208,10 @@ public class VerplichteNamenVoorLidmaatschapMapper : INamenVoorLidmaatschapMappe
         _namenVoorLidmaatschap = namenVoorLidmaatschap;
     }
 
-    public string MapNaamVoorLidmaatschap(string vCode)
-        => _namenVoorLidmaatschap[vCode];
+    public string MapNaamVoorLidmaatschap(string vCode) => _namenVoorLidmaatschap[vCode];
 }
 
 public class EmptyStringNamenVoorLidmaatschapMapper : INamenVoorLidmaatschapMapper
 {
-    public string MapNaamVoorLidmaatschap(string vCode)
-        => string.Empty;
+    public string MapNaamVoorLidmaatschap(string vCode) => string.Empty;
 }

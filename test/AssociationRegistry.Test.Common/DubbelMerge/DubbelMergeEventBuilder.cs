@@ -1,5 +1,6 @@
 namespace AssociationRegistry.Test.Common.DubbelMerge;
 
+using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Erkenningen;
 using AssociationRegistry.Events;
 using Gegevens = Events.SamenvoegingDubbeleVereniging;
@@ -339,7 +340,8 @@ public class DubbelMergeEventBuilder
         DatumVan: new DateOnly(2023, 1, 1),
         DatumTot: new DateOnly(2025, 12, 31),
         Identificatie: "FED-1",
-        Beschrijving: "Aangesloten bij de federatie"
+        Beschrijving: "Aangesloten bij de federatie",
+        Status: LidmaatschapStatus.Verlopen.Value
     );
 
     private static readonly Registratiedata.Lidmaatschap LidmaatschapWithoutDates = new(
@@ -349,7 +351,8 @@ public class DubbelMergeEventBuilder
         DatumVan: null,
         DatumTot: null,
         Identificatie: "",
-        Beschrijving: ""
+        Beschrijving: "",
+        Status: LidmaatschapStatus.Actief.Value
     );
 }
 #pragma warning restore CS0618

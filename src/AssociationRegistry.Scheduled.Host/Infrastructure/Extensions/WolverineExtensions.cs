@@ -5,6 +5,7 @@ using CommandHandling.Bewaartermijnen.Acties.Verlopen;
 using CommandHandling.DecentraalBeheer.Acties.Dubbelbeheer.Commands.MarkeerAlsDubbelVan;
 using CommandHandling.DecentraalBeheer.Acties.Erkenningen.ActiveerErkenning;
 using CommandHandling.DecentraalBeheer.Acties.Erkenningen.VerloopErkenning;
+using CommandHandling.DecentraalBeheer.Acties.Lidmaatschappen.ActualiseerLidmaatschapStatus;
 using CommandHandling.DecentraalBeheer.Acties.Relatieaanvragen.VervalRelatieaanvraag;
 using Framework;
 using Hosts.Configuration.ConfigurationBindings;
@@ -20,6 +21,7 @@ using Program = Host.Program;
 public static class WolverineExtensions
 {
     public const string VervalRelatieaanvragenQueueName = "verval-relatieaanvragen-queue";
+    public const string ActualiseerLidmaatschappenQueueName = "actualiseer-lidmaatschappen-queue";
 
     public static void AddWolverine(this IServiceCollection services, PostgreSqlOptionsSection postgreSqlOptions)
     {
@@ -53,6 +55,7 @@ public static class WolverineExtensions
         ConfigureBewaartermijnen(options, wolverineSchema, postgreSqlOptions);
         ConfigureErkenningen(options, wolverineSchema, postgreSqlOptions);
         ConfigureVervalRelatieaanvragen(options);
+        ConfigureActualiseerLidmaatschappen(options);
     }
 
     /// <summary>
@@ -70,6 +73,19 @@ public static class WolverineExtensions
             .UseDurableOutbox();
 
         options.ListenToPostgresqlQueue(VervalRelatieaanvragenQueueName).UseDurableInbox();
+    }
+
+    /// <summary>Like the verval of relatieaanvragen: a rule for the envelope, a durable sender and listener.</summary>
+    private static void ConfigureActualiseerLidmaatschappen(WolverineOptions options)
+    {
+        options.Discovery.IncludeType<ActualiseerLidmaatschapStatusCommandHandler>();
+
+        options
+            .PublishMessage<CommandEnvelope<ActualiseerLidmaatschapStatusCommand>>()
+            .ToPostgresqlQueue(ActualiseerLidmaatschappenQueueName)
+            .UseDurableOutbox();
+
+        options.ListenToPostgresqlQueue(ActualiseerLidmaatschappenQueueName).UseDurableInbox();
     }
 
     private static void ConfigureBewaartermijnen(

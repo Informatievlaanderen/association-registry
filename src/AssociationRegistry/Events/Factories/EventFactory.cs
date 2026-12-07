@@ -278,7 +278,8 @@ public static class EventFactory
             lidmaatschap.Geldigheidsperiode.Van.DateOnly,
             lidmaatschap.Geldigheidsperiode.Tot.DateOnly,
             lidmaatschap.Identificatie,
-            lidmaatschap.Beschrijving
+            lidmaatschap.Beschrijving,
+            lidmaatschap.Status.Value
         );
 
     public static Registratiedata.Vertegenwoordiger Vertegenwoordiger(Vertegenwoordiger vertegenwoordiger) =>
@@ -345,6 +346,12 @@ public static class EventFactory
 
     public static LidmaatschapWerdGewijzigd LidmaatschapWerdGewijzigd(VCode vCode, Lidmaatschap lidmaatschap) =>
         new(vCode, Lidmaatschap(lidmaatschap));
+
+    public static LidmaatschapWerdGeactiveerd LidmaatschapWerdGeactiveerd(VCode vCode, LidmaatschapId lidmaatschapId) =>
+        new(vCode, lidmaatschapId);
+
+    public static LidmaatschapWerdVerlopen LidmaatschapWerdVerlopen(VCode vCode, LidmaatschapId lidmaatschapId) =>
+        new(vCode, lidmaatschapId);
 
     public static NietUniekeAdresMatchUitAdressenregister NietUniekeAdresMatchUitAdressenregister(
         AddressMatchResponse response

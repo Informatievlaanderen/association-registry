@@ -368,6 +368,22 @@ public class BeheerZoekProjectionHandler
             .ToArray();
     }
 
+    public void Handle(EventEnvelope<LidmaatschapWerdGeactiveerd> message, VerenigingZoekDocument document) =>
+        WijzigLidmaatschapStatus(message.Data.LidmaatschapId, LidmaatschapStatus.Actief, document);
+
+    public void Handle(EventEnvelope<LidmaatschapWerdVerlopen> message, VerenigingZoekDocument document) =>
+        WijzigLidmaatschapStatus(message.Data.LidmaatschapId, LidmaatschapStatus.Verlopen, document);
+
+    private static void WijzigLidmaatschapStatus(
+        int lidmaatschapId,
+        LidmaatschapStatus status,
+        VerenigingZoekDocument document
+    )
+    {
+        foreach (var lidmaatschap in document.Lidmaatschappen.Where(x => x.LidmaatschapId == lidmaatschapId))
+            lidmaatschap.Status = status.Value;
+    }
+
     public void Handle(EventEnvelope<LidmaatschapWerdVerwijderd> message, VerenigingZoekDocument document)
     {
         document.Lidmaatschappen = document
@@ -406,6 +422,7 @@ public class BeheerZoekProjectionHandler
             AndereVereniging = lidmaatschap.AndereVereniging,
             DatumVan = lidmaatschap.DatumVan.FormatAsBelgianDate(),
             DatumTot = lidmaatschap.DatumTot.FormatAsBelgianDate(),
+            Status = lidmaatschap.Status,
             Beschrijving = lidmaatschap.Beschrijving,
             Identificatie = lidmaatschap.Identificatie,
         };

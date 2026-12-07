@@ -61,6 +61,7 @@ public class VerenigingZoekDocument
             public string DatumTot { get; set; }
             public string Beschrijving { get; set; } = null!;
             public string Identificatie { get; set; } = null!;
+            public string Status { get; set; } = null!;
         }
 
         public class HoofdactiviteitVerenigingsloket

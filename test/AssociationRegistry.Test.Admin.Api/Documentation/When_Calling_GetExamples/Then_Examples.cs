@@ -25,6 +25,8 @@ public class Then_Examples
         "Verenigingen.Einddatum",
         "Verenigingen.Verenigingssubtype",
         "MogelijkeDuplicateVerenigingen.Verenigingssubtype",
+        // absent when a beheerder or a process acted: the example shows both
+        "Gebeurtenissen.Namens",
     };
 
     public Then_Examples(EventsInDbScenariosFixture fixture)

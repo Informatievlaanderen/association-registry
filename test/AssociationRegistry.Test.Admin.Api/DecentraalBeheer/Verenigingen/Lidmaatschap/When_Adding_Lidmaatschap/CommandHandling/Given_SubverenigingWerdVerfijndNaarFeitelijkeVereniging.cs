@@ -3,6 +3,7 @@
 using AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Lidmaatschappen.VoegLidmaatschapToe;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.Framework;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
 using AssociationRegistry.Test.Common.StubsMocksFakes.VerenigingsRepositories;
 using AutoFixture;
 using Common.AutoFixture;
@@ -30,7 +31,11 @@ public class Given_SubverenigingWerdVerfijndNaarFeitelijkeVereniging
         verenigingRepositoryMock.WithVereniging(rechtspersoonlijkheidScenario.GetVerenigingState());
 
         var verenigingsStateQueriesMock = new VerenigingsStateQueriesMock();
-        var sut = new VoegLidmaatschapToeCommandHandler(verenigingRepositoryMock, verenigingsStateQueriesMock);
+        var sut = new VoegLidmaatschapToeCommandHandler(
+            verenigingRepositoryMock,
+            verenigingsStateQueriesMock,
+            new ClockStub(new DateOnly(2025, 1, 1))
+        );
 
         var command = fixture.Create<VoegLidmaatschapToeCommand>() with
         {
@@ -54,7 +59,8 @@ public class Given_SubverenigingWerdVerfijndNaarFeitelijkeVereniging
                     command.Lidmaatschap.Geldigheidsperiode.Van.DateOnly,
                     command.Lidmaatschap.Geldigheidsperiode.Tot.DateOnly,
                     command.Lidmaatschap.Identificatie,
-                    command.Lidmaatschap.Beschrijving
+                    command.Lidmaatschap.Beschrijving,
+                    LidmaatschapStatus.Bepaal(command.Lidmaatschap.Geldigheidsperiode, new DateOnly(2025, 1, 1)).Value
                 )
             )
         );

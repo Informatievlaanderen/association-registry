@@ -108,6 +108,7 @@ public class PubliekVerenigingDetailMapper
             Identificatie = l.Identificatie,
             Van = l.Van.FormatAsBelgianDate(),
             Tot = l.Tot.FormatAsBelgianDate(),
+            Status = l.Status,
         };
 
     private static Relatie Map(AppSettings appSettings, PubliekVerenigingDetailDocument.Types.Relatie r) =>

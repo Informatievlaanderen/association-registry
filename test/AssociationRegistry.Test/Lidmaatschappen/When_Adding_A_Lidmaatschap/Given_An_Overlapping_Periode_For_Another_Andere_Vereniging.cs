@@ -29,18 +29,24 @@ public class Given_An_Overlapping_Periode_For_Another_Andere_Vereniging
             AndereVereniging = fixture.Create<VCode>(),
         };
 
-        var sut = Lidmaatschappen.Empty.Hydrate([
-            bestaandLidmaatschap,
-        ]);
+        var sut = Lidmaatschappen.Empty.Hydrate([bestaandLidmaatschap]);
 
-        var actual = sut.VoegToe(toeTeVoegenLidmaatschap);
+        var actual = sut.VoegToe(toeTeVoegenLidmaatschap, new DateOnly(2025, 1, 1));
 
-        actual.Should().BeEquivalentTo(
-            Lidmaatschap.Hydrate(new LidmaatschapId(bestaandLidmaatschap.LidmaatschapId + 1),
-                                 toeTeVoegenLidmaatschap.AndereVereniging,
-                                 toeTeVoegenLidmaatschap.AndereVerenigingNaam,
-                                 toeTeVoegenLidmaatschap.Geldigheidsperiode,
-                                 toeTeVoegenLidmaatschap.Identificatie,
-                                 toeTeVoegenLidmaatschap.Beschrijving));
+        actual
+            .Should()
+            .BeEquivalentTo(
+                Lidmaatschap.Hydrate(
+                    new LidmaatschapId(bestaandLidmaatschap.LidmaatschapId + 1),
+                    toeTeVoegenLidmaatschap.AndereVereniging,
+                    toeTeVoegenLidmaatschap.AndereVerenigingNaam,
+                    toeTeVoegenLidmaatschap.Geldigheidsperiode,
+                    toeTeVoegenLidmaatschap.Identificatie,
+                    toeTeVoegenLidmaatschap.Beschrijving,
+                    LidmaatschapStatus
+                        .Bepaal(toeTeVoegenLidmaatschap.Geldigheidsperiode, new DateOnly(2025, 1, 1))
+                        .Value
+                )
+            );
     }
 }
