@@ -1,3 +1,21 @@
+# [8.351.0](https://github.com/informatievlaanderen/association-registry/compare/v8.350.0...v8.351.0) (2026-12-08)
+
+
+### Bug Fixes
+
+* or-3868 make wolverine queues names shorter ([e68cab1](https://github.com/informatievlaanderen/association-registry/commit/e68cab14ec91d867aacd88e2f3d206fe1a417c64))
+* or-3868 remove unused controller tags from swagger docs ([a3d3e6f](https://github.com/informatievlaanderen/association-registry/commit/a3d3e6f50d132c7b2538bb643705e3c71babc637))
+
+
+### Features
+
+* or-3307 ativeer of verloop lidmaatschappen ([c57e74c](https://github.com/informatievlaanderen/association-registry/commit/c57e74c8008d668aa14df9a125345c6b983b69ab))
+* or-3806 add vr namens to registratie vzer ([ef25404](https://github.com/informatievlaanderen/association-registry/commit/ef2540492057f5a013c2856f84fcd54ce5778932))
+* or-3806 registreren met vr-namens en wijzigen sub met vr namens ([69058bf](https://github.com/informatievlaanderen/association-registry/commit/69058bfdab0516b3c5bcc2e51b206e12ac924eb3))
+* or-3809 allow koepel to edit on his lids or subs ([3830cc5](https://github.com/informatievlaanderen/association-registry/commit/3830cc5f548c6e76283b74a0a516cced573a3dac))
+* or-3809 set vr namens in historiek ([63453aa](https://github.com/informatievlaanderen/association-registry/commit/63453aa4a77de0f7afb763c6014dfdb79994e9c5))
+* or-3868 add koepelstatus onbekend and require an identified koepel ([be34677](https://github.com/informatievlaanderen/association-registry/commit/be34677f2d7c3c33716968cb56c1277998980aeb))
+
 # [8.350.0](https://github.com/informatievlaanderen/association-registry/compare/v8.349.0...v8.350.0) (2026-11-26)
 
 
