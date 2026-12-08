@@ -20,8 +20,10 @@ using Program = Host.Program;
 
 public static class WolverineExtensions
 {
+    // Wolverine names the key of the scheduled table "pkey_wolverine_queue_<queue>_scheduled_id" and Postgres cuts names
+    // at 63 characters: a queue name has at most 29 characters (PostgresqlQueueNamesTests).
     public const string VervalRelatieaanvragenQueueName = "verval-relatieaanvragen-queue";
-    public const string ActualiseerLidmaatschappenQueueName = "actualiseer-lidmaatschappen-queue";
+    public const string ActualiseerLidmaatschappenQueueName = "lidmaatschapstatus-queue";
 
     public static void AddWolverine(this IServiceCollection services, PostgreSqlOptionsSection postgreSqlOptions)
     {
@@ -94,7 +96,7 @@ public static class WolverineExtensions
         PostgreSqlOptionsSection postgreSqlOptions
     )
     {
-        const string NightlyExpiredBewaartermijnenProcessorQueueName = "nachtelijke-expiredbewaartermijnen-queue";
+        const string NightlyExpiredBewaartermijnenProcessorQueueName = "verloop-bewaartermijnen-queue";
 
         options.Discovery.IncludeType<VerloopBewaartermijnCommand>();
         options.Discovery.IncludeType<VerloopBewaartermijnCommandHandler>();
