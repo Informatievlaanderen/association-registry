@@ -5,6 +5,8 @@ using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Subtypes.Subvereniging;
 using AssociationRegistry.Framework;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Relatieaanvragen;
 using AutoFixture;
 using Common.AutoFixture;
 using Common.Scenarios.CommandHandling.VerenigingMetRechtspersoonlijkheid;
@@ -45,7 +47,11 @@ public class Given_Andere_Vereniging_Is_Loaded
             )
             .ThrowsAsync(new VerenigingIsVerwijderd(_rechtspersoonScenario.VCode));
 
-        var commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(_verenigingRepositoryMock.Object);
+        var commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(
+            _verenigingRepositoryMock.Object,
+            new OpenRelatieaanvragenStub(),
+            new ClockStub(new DateOnly(2025, 1, 1))
+        );
 
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             _scenario.VCode,
@@ -71,7 +77,11 @@ public class Given_Andere_Vereniging_Is_Loaded
             )
             .ThrowsAsync(new ActieIsNietToegestaanVoorVerenigingstype());
 
-        var commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(_verenigingRepositoryMock.Object);
+        var commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(
+            _verenigingRepositoryMock.Object,
+            new OpenRelatieaanvragenStub(),
+            new ClockStub(new DateOnly(2025, 1, 1))
+        );
 
         var andereVereniging = _fixture.Create<VCode>();
 

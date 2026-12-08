@@ -4,43 +4,76 @@ using AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Lidmaatschappe
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
 using AssociationRegistry.Framework;
+using AssociationRegistry.MartenDb.Store;
+using AssociationRegistry.Test.Admin.Api.DecentraalBeheer.Relatieaanvragen;
 using AssociationRegistry.Test.Common.AutoFixture;
-using AssociationRegistry.Test.Common.Scenarios.CommandHandling.FeitelijkeVereniging;
 using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Relatieaanvragen;
 using AutoFixture;
-using Common.StubsMocksFakes.VerenigingsRepositories;
-using MartenDb.Store;
 using Moq;
-using Vereniging;
 using Xunit;
 
 public class Given_The_AndereVereniging_Is_Verwijderd
 {
     [Fact]
-    public async ValueTask Then_It_Saves_A_Lidmaatschap()
+    public async ValueTask Then_It_Throws_VerenigingKanGeenLidWordenVanVerwijderdeVereniging()
     {
         var fixture = new Fixture().CustomizeDomain();
         var aggregateSession = new Mock<IAggregateSession>();
-        var verenigingStateQueryService = new Mock<IVerenigingStateQueryService>();
 
-        var scenario = new FeitelijkeVerenigingWerdGeregistreerdScenario();
+        var vereniging = Verenigingen.Vzer(Verenigingen.VerenigingC);
 
-        var command = fixture.Create<VoegLidmaatschapToeCommand>() with { VCode = scenario.VCode };
+        aggregateSession
+            .Setup(x =>
+                x.Load<VerenigingOfAnyKind>(
+                    vereniging.VCode,
+                    It.IsAny<CommandMetadata>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<bool>()
+                )
+            )
+            .ReturnsAsync(() =>
+            {
+                var aggregate = new VerenigingOfAnyKind();
+                aggregate.Hydrate(vereniging);
 
-        verenigingStateQueryService
-            .Setup(x => x.IsVerwijderd(command.Lidmaatschap.AndereVereniging))
-            .ReturnsAsync(true);
+                return aggregate;
+            });
+
+        aggregateSession
+            .Setup(x =>
+                x.Load<VerenigingOfAnyKind>(
+                    Verenigingen.KoepelA,
+                    It.IsAny<CommandMetadata>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<bool>()
+                )
+            )
+            .ThrowsAsync(new VerenigingIsVerwijderd(Verenigingen.KoepelA));
 
         var commandHandler = new VoegLidmaatschapToeCommandHandler(
-            aggregateSession: aggregateSession.Object,
-            queryService: verenigingStateQueryService.Object,
-            clock: new ClockStub(new DateOnly(2025, 1, 1))
+            aggregateSession.Object,
+            new OpenRelatieaanvragenStub(),
+            new ClockStub(new DateOnly(2025, 1, 1))
+        );
+
+        var command = new VoegLidmaatschapToeCommand(
+            vereniging.VCode,
+            fixture.Create<ToeTeVoegenLidmaatschap>() with
+            {
+                AndereVereniging = Verenigingen.KoepelA,
+            }
         );
 
         await Assert.ThrowsAsync<VerenigingKanGeenLidWordenVanVerwijderdeVereniging>(async () =>
             await commandHandler.Handle(
-                new CommandEnvelope<VoegLidmaatschapToeCommand>(Command: command, fixture.Create<CommandMetadata>())
+                new CommandEnvelope<VoegLidmaatschapToeCommand>(command, fixture.Create<CommandMetadata>())
             )
+        );
+
+        aggregateSession.Verify(
+            x => x.Save(It.IsAny<VerenigingsBase>(), It.IsAny<CommandMetadata>(), It.IsAny<CancellationToken>()),
+            Times.Never
         );
     }
 }

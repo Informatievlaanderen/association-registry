@@ -5,6 +5,8 @@ using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Subtypes.Subvereniging;
 using AssociationRegistry.Events;
 using AssociationRegistry.Framework;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Relatieaanvragen;
 using AutoFixture;
 using Common.AutoFixture;
 using Common.Framework;
@@ -32,7 +34,11 @@ public class Given_The_Vereniging_Is_Already_LidVan_The_Subvereniging
                 .Apply(new VerenigingWerdGeidentificeerdAlsKoepel(rechtspersoonScenario.VCode))
         );
 
-        var commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(verenigingRepositoryMock);
+        var commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(
+            verenigingRepositoryMock,
+            new OpenRelatieaanvragenStub(),
+            new ClockStub(new DateOnly(2025, 1, 1))
+        );
 
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             scenario.VCode,
@@ -64,7 +70,11 @@ public class Given_The_Vereniging_Is_Already_LidVan_The_Subvereniging
                 .Apply(new VerenigingWerdGeidentificeerdAlsKoepel(rechtspersoonScenario.VCode))
         );
 
-        var commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(verenigingRepositoryMock);
+        var commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(
+            verenigingRepositoryMock,
+            new OpenRelatieaanvragenStub(),
+            new ClockStub(new DateOnly(2025, 1, 1))
+        );
 
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             scenario.VCode,

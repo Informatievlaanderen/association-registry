@@ -195,7 +195,7 @@ const voegVertegenwoordigerToeVoor = (insz, voornaam, achternaam) =>
 const erkenning = { erkenning: { ipdcProductNummer: '{{testdata_ipdcProductNummer}}' } };
 const registreerErkenningVoor = voorbereiding('Registreer erkenning', 'POST', 'erkenningen', erkenning, { initiator: OVO, bewaarId: 'erkenningId' });
 const schorsErkenningVoor = voorbereiding('Schors erkenning', 'POST', 'erkenningen/{{erkenningId}}/schorsingen', { redenSchorsing: 'Onderzoek' }, { initiator: OVO });
-const voegLidmaatschapBijXToeVoor = voorbereiding('Voeg lidmaatschap van A bij X toe', 'POST', 'lidmaatschappen', { andereVereniging: '{{vCodeX}}' }, { bewaarId: 'lidmaatschapId' });
+const voegLidmaatschapBijLToeVoor = voorbereiding('Voeg lidmaatschap van A bij L toe', 'POST', 'lidmaatschappen', { andereVereniging: '{{vCodeL}}' }, { bewaarId: 'lidmaatschapId' });
 const verfijnNaarFeitelijkeVoor = voorbereiding('Verfijn subtype naar feitelijke vereniging', 'PATCH', 'subtype', { subtype: 'FV' });
 const markeerAlsDubbelVoor = voorbereiding('Markeer A als dubbel van B', 'POST', 'dubbelVan', { isDubbelVan: '{{vCodeB}}' });
 
@@ -294,7 +294,7 @@ const basisgegevens = [
     id: 'NM24',
     name: 'Wijzig basisgegevens namens een vereniging die als geen koepel geïdentificeerd is -> 403, niets gewijzigd',
     verenigingen: KOEPEL,
-    stappen: [geenKoepel(), wachtOp('K'), lidmaatschap('K'), wijzigKorteNaam('K', VERBODEN)],
+    stappen: [koepelMetPrivacy(), wachtOp('K'), lidmaatschap('K'), geenKoepel(), wijzigKorteNaam('K', VERBODEN)],
     historiek: geen(KORTE_NAAM),
   },
   ...beideKbo(['NM25', 'NM26'], {
@@ -431,26 +431,28 @@ const erkenningen = [
   }),
 ];
 
-// De andere vereniging is X: een subvereniging van K kan geen lid van K worden.
+// A is lid van K, en het lidmaatschap is bij L: de andere vereniging van een lidmaatschap is een koepel, en een
+// subvereniging kan van geen enkele koepel lid worden (K6).
+const LID_BIJ_L = { relatie: 'lid', verenigingen: { L: { kbo: true } } };
 const lidmaatschappen = [
   ...beide(['NM80', 'NM81'], {
     actie: 'Voeg lidmaatschap toe',
-    verenigingen: { X: {} },
-    voor: [wachtOp('X')],
-    doe: bewerking('Voeg lidmaatschap van A bij X toe', 'POST', 'lidmaatschappen', { andereVereniging: '{{vCodeX}}' }),
+    ...LID_BIJ_L,
+    voor: [koepelMetPrivacy('L'), wachtOp('L')],
+    doe: bewerking('Voeg lidmaatschap van A bij L toe', 'POST', 'lidmaatschappen', { andereVereniging: '{{vCodeL}}' }),
     gebeurtenis: 'LidmaatschapWerdToegevoegd',
   }),
   ...beide(['NM82', 'NM83'], {
     actie: 'Wijzig lidmaatschap',
-    verenigingen: { X: {} },
-    voor: [wachtOp('X'), voegLidmaatschapBijXToeVoor],
+    ...LID_BIJ_L,
+    voor: [koepelMetPrivacy('L'), wachtOp('L'), voegLidmaatschapBijLToeVoor],
     doe: bewerking('Wijzig lidmaatschap', 'PATCH', 'lidmaatschappen/{{lidmaatschapId}}', { beschrijving: 'Lid van de Fellowship' }),
     gebeurtenis: 'LidmaatschapWerdGewijzigd',
   }),
   ...beide(['NM84', 'NM85'], {
     actie: 'Verwijder lidmaatschap',
-    verenigingen: { X: {} },
-    voor: [wachtOp('X'), voegLidmaatschapBijXToeVoor],
+    ...LID_BIJ_L,
+    voor: [koepelMetPrivacy('L'), wachtOp('L'), voegLidmaatschapBijLToeVoor],
     doe: bewerking('Verwijder lidmaatschap', 'DELETE', 'lidmaatschappen/{{lidmaatschapId}}'),
     gebeurtenis: 'LidmaatschapWerdVerwijderd',
   }),

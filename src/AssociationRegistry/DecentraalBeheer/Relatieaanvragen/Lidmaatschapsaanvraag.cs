@@ -78,14 +78,11 @@ public sealed class Lidmaatschapsaanvraag : Relatieaanvraag
         ControleerGeenActieveRelatie(vereniging, koepel, today);
 
         Throw<ActueelOfToekomstigLidmaatschapBijDezelfdeKoepel>.If(
-            LidmaatschappenBij(vereniging, koepel).Any(lidmaatschap => IsNietBeeindigd(lidmaatschap, today))
+            LidmaatschappenBij(vereniging, koepel).Any(lidmaatschap => lidmaatschap.IsNietBeeindigd(today))
         );
 
         ControleerGeenOpenRelatieaanvraagVoorKoepelEnVereniging(RelatieType.Lidmaatschap, openRelatieaanvragen);
 
-        Throw<SubverenigingKanGeenLidWorden>.If(vereniging.Verenigingssubtype is SubverenigingSubtype);
-
-        if (openRelatieaanvragen.Subverenigingsaanvraag is { } openSubverenigingsaanvraag)
-            throw new VerenigingMetOpenSubverenigingsaanvraagKanGeenLidWorden(openSubverenigingsaanvraag.AanvraagId);
+        BeoogdLid.Create(vereniging, openRelatieaanvragen);
     }
 }

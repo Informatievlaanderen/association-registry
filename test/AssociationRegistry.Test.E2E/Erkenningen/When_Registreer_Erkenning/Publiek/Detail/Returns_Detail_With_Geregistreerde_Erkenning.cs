@@ -61,7 +61,10 @@ public class Returns_Detail_With_Geregistreerde_Erkenning : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        Response = await _context.ApiSetup.PublicApiHost.GetPubliekDetail(_context.VCode);
+        Response = await _context.ApiSetup.PublicApiHost.GetPubliekDetail(
+            _context.VCode,
+            _context.CommandResult.Sequence
+        );
     }
 
     public async ValueTask DisposeAsync() { }

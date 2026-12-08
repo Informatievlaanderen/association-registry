@@ -82,17 +82,7 @@ public sealed class Subverenigingsaanvraag : Relatieaanvraag
 
         Throw<SubverenigingsaanvraagIsNietToegestaan>.IfNot(MagSubverenigingWorden(vereniging));
 
-        Throw<VerenigingMetLidmaatschapKanGeenSubverenigingWorden>.If(
-            vereniging.Lidmaatschappen.Any(lidmaatschap => IsNietBeeindigd(lidmaatschap, today))
-        );
-
-        if (openRelatieaanvragen.Lidmaatschapsaanvragen.Count > 0)
-            throw new VerenigingMetOpenLidmaatschapsaanvraagKanGeenSubverenigingWorden(
-                openRelatieaanvragen.Lidmaatschapsaanvragen.Select(aanvraag => aanvraag.AanvraagId).ToArray()
-            );
-
-        if (openRelatieaanvragen.Subverenigingsaanvraag is { } openSubverenigingsaanvraag)
-            throw new SubverenigingsaanvraagStaatAlOpen(openSubverenigingsaanvraag.AanvraagId);
+        BeoogdeSubvereniging.Create(vereniging, openRelatieaanvragen, today);
     }
 
     // Type checks: the subtype of a vereniging met rechtspersoonlijkheid (NoSubtype) throws on its Code.

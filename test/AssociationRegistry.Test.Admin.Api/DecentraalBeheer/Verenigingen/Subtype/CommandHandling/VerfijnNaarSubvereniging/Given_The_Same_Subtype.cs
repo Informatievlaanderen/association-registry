@@ -11,6 +11,8 @@ using AssociationRegistry.Framework;
 using AssociationRegistry.Test.Common.AutoFixture;
 using AssociationRegistry.Test.Common.Framework;
 using AssociationRegistry.Test.Common.Scenarios.CommandHandling.VerenigingZonderEigenRechtspersoonlijkheid;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Relatieaanvragen;
 using AutoFixture;
 using Common.Scenarios.CommandHandling.VerenigingMetRechtspersoonlijkheid;
 using Common.StubsMocksFakes.VerenigingsRepositories;
@@ -40,7 +42,11 @@ public class Given_The_Same_Subtype
                 .GetVerenigingState()
                 .Apply(new VerenigingWerdGeidentificeerdAlsKoepel(_rechtspersoonScenario.VCode))
         );
-        _commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(_verenigingAggregateSessionMock);
+        _commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(
+            _verenigingAggregateSessionMock,
+            new OpenRelatieaanvragenStub(),
+            new ClockStub(new DateOnly(2025, 1, 1))
+        );
     }
 
     private VCode HuidigeKoepel =>

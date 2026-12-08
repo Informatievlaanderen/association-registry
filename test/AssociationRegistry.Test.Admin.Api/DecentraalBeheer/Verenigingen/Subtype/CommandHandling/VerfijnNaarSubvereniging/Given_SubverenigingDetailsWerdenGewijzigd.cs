@@ -7,6 +7,8 @@ using AssociationRegistry.Events;
 using AssociationRegistry.Framework;
 using AssociationRegistry.Test.Common.AutoFixture;
 using AssociationRegistry.Test.Common.Scenarios.CommandHandling.VerenigingZonderEigenRechtspersoonlijkheid;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Relatieaanvragen;
 using AutoFixture;
 using Common.Scenarios.CommandHandling.VerenigingMetRechtspersoonlijkheid;
 using Common.StubsMocksFakes.VerenigingsRepositories;
@@ -81,7 +83,11 @@ public class Given_SubverenigingDetailsWerdenGewijzigd
             HandelendeKoepel.Create(_koepelScenario.VCode, _koepelScenario.VCode)
         );
 
-        await new VerfijnSubtypeNaarSubverenigingCommandHandler(aggregateSessionMock).Handle(
+        await new VerfijnSubtypeNaarSubverenigingCommandHandler(
+            aggregateSessionMock,
+            new OpenRelatieaanvragenStub(),
+            new ClockStub(new DateOnly(2025, 1, 1))
+        ).Handle(
             new CommandEnvelope<VerfijnSubtypeNaarSubverenigingCommand>(command, _fixture.Create<CommandMetadata>())
         );
 

@@ -68,7 +68,10 @@ public class Returns_Detail : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        Response = await _testContext.ApiSetup.PublicApiHost.GetPubliekDetail(_testContext.VCode);
+        Response = await _testContext.ApiSetup.PublicApiHost.GetPubliekDetail(
+            _testContext.VCode,
+            _testContext.CommandResult.Sequence
+        );
     }
 
     public async ValueTask DisposeAsync() { }

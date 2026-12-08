@@ -9,6 +9,8 @@ using AssociationRegistry.Events;
 using AssociationRegistry.Framework;
 using AssociationRegistry.Test.Common.AutoFixture;
 using AssociationRegistry.Test.Common.Scenarios.CommandHandling.VerenigingZonderEigenRechtspersoonlijkheid;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Relatieaanvragen;
 using AutoFixture;
 using Common.Scenarios.CommandHandling.VerenigingMetRechtspersoonlijkheid;
 using Common.StubsMocksFakes.VerenigingsRepositories;
@@ -41,7 +43,11 @@ public class Given_SubverenigingRelatieWerdGewijzigd
         _aggregateSessionMock = new MultipleVerenigingAggregateSessionMock(
             _scenario.GetVerenigingState().Apply(_relatieWerdGewijzigd)
         );
-        _commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(_aggregateSessionMock);
+        _commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(
+            _aggregateSessionMock,
+            new OpenRelatieaanvragenStub(),
+            new ClockStub(new DateOnly(2025, 1, 1))
+        );
     }
 
     private Registratiedata.SubverenigingVan Verfijnd =>

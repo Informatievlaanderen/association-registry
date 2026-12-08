@@ -10,6 +10,8 @@ using AssociationRegistry.Resources;
 using AssociationRegistry.Test.Common.AutoFixture;
 using AssociationRegistry.Test.Common.Scenarios.CommandHandling.VerenigingMetRechtspersoonlijkheid;
 using AssociationRegistry.Test.Common.Scenarios.CommandHandling.VerenigingZonderEigenRechtspersoonlijkheid;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Relatieaanvragen;
 using AssociationRegistry.Test.Common.StubsMocksFakes.VerenigingsRepositories;
 using AutoFixture;
 using FluentAssertions;
@@ -111,7 +113,11 @@ public class Given_Vr_Namens
         SubverenigingVanDto subverenigingVan,
         VCode? namens
     ) =>
-        new VerfijnSubtypeNaarSubverenigingCommandHandler(session).Handle(
+        new VerfijnSubtypeNaarSubverenigingCommandHandler(
+            session,
+            new OpenRelatieaanvragenStub(),
+            new ClockStub(new DateOnly(2025, 1, 1))
+        ).Handle(
             new CommandEnvelope<VerfijnSubtypeNaarSubverenigingCommand>(
                 new VerfijnSubtypeNaarSubverenigingCommand(
                     Vereniging,

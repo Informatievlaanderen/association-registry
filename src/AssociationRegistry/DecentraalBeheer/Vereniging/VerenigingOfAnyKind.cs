@@ -18,6 +18,7 @@ using Grar.Models;
 using ImTools;
 using Koepels;
 using Koepels.Exceptions;
+using Relatieaanvragen;
 using Samenvoeging;
 using SocialMedias;
 using Subtypes.Default;
@@ -132,14 +133,38 @@ public class VerenigingOfAnyKind : VerenigingsBase, IHydrate<VerenigingState>
         AddEvent(EventFactory.LocatieWerdVerwijderd(State.VCode, locatie));
     }
 
-    public Lidmaatschap VoegLidmaatschapToe(ToeTeVoegenLidmaatschap lidmaatschap, DateOnly today)
+    /// <summary>
+    ///     A lidmaatschap added directly, without relatieaanvraag. The andere vereniging is a koepel, and the vereniging
+    ///     can become lid as with a lidmaatschapsaanvraag (K6): not a subvereniging, and no open subverenigingsaanvraag.
+    /// </summary>
+    /// <param name="koepel">The andere vereniging of the lidmaatschap, checked as koepel.</param>
+    /// <param name="openRelatieaanvragen">The open relatieaanvragen of this vereniging.</param>
+    public Lidmaatschap VoegLidmaatschapToe(
+        ToeTeVoegenLidmaatschap lidmaatschap,
+        BeoogdeKoepel koepel,
+        OpenRelatieaanvragen openRelatieaanvragen,
+        DateOnly today
+    )
     {
         Throw<LidmaatschapMagNietVerwijzenNaarEigenVereniging>.If(VCode == lidmaatschap.AndereVereniging);
+
+        if (koepel.VCode != lidmaatschap.AndereVereniging)
+            throw new ArgumentException(
+                $"The koepel '{koepel.VCode}' is not the andere vereniging '{lidmaatschap.AndereVereniging}'.",
+                nameof(koepel)
+            );
 
         Throw<VerenigingKanGeenLidWordenWaarvanZijAlReedsSubverenigingIs>.If(
             State.Verenigingssubtype.IsSubverenigingVan(lidmaatschap.AndereVereniging)
         );
 
+        BeoogdLid.Create(State, openRelatieaanvragen);
+
+        return VoegToe(lidmaatschap, today);
+    }
+
+    private Lidmaatschap VoegToe(ToeTeVoegenLidmaatschap lidmaatschap, DateOnly today)
+    {
         var toegevoegdLidmaatschap = State.Lidmaatschappen.VoegToe(lidmaatschap, today);
 
         AddEvent(EventFactory.LidmaatschapWerdToegevoegd(VCode, toegevoegdLidmaatschap));
@@ -149,7 +174,8 @@ public class VerenigingOfAnyKind : VerenigingsBase, IHydrate<VerenigingState>
 
     /// <summary>
     ///     A confirmed lidmaatschapsaanvraag: the lidmaatschap starts on the bevestigingsdatum, without einddatum. A
-    ///     subtype leeg or NB becomes FV: a lid of a koepel is a feitelijke vereniging (story 12).
+    ///     subtype leeg or NB becomes FV: a lid of a koepel is a feitelijke vereniging (story 12). The
+    ///     relatieaanvraag already checked the koepel and the rules.
     /// </summary>
     public void WordLidVanKoepel(
         VCode koepel,
@@ -159,7 +185,7 @@ public class VerenigingOfAnyKind : VerenigingsBase, IHydrate<VerenigingState>
         LidmaatschapBeschrijving beschrijving
     )
     {
-        VoegLidmaatschapToe(
+        VoegToe(
             new ToeTeVoegenLidmaatschap(
                 koepel,
                 koepelNaam,
@@ -200,15 +226,32 @@ public class VerenigingOfAnyKind : VerenigingsBase, IHydrate<VerenigingState>
         AddEvent(EventFactory.LidmaatschapWerdVerwijderd(State.VCode, locatie));
     }
 
-    public void WijzigLidmaatschap(TeWijzigenLidmaatschap lidmaatschap, DateOnly today)
+    /// <summary>
+    ///     A lidmaatschap that had ended and runs again after the change is a new lidmaatschap for K6: the vereniging
+    ///     must be able to become lid. Any other change is allowed, also for a lidmaatschap that breaks K6 already.
+    /// </summary>
+    /// <param name="openRelatieaanvragen">The open relatieaanvragen of this vereniging.</param>
+    public void WijzigLidmaatschap(
+        TeWijzigenLidmaatschap lidmaatschap,
+        OpenRelatieaanvragen openRelatieaanvragen,
+        DateOnly today
+    )
     {
-        var toegevoegdLidmaatschap = State.Lidmaatschappen.Wijzig(lidmaatschap, today);
+        var huidigLidmaatschap = State.Lidmaatschappen.Get(lidmaatschap.LidmaatschapId);
+        var gewijzigdLidmaatschap = State.Lidmaatschappen.Wijzig(lidmaatschap, today);
 
-        if (toegevoegdLidmaatschap is null)
+        if (gewijzigdLidmaatschap is null)
             return;
 
-        AddEvent(EventFactory.LidmaatschapWerdGewijzigd(VCode, toegevoegdLidmaatschap));
+        if (!huidigLidmaatschap.IsNietBeeindigd(today) && gewijzigdLidmaatschap.IsNietBeeindigd(today))
+            BeoogdLid.Create(State, openRelatieaanvragen);
+
+        AddEvent(EventFactory.LidmaatschapWerdGewijzigd(VCode, gewijzigdLidmaatschap));
     }
+
+    /// <summary>The andere vereniging of a lidmaatschap, if the vereniging has it.</summary>
+    public VCode? AndereVerenigingVanLidmaatschap(LidmaatschapId lidmaatschapId) =>
+        State.Lidmaatschappen.HasKey(lidmaatschapId) ? State.Lidmaatschappen[lidmaatschapId].AndereVereniging : null;
 
     /// <summary>
     ///     From the job of the scheduled host: the status of the lidmaatschap for today. A command can come more than
