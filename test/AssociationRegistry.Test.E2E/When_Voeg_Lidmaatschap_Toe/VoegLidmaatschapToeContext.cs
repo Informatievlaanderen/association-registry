@@ -7,23 +7,19 @@ using Scenarios.Givens.FeitelijkeVereniging;
 using Scenarios.Requests.FeitelijkeVereniging;
 using Xunit;
 
-public class VoegLidmaatschapToeContext : TestContextBase<MultipleWerdGeregistreerdScenario, VoegLidmaatschapToeRequest>
+public class VoegLidmaatschapToeContext
+    : TestContextBase<VerenigingEnKoepelWerdenGeregistreerdScenario, VoegLidmaatschapToeRequest>
 {
+    protected override VerenigingEnKoepelWerdenGeregistreerdScenario InitializeScenario() => new();
 
-    protected override MultipleWerdGeregistreerdScenario InitializeScenario()
-        => new();
+    public VoegLidmaatschapToeContext(FullBlownApiSetup apiSetup)
+        : base(apiSetup) { }
 
-    public VoegLidmaatschapToeContext(FullBlownApiSetup apiSetup) : base(apiSetup)
-    {
-    }
-
-    protected override async ValueTask ExecuteScenario(MultipleWerdGeregistreerdScenario scenario)
+    protected override async ValueTask ExecuteScenario(VerenigingEnKoepelWerdenGeregistreerdScenario scenario)
     {
         CommandResult = await new VoegLidmaatschapToeRequestFactory(scenario).ExecuteRequest(ApiSetup);
     }
 }
 
 [CollectionDefinition(nameof(VoegLidmaatschapToeCollection))]
-public class VoegLidmaatschapToeCollection : ICollectionFixture<VoegLidmaatschapToeContext>
-{
-}
+public class VoegLidmaatschapToeCollection : ICollectionFixture<VoegLidmaatschapToeContext> { }

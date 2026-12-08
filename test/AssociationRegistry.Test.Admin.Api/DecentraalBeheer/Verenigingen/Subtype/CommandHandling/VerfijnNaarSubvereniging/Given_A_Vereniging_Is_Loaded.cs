@@ -4,6 +4,8 @@ using AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Subtype;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Subtypes.Subvereniging;
 using AssociationRegistry.Framework;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Relatieaanvragen;
 using AutoFixture;
 using Common.AutoFixture;
 using Common.Scenarios.CommandHandling.VerenigingMetRechtspersoonlijkheid;
@@ -25,7 +27,11 @@ public class Given_A_Vereniging_Is_Loaded
 
         var aggregateSession = new Mock<IAggregateSession>();
 
-        var commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(aggregateSession.Object);
+        var commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(
+            aggregateSession.Object,
+            new OpenRelatieaanvragenStub(),
+            new ClockStub(new DateOnly(2025, 1, 1))
+        );
 
         var command = new VerfijnSubtypeNaarSubverenigingCommand(
             scenario.VCode,

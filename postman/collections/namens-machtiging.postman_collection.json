@@ -506,19 +506,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LocatieWerdToegevoegd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LocatieWerdToegevoegd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM1 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM1 historiek: 1x LocatieWerdToegevoegd', () => {",
+                      "    pm.test('NM1 historiek: 1x LocatieWerdToegevoegd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -956,19 +957,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LocatieWerdToegevoegd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LocatieWerdToegevoegd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM2 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM2 historiek: 1x LocatieWerdToegevoegd', () => {",
+                      "    pm.test('NM2 historiek: 1x LocatieWerdToegevoegd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -1216,19 +1218,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LocatieWerdToegevoegd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LocatieWerdToegevoegd\",\"aantal\":1,\"namens\":\"{{vCodeA}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM3 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM3 historiek: 1x LocatieWerdToegevoegd', () => {",
+                      "    pm.test('NM3 historiek: 1x LocatieWerdToegevoegd namens vCodeA', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -2450,19 +2453,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LocatieWerdGewijzigd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LocatieWerdGewijzigd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM6 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM6 historiek: 1x LocatieWerdGewijzigd', () => {",
+                      "    pm.test('NM6 historiek: 1x LocatieWerdGewijzigd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -3360,19 +3364,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LocatieWerdVerwijderd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LocatieWerdVerwijderd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM8 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM8 historiek: 1x LocatieWerdVerwijderd', () => {",
+                      "    pm.test('NM8 historiek: 1x LocatieWerdVerwijderd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -4795,19 +4800,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"KorteNaamWerdGewijzigd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"KorteNaamWerdGewijzigd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM20 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM20 historiek: 1x KorteNaamWerdGewijzigd', () => {",
+                      "    pm.test('NM20 historiek: 1x KorteNaamWerdGewijzigd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -5055,19 +5061,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"KorteNaamWerdGewijzigd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"KorteNaamWerdGewijzigd\",\"aantal\":1,\"namens\":\"{{vCodeA}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM21 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM21 historiek: 1x KorteNaamWerdGewijzigd', () => {",
+                      "    pm.test('NM21 historiek: 1x KorteNaamWerdGewijzigd namens vCodeA', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -6213,7 +6220,7 @@
               }
             },
             {
-              "name": "NM24 - Identificeer K als geen koepel",
+              "name": "NM24 - Identificeer K als koepel met privacyverklaring",
               "event": [
                 {
                   "listen": "test",
@@ -6233,7 +6240,7 @@
                       "    return false;",
                       "}",
                       "if (!retryIf(pm.response.code === 412)) {",
-                      "    pm.test('NM24 Identificeer K als geen koepel geeft 200 of 202', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200,202]));",
+                      "    pm.test('NM24 Identificeer K als koepel met privacyverklaring geeft 200 of 202', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200,202]));",
                       "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
                       "}"
                     ]
@@ -6251,7 +6258,7 @@
                 "url": "{{beheer_url}}/v1/verenigingen/{{vCodeK}}/koepelgegevens",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"koepelstatus\": \"GeenKoepel\"\n}",
+                  "raw": "{\n  \"koepelstatus\": \"Koepel\",\n  \"privacyVerklaringGeaccepteerd\": true\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -6335,6 +6342,54 @@
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"andereVereniging\": \"{{vCodeK}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "NM24 - Identificeer K als geen koepel",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412)) {",
+                      "    pm.test('NM24 Identificeer K als geen koepel geeft 200 of 202', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200,202]));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeK}}/koepelgegevens",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"koepelstatus\": \"GeenKoepel\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -7258,19 +7313,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ContactgegevenWerdToegevoegd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ContactgegevenWerdToegevoegd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM30 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM30 historiek: 1x ContactgegevenWerdToegevoegd', () => {",
+                      "    pm.test('NM30 historiek: 1x ContactgegevenWerdToegevoegd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -8083,19 +8139,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ContactgegevenWerdGewijzigd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ContactgegevenWerdGewijzigd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM32 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM32 historiek: 1x ContactgegevenWerdGewijzigd', () => {",
+                      "    pm.test('NM32 historiek: 1x ContactgegevenWerdGewijzigd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -8944,19 +9001,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ContactgegevenWerdVerwijderd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ContactgegevenWerdVerwijderd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM34 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM34 historiek: 1x ContactgegevenWerdVerwijderd', () => {",
+                      "    pm.test('NM34 historiek: 1x ContactgegevenWerdVerwijderd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -10330,19 +10388,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"BankrekeningnummerWerdToegevoegd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"BankrekeningnummerWerdToegevoegd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM40 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM40 historiek: 1x BankrekeningnummerWerdToegevoegd', () => {",
+                      "    pm.test('NM40 historiek: 1x BankrekeningnummerWerdToegevoegd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -11155,19 +11214,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"BankrekeningnummerWerdGewijzigd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"BankrekeningnummerWerdGewijzigd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM42 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM42 historiek: 1x BankrekeningnummerWerdGewijzigd', () => {",
+                      "    pm.test('NM42 historiek: 1x BankrekeningnummerWerdGewijzigd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -12016,19 +12076,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"BankrekeningnummerWerdVerwijderd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"BankrekeningnummerWerdVerwijderd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM44 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM44 historiek: 1x BankrekeningnummerWerdVerwijderd', () => {",
+                      "    pm.test('NM44 historiek: 1x BankrekeningnummerWerdVerwijderd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -12873,19 +12934,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"AanwezigheidBankrekeningnummerValidatieDocumentWerdBevestigd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"AanwezigheidBankrekeningnummerValidatieDocumentWerdBevestigd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM46 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM46 historiek: 1x AanwezigheidBankrekeningnummerValidatieDocumentWerdBevestigd', () => {",
+                      "    pm.test('NM46 historiek: 1x AanwezigheidBankrekeningnummerValidatieDocumentWerdBevestigd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -13782,19 +13844,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"AanwezigheidBankrekeningnummerValidatieDocumentWerdOngedaanGemaakt\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"AanwezigheidBankrekeningnummerValidatieDocumentWerdOngedaanGemaakt\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM48 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM48 historiek: 1x AanwezigheidBankrekeningnummerValidatieDocumentWerdOngedaanGemaakt', () => {",
+                      "    pm.test('NM48 historiek: 1x AanwezigheidBankrekeningnummerValidatieDocumentWerdOngedaanGemaakt namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -14651,19 +14714,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VertegenwoordigerWerdToegevoegd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VertegenwoordigerWerdToegevoegd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM50 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM50 historiek: 1x VertegenwoordigerWerdToegevoegd', () => {",
+                      "    pm.test('NM50 historiek: 1x VertegenwoordigerWerdToegevoegd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -15496,19 +15560,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VertegenwoordigerWerdGewijzigd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VertegenwoordigerWerdGewijzigd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM52 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM52 historiek: 1x VertegenwoordigerWerdGewijzigd', () => {",
+                      "    pm.test('NM52 historiek: 1x VertegenwoordigerWerdGewijzigd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -16426,19 +16491,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VertegenwoordigerWerdVerwijderd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VertegenwoordigerWerdVerwijderd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM54 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM54 historiek: 1x VertegenwoordigerWerdVerwijderd', () => {",
+                      "    pm.test('NM54 historiek: 1x VertegenwoordigerWerdVerwijderd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -17321,19 +17387,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ErkenningWerdGeregistreerd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ErkenningWerdGeregistreerd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM60 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM60 historiek: 1x ErkenningWerdGeregistreerd', () => {",
+                      "    pm.test('NM60 historiek: 1x ErkenningWerdGeregistreerd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -18173,19 +18240,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ErkenningWerdGewijzigd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ErkenningWerdGewijzigd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM62 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM62 historiek: 1x ErkenningWerdGewijzigd', () => {",
+                      "    pm.test('NM62 historiek: 1x ErkenningWerdGewijzigd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -19083,19 +19151,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ErkenningWerdGeschorst\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ErkenningWerdGeschorst\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM64 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM64 historiek: 1x ErkenningWerdGeschorst', () => {",
+                      "    pm.test('NM64 historiek: 1x ErkenningWerdGeschorst namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -20050,19 +20119,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ErkenningRedenVanSchorsingWerdGecorrigeerd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ErkenningRedenVanSchorsingWerdGecorrigeerd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM66 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM66 historiek: 1x ErkenningRedenVanSchorsingWerdGecorrigeerd', () => {",
+                      "    pm.test('NM66 historiek: 1x ErkenningRedenVanSchorsingWerdGecorrigeerd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -21061,19 +21131,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"SchorsingVanErkenningWerdOpgeheven\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"SchorsingVanErkenningWerdOpgeheven\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM68 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM68 historiek: 1x SchorsingVanErkenningWerdOpgeheven', () => {",
+                      "    pm.test('NM68 historiek: 1x SchorsingVanErkenningWerdOpgeheven namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -22002,19 +22073,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ErkenningWerdVerwijderd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"ErkenningWerdVerwijderd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM70 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM70 historiek: 1x ErkenningWerdVerwijderd', () => {",
+                      "    pm.test('NM70 historiek: 1x ErkenningWerdVerwijderd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -22472,7 +22544,7 @@
       "name": "Lidmaatschappen",
       "item": [
         {
-          "name": "NM80 - Voeg lidmaatschap toe namens de koepel van een subvereniging -> 202",
+          "name": "NM80 - Voeg lidmaatschap toe namens de koepel van een actief lid -> 202",
           "item": [
             {
               "name": "NM80 - Registreer vereniging A",
@@ -22620,23 +22692,21 @@
               }
             },
             {
-              "name": "NM80 - Registreer vereniging X",
+              "name": "NM80 - Registreer vereniging met rechtspersoonlijkheid L",
               "event": [
                 {
                   "listen": "prerequest",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "const token = pm.collectionVariables.get('bevestigingsToken_NM80_X');",
-                      "if (token && pm.collectionVariables.get('naam_NM80_X')) {",
-                      "    // retry na dubbeldetectie: zelfde body, met het bevestigingstoken",
-                      "    pm.request.headers.upsert({ key: 'VR-BevestigingsToken', value: token });",
-                      "} else {",
-                      "    pm.collectionVariables.unset('bevestigingsToken_NM80_X');",
-                      "    pm.collectionVariables.unset('vCodeX'); // never the vereniging of a previous scenario",
                       "",
-                      "    pm.collectionVariables.set('naam_NM80_X', 'Regressie NM80 X ' + pm.variables.replaceIn('{{$randomUUID}}'));",
-                      "}"
+                      "pm.collectionVariables.unset('vCodeL'); // never the vereniging of a previous scenario",
+                      "const gebruikt = String(pm.collectionVariables.get('kboGebruikt_NM80') || '').split(',').filter(Boolean);",
+                      "pm.collectionVariables.set('kboNummer', funcs.kboNummer(gebruikt) || '');",
+                      "pm.collectionVariables.set('kboGebruikt_NM80', gebruikt.concat(pm.collectionVariables.get('kboNummer') || []).join(','));",
+                      "// the same number in the notation 0123.456.789",
+                      "const cijfers = String(pm.collectionVariables.get('kboNummer') || '').replace(/\\D/g, '');",
+                      "pm.collectionVariables.set('kboNummer_punten', cijfers.slice(0, 4) + '.' + cijfers.slice(4, 7) + '.' + cijfers.slice(7));"
                     ]
                   }
                 },
@@ -22645,24 +22715,16 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "if (pm.response.code === 409) {",
-                      "    // dubbeldetectie: opnieuw met bevestigingstoken",
-                      "    pm.collectionVariables.set('bevestigingsToken_NM80_X', pm.response.json().bevestigingsToken);",
-                      "    pm.execution.setNextRequest(pm.info.requestName);",
+                      "pm.test('NM80: registratie uit KBO geeft 202 (nieuw) of 200 (bestaand)', () => {",
+                      "    pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200, 202]);",
+                      "});",
+                      "if (pm.response.code === 200 || pm.response.code === 202) {",
+                      "    pm.collectionVariables.set('vCodeL', (pm.response.headers.get('Location') || '').split('/').pop());",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceL', pm.response.headers.get('VR-Sequence'));",
+                      "    else pm.collectionVariables.unset('sequenceL');",
                       "} else {",
-                      "    // the naam stays available as naamX for the assertions of the scenario",
-                      "    if (pm.response.code === 202) pm.collectionVariables.set('naamX', pm.collectionVariables.get('naam_NM80_X'));",
-                      "    pm.collectionVariables.unset('bevestigingsToken_NM80_X');",
-                      "    pm.collectionVariables.unset('naam_NM80_X');",
-                      "    pm.test('NM80: registratie X geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
-                      "    if (pm.response.code === 202) {",
-                      "        pm.collectionVariables.set('vCodeX', (pm.response.headers.get('Location') || '').split('/').pop());",
-                      "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
-                      "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceX', pm.response.headers.get('VR-Sequence'));",
-                      "        else pm.collectionVariables.unset('sequenceX');",
-                      "    } else {",
-                      "        pm.collectionVariables.set('stop_NM80', 'registratie X gaf ' + pm.response.code);",
-                      "    }",
+                      "    pm.collectionVariables.set('stop_NM80', 'registratie uit KBO gaf ' + pm.response.code);",
                       "}"
                     ]
                   }
@@ -22678,14 +22740,14 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"naam\": \"{{naam_NM80_X}}\"\n}",
+                  "raw": "{\n  \"kboNummer\": \"{{kboNummer}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
                 },
-                "url": "{{beheer_url}}/v1/verenigingen/{{registreerVereniging}}"
+                "url": "{{beheer_url}}/v1/verenigingen/kbo"
               }
             },
             {
@@ -22737,55 +22799,7 @@
               }
             },
             {
-              "name": "NM80 - Maak A subvereniging van K",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
-                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
-                      "function retryIf(condition) {",
-                      "    if (condition && loopCounter < maxLoopCounter) {",
-                      "        loopCounter++;",
-                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
-                      "        pm.execution.setNextRequest(pm.info.requestName);",
-                      "        return true;",
-                      "    }",
-                      "    loopCounter = 0;",
-                      "    return false;",
-                      "}",
-                      "if (!retryIf(pm.response.code === 412)) {",
-                      "    pm.test('NM80 Maak A subvereniging van K geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
-                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
-                      "}"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "PATCH",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeA}}/subtype",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"subtype\": \"SUB\",\n  \"andereVereniging\": \"{{vCodeK}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "name": "NM80 - Wacht op vereniging X",
+              "name": "NM80 - Wacht op vereniging K",
               "event": [
                 {
                   "listen": "test",
@@ -22805,9 +22819,9 @@
                       "    return false;",
                       "}",
                       "if (!retryIf(pm.response.code === 412 || pm.response.code === 404)) {",
-                      "    pm.test('NM80: vereniging X staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
-                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamX', (pm.response.json().vereniging || {}).naam);",
-                      "    else pm.collectionVariables.set('stop_NM80', 'vereniging X niet gevonden: ' + pm.response.code);",
+                      "    pm.test('NM80: vereniging K staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
+                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamK', (pm.response.json().vereniging || {}).naam);",
+                      "    else pm.collectionVariables.set('stop_NM80', 'vereniging K niet gevonden: ' + pm.response.code);",
                       "}"
                     ]
                   }
@@ -22816,11 +22830,11 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeX}}?expectedSequence={{sequence}}"
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeK}}?expectedSequence={{sequence}}"
               }
             },
             {
-              "name": "NM80 - Voeg lidmaatschap van A bij X toe namens K",
+              "name": "NM80 - Voeg lidmaatschap van A bij K toe",
               "event": [
                 {
                   "listen": "test",
@@ -22840,7 +22854,138 @@
                       "    return false;",
                       "}",
                       "if (!retryIf(pm.response.code === 412)) {",
-                      "    pm.test('NM80 Voeg lidmaatschap van A bij X toe namens K geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
+                      "    pm.test('NM80 Voeg lidmaatschap van A bij K toe geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeA}}/lidmaatschappen",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"andereVereniging\": \"{{vCodeK}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "NM80 - Identificeer L als koepel met privacyverklaring",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412)) {",
+                      "    pm.test('NM80 Identificeer L als koepel met privacyverklaring geeft 200 of 202', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200,202]));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeL}}/koepelgegevens",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"koepelstatus\": \"Koepel\",\n  \"privacyVerklaringGeaccepteerd\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "NM80 - Wacht op vereniging L",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412 || pm.response.code === 404)) {",
+                      "    pm.test('NM80: vereniging L staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
+                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamL', (pm.response.json().vereniging || {}).naam);",
+                      "    else pm.collectionVariables.set('stop_NM80', 'vereniging L niet gevonden: ' + pm.response.code);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeL}}?expectedSequence={{sequence}}"
+              }
+            },
+            {
+              "name": "NM80 - Voeg lidmaatschap van A bij L toe namens K",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412)) {",
+                      "    pm.test('NM80 Voeg lidmaatschap van A bij L toe namens K geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
                       "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
                       "}"
                     ]
@@ -22862,7 +23007,7 @@
                 "url": "{{beheer_url}}/v1/verenigingen/{{vCodeA}}/lidmaatschappen",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"andereVereniging\": \"{{vCodeX}}\"\n}",
+                  "raw": "{\n  \"andereVereniging\": \"{{vCodeL}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -22941,19 +23086,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LidmaatschapWerdToegevoegd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LidmaatschapWerdToegevoegd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM80 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM80 historiek: 1x LidmaatschapWerdToegevoegd', () => {",
+                      "    pm.test('NM80 historiek: 1x LidmaatschapWerdToegevoegd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -23139,23 +23285,21 @@
               }
             },
             {
-              "name": "NM81 - Registreer vereniging X",
+              "name": "NM81 - Registreer vereniging met rechtspersoonlijkheid L",
               "event": [
                 {
                   "listen": "prerequest",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "const token = pm.collectionVariables.get('bevestigingsToken_NM81_X');",
-                      "if (token && pm.collectionVariables.get('naam_NM81_X')) {",
-                      "    // retry na dubbeldetectie: zelfde body, met het bevestigingstoken",
-                      "    pm.request.headers.upsert({ key: 'VR-BevestigingsToken', value: token });",
-                      "} else {",
-                      "    pm.collectionVariables.unset('bevestigingsToken_NM81_X');",
-                      "    pm.collectionVariables.unset('vCodeX'); // never the vereniging of a previous scenario",
                       "",
-                      "    pm.collectionVariables.set('naam_NM81_X', 'Regressie NM81 X ' + pm.variables.replaceIn('{{$randomUUID}}'));",
-                      "}"
+                      "pm.collectionVariables.unset('vCodeL'); // never the vereniging of a previous scenario",
+                      "const gebruikt = String(pm.collectionVariables.get('kboGebruikt_NM81') || '').split(',').filter(Boolean);",
+                      "pm.collectionVariables.set('kboNummer', funcs.kboNummer(gebruikt) || '');",
+                      "pm.collectionVariables.set('kboGebruikt_NM81', gebruikt.concat(pm.collectionVariables.get('kboNummer') || []).join(','));",
+                      "// the same number in the notation 0123.456.789",
+                      "const cijfers = String(pm.collectionVariables.get('kboNummer') || '').replace(/\\D/g, '');",
+                      "pm.collectionVariables.set('kboNummer_punten', cijfers.slice(0, 4) + '.' + cijfers.slice(4, 7) + '.' + cijfers.slice(7));"
                     ]
                   }
                 },
@@ -23164,24 +23308,16 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "if (pm.response.code === 409) {",
-                      "    // dubbeldetectie: opnieuw met bevestigingstoken",
-                      "    pm.collectionVariables.set('bevestigingsToken_NM81_X', pm.response.json().bevestigingsToken);",
-                      "    pm.execution.setNextRequest(pm.info.requestName);",
+                      "pm.test('NM81: registratie uit KBO geeft 202 (nieuw) of 200 (bestaand)', () => {",
+                      "    pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200, 202]);",
+                      "});",
+                      "if (pm.response.code === 200 || pm.response.code === 202) {",
+                      "    pm.collectionVariables.set('vCodeL', (pm.response.headers.get('Location') || '').split('/').pop());",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceL', pm.response.headers.get('VR-Sequence'));",
+                      "    else pm.collectionVariables.unset('sequenceL');",
                       "} else {",
-                      "    // the naam stays available as naamX for the assertions of the scenario",
-                      "    if (pm.response.code === 202) pm.collectionVariables.set('naamX', pm.collectionVariables.get('naam_NM81_X'));",
-                      "    pm.collectionVariables.unset('bevestigingsToken_NM81_X');",
-                      "    pm.collectionVariables.unset('naam_NM81_X');",
-                      "    pm.test('NM81: registratie X geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
-                      "    if (pm.response.code === 202) {",
-                      "        pm.collectionVariables.set('vCodeX', (pm.response.headers.get('Location') || '').split('/').pop());",
-                      "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
-                      "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceX', pm.response.headers.get('VR-Sequence'));",
-                      "        else pm.collectionVariables.unset('sequenceX');",
-                      "    } else {",
-                      "        pm.collectionVariables.set('stop_NM81', 'registratie X gaf ' + pm.response.code);",
-                      "    }",
+                      "    pm.collectionVariables.set('stop_NM81', 'registratie uit KBO gaf ' + pm.response.code);",
                       "}"
                     ]
                   }
@@ -23197,14 +23333,14 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"naam\": \"{{naam_NM81_X}}\"\n}",
+                  "raw": "{\n  \"kboNummer\": \"{{kboNummer}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
                 },
-                "url": "{{beheer_url}}/v1/verenigingen/{{registreerVereniging}}"
+                "url": "{{beheer_url}}/v1/verenigingen/kbo"
               }
             },
             {
@@ -23256,42 +23392,7 @@
               }
             },
             {
-              "name": "NM81 - Wacht op vereniging X",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
-                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
-                      "function retryIf(condition) {",
-                      "    if (condition && loopCounter < maxLoopCounter) {",
-                      "        loopCounter++;",
-                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
-                      "        pm.execution.setNextRequest(pm.info.requestName);",
-                      "        return true;",
-                      "    }",
-                      "    loopCounter = 0;",
-                      "    return false;",
-                      "}",
-                      "if (!retryIf(pm.response.code === 412 || pm.response.code === 404)) {",
-                      "    pm.test('NM81: vereniging X staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
-                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamX', (pm.response.json().vereniging || {}).naam);",
-                      "    else pm.collectionVariables.set('stop_NM81', 'vereniging X niet gevonden: ' + pm.response.code);",
-                      "}"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeX}}?expectedSequence={{sequence}}"
-              }
-            },
-            {
-              "name": "NM81 - Voeg lidmaatschap van A bij X toe namens K",
+              "name": "NM81 - Identificeer L als koepel met privacyverklaring",
               "event": [
                 {
                   "listen": "test",
@@ -23311,8 +23412,91 @@
                       "    return false;",
                       "}",
                       "if (!retryIf(pm.response.code === 412)) {",
-                      "    pm.test('NM81 Voeg lidmaatschap van A bij X toe namens K geeft 403', () => pm.expect(pm.response.code, pm.response.text()).to.eql(403));",
-                      "    pm.test('NM81 Voeg lidmaatschap van A bij X toe namens K: detail \\'De vereniging in vr-namens is niet gemachtigd om deze vereniging te beheren.\\'', () => pm.expect(pm.response.json().detail).to.eql(pm.variables.replaceIn(\"De vereniging in vr-namens is niet gemachtigd om deze vereniging te beheren.\")));",
+                      "    pm.test('NM81 Identificeer L als koepel met privacyverklaring geeft 200 of 202', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200,202]));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeL}}/koepelgegevens",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"koepelstatus\": \"Koepel\",\n  \"privacyVerklaringGeaccepteerd\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "NM81 - Wacht op vereniging L",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412 || pm.response.code === 404)) {",
+                      "    pm.test('NM81: vereniging L staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
+                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamL', (pm.response.json().vereniging || {}).naam);",
+                      "    else pm.collectionVariables.set('stop_NM81', 'vereniging L niet gevonden: ' + pm.response.code);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeL}}?expectedSequence={{sequence}}"
+              }
+            },
+            {
+              "name": "NM81 - Voeg lidmaatschap van A bij L toe namens K",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412)) {",
+                      "    pm.test('NM81 Voeg lidmaatschap van A bij L toe namens K geeft 403', () => pm.expect(pm.response.code, pm.response.text()).to.eql(403));",
+                      "    pm.test('NM81 Voeg lidmaatschap van A bij L toe namens K: detail \\'De vereniging in vr-namens is niet gemachtigd om deze vereniging te beheren.\\'', () => pm.expect(pm.response.json().detail).to.eql(pm.variables.replaceIn(\"De vereniging in vr-namens is niet gemachtigd om deze vereniging te beheren.\")));",
                       "}"
                     ]
                   }
@@ -23333,7 +23517,7 @@
                 "url": "{{beheer_url}}/v1/verenigingen/{{vCodeA}}/lidmaatschappen",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"andereVereniging\": \"{{vCodeX}}\"\n}",
+                  "raw": "{\n  \"andereVereniging\": \"{{vCodeL}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -23456,7 +23640,7 @@
           ]
         },
         {
-          "name": "NM82 - Wijzig lidmaatschap namens de koepel van een subvereniging -> 202",
+          "name": "NM82 - Wijzig lidmaatschap namens de koepel van een actief lid -> 202",
           "item": [
             {
               "name": "NM82 - Registreer vereniging A",
@@ -23604,23 +23788,21 @@
               }
             },
             {
-              "name": "NM82 - Registreer vereniging X",
+              "name": "NM82 - Registreer vereniging met rechtspersoonlijkheid L",
               "event": [
                 {
                   "listen": "prerequest",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "const token = pm.collectionVariables.get('bevestigingsToken_NM82_X');",
-                      "if (token && pm.collectionVariables.get('naam_NM82_X')) {",
-                      "    // retry na dubbeldetectie: zelfde body, met het bevestigingstoken",
-                      "    pm.request.headers.upsert({ key: 'VR-BevestigingsToken', value: token });",
-                      "} else {",
-                      "    pm.collectionVariables.unset('bevestigingsToken_NM82_X');",
-                      "    pm.collectionVariables.unset('vCodeX'); // never the vereniging of a previous scenario",
                       "",
-                      "    pm.collectionVariables.set('naam_NM82_X', 'Regressie NM82 X ' + pm.variables.replaceIn('{{$randomUUID}}'));",
-                      "}"
+                      "pm.collectionVariables.unset('vCodeL'); // never the vereniging of a previous scenario",
+                      "const gebruikt = String(pm.collectionVariables.get('kboGebruikt_NM82') || '').split(',').filter(Boolean);",
+                      "pm.collectionVariables.set('kboNummer', funcs.kboNummer(gebruikt) || '');",
+                      "pm.collectionVariables.set('kboGebruikt_NM82', gebruikt.concat(pm.collectionVariables.get('kboNummer') || []).join(','));",
+                      "// the same number in the notation 0123.456.789",
+                      "const cijfers = String(pm.collectionVariables.get('kboNummer') || '').replace(/\\D/g, '');",
+                      "pm.collectionVariables.set('kboNummer_punten', cijfers.slice(0, 4) + '.' + cijfers.slice(4, 7) + '.' + cijfers.slice(7));"
                     ]
                   }
                 },
@@ -23629,24 +23811,16 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "if (pm.response.code === 409) {",
-                      "    // dubbeldetectie: opnieuw met bevestigingstoken",
-                      "    pm.collectionVariables.set('bevestigingsToken_NM82_X', pm.response.json().bevestigingsToken);",
-                      "    pm.execution.setNextRequest(pm.info.requestName);",
+                      "pm.test('NM82: registratie uit KBO geeft 202 (nieuw) of 200 (bestaand)', () => {",
+                      "    pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200, 202]);",
+                      "});",
+                      "if (pm.response.code === 200 || pm.response.code === 202) {",
+                      "    pm.collectionVariables.set('vCodeL', (pm.response.headers.get('Location') || '').split('/').pop());",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceL', pm.response.headers.get('VR-Sequence'));",
+                      "    else pm.collectionVariables.unset('sequenceL');",
                       "} else {",
-                      "    // the naam stays available as naamX for the assertions of the scenario",
-                      "    if (pm.response.code === 202) pm.collectionVariables.set('naamX', pm.collectionVariables.get('naam_NM82_X'));",
-                      "    pm.collectionVariables.unset('bevestigingsToken_NM82_X');",
-                      "    pm.collectionVariables.unset('naam_NM82_X');",
-                      "    pm.test('NM82: registratie X geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
-                      "    if (pm.response.code === 202) {",
-                      "        pm.collectionVariables.set('vCodeX', (pm.response.headers.get('Location') || '').split('/').pop());",
-                      "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
-                      "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceX', pm.response.headers.get('VR-Sequence'));",
-                      "        else pm.collectionVariables.unset('sequenceX');",
-                      "    } else {",
-                      "        pm.collectionVariables.set('stop_NM82', 'registratie X gaf ' + pm.response.code);",
-                      "    }",
+                      "    pm.collectionVariables.set('stop_NM82', 'registratie uit KBO gaf ' + pm.response.code);",
                       "}"
                     ]
                   }
@@ -23662,14 +23836,14 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"naam\": \"{{naam_NM82_X}}\"\n}",
+                  "raw": "{\n  \"kboNummer\": \"{{kboNummer}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
                 },
-                "url": "{{beheer_url}}/v1/verenigingen/{{registreerVereniging}}"
+                "url": "{{beheer_url}}/v1/verenigingen/kbo"
               }
             },
             {
@@ -23721,55 +23895,7 @@
               }
             },
             {
-              "name": "NM82 - Maak A subvereniging van K",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
-                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
-                      "function retryIf(condition) {",
-                      "    if (condition && loopCounter < maxLoopCounter) {",
-                      "        loopCounter++;",
-                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
-                      "        pm.execution.setNextRequest(pm.info.requestName);",
-                      "        return true;",
-                      "    }",
-                      "    loopCounter = 0;",
-                      "    return false;",
-                      "}",
-                      "if (!retryIf(pm.response.code === 412)) {",
-                      "    pm.test('NM82 Maak A subvereniging van K geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
-                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
-                      "}"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "PATCH",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeA}}/subtype",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"subtype\": \"SUB\",\n  \"andereVereniging\": \"{{vCodeK}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "name": "NM82 - Wacht op vereniging X",
+              "name": "NM82 - Wacht op vereniging K",
               "event": [
                 {
                   "listen": "test",
@@ -23789,9 +23915,9 @@
                       "    return false;",
                       "}",
                       "if (!retryIf(pm.response.code === 412 || pm.response.code === 404)) {",
-                      "    pm.test('NM82: vereniging X staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
-                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamX', (pm.response.json().vereniging || {}).naam);",
-                      "    else pm.collectionVariables.set('stop_NM82', 'vereniging X niet gevonden: ' + pm.response.code);",
+                      "    pm.test('NM82: vereniging K staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
+                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamK', (pm.response.json().vereniging || {}).naam);",
+                      "    else pm.collectionVariables.set('stop_NM82', 'vereniging K niet gevonden: ' + pm.response.code);",
                       "}"
                     ]
                   }
@@ -23800,11 +23926,11 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeX}}?expectedSequence={{sequence}}"
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeK}}?expectedSequence={{sequence}}"
               }
             },
             {
-              "name": "NM82 - Voeg lidmaatschap van A bij X toe",
+              "name": "NM82 - Voeg lidmaatschap van A bij K toe",
               "event": [
                 {
                   "listen": "test",
@@ -23824,7 +23950,138 @@
                       "    return false;",
                       "}",
                       "if (!retryIf(pm.response.code === 412)) {",
-                      "    pm.test('NM82 Voeg lidmaatschap van A bij X toe geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
+                      "    pm.test('NM82 Voeg lidmaatschap van A bij K toe geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeA}}/lidmaatschappen",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"andereVereniging\": \"{{vCodeK}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "NM82 - Identificeer L als koepel met privacyverklaring",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412)) {",
+                      "    pm.test('NM82 Identificeer L als koepel met privacyverklaring geeft 200 of 202', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200,202]));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeL}}/koepelgegevens",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"koepelstatus\": \"Koepel\",\n  \"privacyVerklaringGeaccepteerd\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "NM82 - Wacht op vereniging L",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412 || pm.response.code === 404)) {",
+                      "    pm.test('NM82: vereniging L staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
+                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamL', (pm.response.json().vereniging || {}).naam);",
+                      "    else pm.collectionVariables.set('stop_NM82', 'vereniging L niet gevonden: ' + pm.response.code);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeL}}?expectedSequence={{sequence}}"
+              }
+            },
+            {
+              "name": "NM82 - Voeg lidmaatschap van A bij L toe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412)) {",
+                      "    pm.test('NM82 Voeg lidmaatschap van A bij L toe geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
                       "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
                       "    if (pm.response.code === 202) pm.collectionVariables.set('lidmaatschapId', (pm.response.headers.get('Location') || '').split('/').pop());",
                       "}"
@@ -23843,7 +24100,7 @@
                 "url": "{{beheer_url}}/v1/verenigingen/{{vCodeA}}/lidmaatschappen",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"andereVereniging\": \"{{vCodeX}}\"\n}",
+                  "raw": "{\n  \"andereVereniging\": \"{{vCodeL}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -23974,19 +24231,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LidmaatschapWerdGewijzigd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LidmaatschapWerdGewijzigd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM82 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM82 historiek: 1x LidmaatschapWerdGewijzigd', () => {",
+                      "    pm.test('NM82 historiek: 1x LidmaatschapWerdGewijzigd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -24172,23 +24430,21 @@
               }
             },
             {
-              "name": "NM83 - Registreer vereniging X",
+              "name": "NM83 - Registreer vereniging met rechtspersoonlijkheid L",
               "event": [
                 {
                   "listen": "prerequest",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "const token = pm.collectionVariables.get('bevestigingsToken_NM83_X');",
-                      "if (token && pm.collectionVariables.get('naam_NM83_X')) {",
-                      "    // retry na dubbeldetectie: zelfde body, met het bevestigingstoken",
-                      "    pm.request.headers.upsert({ key: 'VR-BevestigingsToken', value: token });",
-                      "} else {",
-                      "    pm.collectionVariables.unset('bevestigingsToken_NM83_X');",
-                      "    pm.collectionVariables.unset('vCodeX'); // never the vereniging of a previous scenario",
                       "",
-                      "    pm.collectionVariables.set('naam_NM83_X', 'Regressie NM83 X ' + pm.variables.replaceIn('{{$randomUUID}}'));",
-                      "}"
+                      "pm.collectionVariables.unset('vCodeL'); // never the vereniging of a previous scenario",
+                      "const gebruikt = String(pm.collectionVariables.get('kboGebruikt_NM83') || '').split(',').filter(Boolean);",
+                      "pm.collectionVariables.set('kboNummer', funcs.kboNummer(gebruikt) || '');",
+                      "pm.collectionVariables.set('kboGebruikt_NM83', gebruikt.concat(pm.collectionVariables.get('kboNummer') || []).join(','));",
+                      "// the same number in the notation 0123.456.789",
+                      "const cijfers = String(pm.collectionVariables.get('kboNummer') || '').replace(/\\D/g, '');",
+                      "pm.collectionVariables.set('kboNummer_punten', cijfers.slice(0, 4) + '.' + cijfers.slice(4, 7) + '.' + cijfers.slice(7));"
                     ]
                   }
                 },
@@ -24197,24 +24453,16 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "if (pm.response.code === 409) {",
-                      "    // dubbeldetectie: opnieuw met bevestigingstoken",
-                      "    pm.collectionVariables.set('bevestigingsToken_NM83_X', pm.response.json().bevestigingsToken);",
-                      "    pm.execution.setNextRequest(pm.info.requestName);",
+                      "pm.test('NM83: registratie uit KBO geeft 202 (nieuw) of 200 (bestaand)', () => {",
+                      "    pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200, 202]);",
+                      "});",
+                      "if (pm.response.code === 200 || pm.response.code === 202) {",
+                      "    pm.collectionVariables.set('vCodeL', (pm.response.headers.get('Location') || '').split('/').pop());",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceL', pm.response.headers.get('VR-Sequence'));",
+                      "    else pm.collectionVariables.unset('sequenceL');",
                       "} else {",
-                      "    // the naam stays available as naamX for the assertions of the scenario",
-                      "    if (pm.response.code === 202) pm.collectionVariables.set('naamX', pm.collectionVariables.get('naam_NM83_X'));",
-                      "    pm.collectionVariables.unset('bevestigingsToken_NM83_X');",
-                      "    pm.collectionVariables.unset('naam_NM83_X');",
-                      "    pm.test('NM83: registratie X geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
-                      "    if (pm.response.code === 202) {",
-                      "        pm.collectionVariables.set('vCodeX', (pm.response.headers.get('Location') || '').split('/').pop());",
-                      "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
-                      "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceX', pm.response.headers.get('VR-Sequence'));",
-                      "        else pm.collectionVariables.unset('sequenceX');",
-                      "    } else {",
-                      "        pm.collectionVariables.set('stop_NM83', 'registratie X gaf ' + pm.response.code);",
-                      "    }",
+                      "    pm.collectionVariables.set('stop_NM83', 'registratie uit KBO gaf ' + pm.response.code);",
                       "}"
                     ]
                   }
@@ -24230,14 +24478,14 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"naam\": \"{{naam_NM83_X}}\"\n}",
+                  "raw": "{\n  \"kboNummer\": \"{{kboNummer}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
                 },
-                "url": "{{beheer_url}}/v1/verenigingen/{{registreerVereniging}}"
+                "url": "{{beheer_url}}/v1/verenigingen/kbo"
               }
             },
             {
@@ -24289,42 +24537,7 @@
               }
             },
             {
-              "name": "NM83 - Wacht op vereniging X",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
-                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
-                      "function retryIf(condition) {",
-                      "    if (condition && loopCounter < maxLoopCounter) {",
-                      "        loopCounter++;",
-                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
-                      "        pm.execution.setNextRequest(pm.info.requestName);",
-                      "        return true;",
-                      "    }",
-                      "    loopCounter = 0;",
-                      "    return false;",
-                      "}",
-                      "if (!retryIf(pm.response.code === 412 || pm.response.code === 404)) {",
-                      "    pm.test('NM83: vereniging X staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
-                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamX', (pm.response.json().vereniging || {}).naam);",
-                      "    else pm.collectionVariables.set('stop_NM83', 'vereniging X niet gevonden: ' + pm.response.code);",
-                      "}"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeX}}?expectedSequence={{sequence}}"
-              }
-            },
-            {
-              "name": "NM83 - Voeg lidmaatschap van A bij X toe",
+              "name": "NM83 - Identificeer L als koepel met privacyverklaring",
               "event": [
                 {
                   "listen": "test",
@@ -24344,7 +24557,90 @@
                       "    return false;",
                       "}",
                       "if (!retryIf(pm.response.code === 412)) {",
-                      "    pm.test('NM83 Voeg lidmaatschap van A bij X toe geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
+                      "    pm.test('NM83 Identificeer L als koepel met privacyverklaring geeft 200 of 202', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200,202]));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeL}}/koepelgegevens",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"koepelstatus\": \"Koepel\",\n  \"privacyVerklaringGeaccepteerd\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "NM83 - Wacht op vereniging L",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412 || pm.response.code === 404)) {",
+                      "    pm.test('NM83: vereniging L staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
+                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamL', (pm.response.json().vereniging || {}).naam);",
+                      "    else pm.collectionVariables.set('stop_NM83', 'vereniging L niet gevonden: ' + pm.response.code);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeL}}?expectedSequence={{sequence}}"
+              }
+            },
+            {
+              "name": "NM83 - Voeg lidmaatschap van A bij L toe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412)) {",
+                      "    pm.test('NM83 Voeg lidmaatschap van A bij L toe geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
                       "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
                       "    if (pm.response.code === 202) pm.collectionVariables.set('lidmaatschapId', (pm.response.headers.get('Location') || '').split('/').pop());",
                       "}"
@@ -24363,7 +24659,7 @@
                 "url": "{{beheer_url}}/v1/verenigingen/{{vCodeA}}/lidmaatschappen",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"andereVereniging\": \"{{vCodeX}}\"\n}",
+                  "raw": "{\n  \"andereVereniging\": \"{{vCodeL}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -24538,7 +24834,7 @@
           ]
         },
         {
-          "name": "NM84 - Verwijder lidmaatschap namens de koepel van een subvereniging -> 202",
+          "name": "NM84 - Verwijder lidmaatschap namens de koepel van een actief lid -> 202",
           "item": [
             {
               "name": "NM84 - Registreer vereniging A",
@@ -24686,23 +24982,21 @@
               }
             },
             {
-              "name": "NM84 - Registreer vereniging X",
+              "name": "NM84 - Registreer vereniging met rechtspersoonlijkheid L",
               "event": [
                 {
                   "listen": "prerequest",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "const token = pm.collectionVariables.get('bevestigingsToken_NM84_X');",
-                      "if (token && pm.collectionVariables.get('naam_NM84_X')) {",
-                      "    // retry na dubbeldetectie: zelfde body, met het bevestigingstoken",
-                      "    pm.request.headers.upsert({ key: 'VR-BevestigingsToken', value: token });",
-                      "} else {",
-                      "    pm.collectionVariables.unset('bevestigingsToken_NM84_X');",
-                      "    pm.collectionVariables.unset('vCodeX'); // never the vereniging of a previous scenario",
                       "",
-                      "    pm.collectionVariables.set('naam_NM84_X', 'Regressie NM84 X ' + pm.variables.replaceIn('{{$randomUUID}}'));",
-                      "}"
+                      "pm.collectionVariables.unset('vCodeL'); // never the vereniging of a previous scenario",
+                      "const gebruikt = String(pm.collectionVariables.get('kboGebruikt_NM84') || '').split(',').filter(Boolean);",
+                      "pm.collectionVariables.set('kboNummer', funcs.kboNummer(gebruikt) || '');",
+                      "pm.collectionVariables.set('kboGebruikt_NM84', gebruikt.concat(pm.collectionVariables.get('kboNummer') || []).join(','));",
+                      "// the same number in the notation 0123.456.789",
+                      "const cijfers = String(pm.collectionVariables.get('kboNummer') || '').replace(/\\D/g, '');",
+                      "pm.collectionVariables.set('kboNummer_punten', cijfers.slice(0, 4) + '.' + cijfers.slice(4, 7) + '.' + cijfers.slice(7));"
                     ]
                   }
                 },
@@ -24711,24 +25005,16 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "if (pm.response.code === 409) {",
-                      "    // dubbeldetectie: opnieuw met bevestigingstoken",
-                      "    pm.collectionVariables.set('bevestigingsToken_NM84_X', pm.response.json().bevestigingsToken);",
-                      "    pm.execution.setNextRequest(pm.info.requestName);",
+                      "pm.test('NM84: registratie uit KBO geeft 202 (nieuw) of 200 (bestaand)', () => {",
+                      "    pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200, 202]);",
+                      "});",
+                      "if (pm.response.code === 200 || pm.response.code === 202) {",
+                      "    pm.collectionVariables.set('vCodeL', (pm.response.headers.get('Location') || '').split('/').pop());",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceL', pm.response.headers.get('VR-Sequence'));",
+                      "    else pm.collectionVariables.unset('sequenceL');",
                       "} else {",
-                      "    // the naam stays available as naamX for the assertions of the scenario",
-                      "    if (pm.response.code === 202) pm.collectionVariables.set('naamX', pm.collectionVariables.get('naam_NM84_X'));",
-                      "    pm.collectionVariables.unset('bevestigingsToken_NM84_X');",
-                      "    pm.collectionVariables.unset('naam_NM84_X');",
-                      "    pm.test('NM84: registratie X geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
-                      "    if (pm.response.code === 202) {",
-                      "        pm.collectionVariables.set('vCodeX', (pm.response.headers.get('Location') || '').split('/').pop());",
-                      "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
-                      "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceX', pm.response.headers.get('VR-Sequence'));",
-                      "        else pm.collectionVariables.unset('sequenceX');",
-                      "    } else {",
-                      "        pm.collectionVariables.set('stop_NM84', 'registratie X gaf ' + pm.response.code);",
-                      "    }",
+                      "    pm.collectionVariables.set('stop_NM84', 'registratie uit KBO gaf ' + pm.response.code);",
                       "}"
                     ]
                   }
@@ -24744,14 +25030,14 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"naam\": \"{{naam_NM84_X}}\"\n}",
+                  "raw": "{\n  \"kboNummer\": \"{{kboNummer}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
                 },
-                "url": "{{beheer_url}}/v1/verenigingen/{{registreerVereniging}}"
+                "url": "{{beheer_url}}/v1/verenigingen/kbo"
               }
             },
             {
@@ -24803,55 +25089,7 @@
               }
             },
             {
-              "name": "NM84 - Maak A subvereniging van K",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
-                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
-                      "function retryIf(condition) {",
-                      "    if (condition && loopCounter < maxLoopCounter) {",
-                      "        loopCounter++;",
-                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
-                      "        pm.execution.setNextRequest(pm.info.requestName);",
-                      "        return true;",
-                      "    }",
-                      "    loopCounter = 0;",
-                      "    return false;",
-                      "}",
-                      "if (!retryIf(pm.response.code === 412)) {",
-                      "    pm.test('NM84 Maak A subvereniging van K geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
-                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
-                      "}"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "PATCH",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeA}}/subtype",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"subtype\": \"SUB\",\n  \"andereVereniging\": \"{{vCodeK}}\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "name": "NM84 - Wacht op vereniging X",
+              "name": "NM84 - Wacht op vereniging K",
               "event": [
                 {
                   "listen": "test",
@@ -24871,9 +25109,9 @@
                       "    return false;",
                       "}",
                       "if (!retryIf(pm.response.code === 412 || pm.response.code === 404)) {",
-                      "    pm.test('NM84: vereniging X staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
-                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamX', (pm.response.json().vereniging || {}).naam);",
-                      "    else pm.collectionVariables.set('stop_NM84', 'vereniging X niet gevonden: ' + pm.response.code);",
+                      "    pm.test('NM84: vereniging K staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
+                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamK', (pm.response.json().vereniging || {}).naam);",
+                      "    else pm.collectionVariables.set('stop_NM84', 'vereniging K niet gevonden: ' + pm.response.code);",
                       "}"
                     ]
                   }
@@ -24882,11 +25120,11 @@
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeX}}?expectedSequence={{sequence}}"
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeK}}?expectedSequence={{sequence}}"
               }
             },
             {
-              "name": "NM84 - Voeg lidmaatschap van A bij X toe",
+              "name": "NM84 - Voeg lidmaatschap van A bij K toe",
               "event": [
                 {
                   "listen": "test",
@@ -24906,7 +25144,138 @@
                       "    return false;",
                       "}",
                       "if (!retryIf(pm.response.code === 412)) {",
-                      "    pm.test('NM84 Voeg lidmaatschap van A bij X toe geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
+                      "    pm.test('NM84 Voeg lidmaatschap van A bij K toe geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeA}}/lidmaatschappen",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"andereVereniging\": \"{{vCodeK}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "NM84 - Identificeer L als koepel met privacyverklaring",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412)) {",
+                      "    pm.test('NM84 Identificeer L als koepel met privacyverklaring geeft 200 of 202', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200,202]));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeL}}/koepelgegevens",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"koepelstatus\": \"Koepel\",\n  \"privacyVerklaringGeaccepteerd\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "NM84 - Wacht op vereniging L",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412 || pm.response.code === 404)) {",
+                      "    pm.test('NM84: vereniging L staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
+                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamL', (pm.response.json().vereniging || {}).naam);",
+                      "    else pm.collectionVariables.set('stop_NM84', 'vereniging L niet gevonden: ' + pm.response.code);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeL}}?expectedSequence={{sequence}}"
+              }
+            },
+            {
+              "name": "NM84 - Voeg lidmaatschap van A bij L toe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412)) {",
+                      "    pm.test('NM84 Voeg lidmaatschap van A bij L toe geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
                       "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
                       "    if (pm.response.code === 202) pm.collectionVariables.set('lidmaatschapId', (pm.response.headers.get('Location') || '').split('/').pop());",
                       "}"
@@ -24925,7 +25294,7 @@
                 "url": "{{beheer_url}}/v1/verenigingen/{{vCodeA}}/lidmaatschappen",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"andereVereniging\": \"{{vCodeX}}\"\n}",
+                  "raw": "{\n  \"andereVereniging\": \"{{vCodeL}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -25043,19 +25412,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LidmaatschapWerdVerwijderd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LidmaatschapWerdVerwijderd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM84 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM84 historiek: 1x LidmaatschapWerdVerwijderd', () => {",
+                      "    pm.test('NM84 historiek: 1x LidmaatschapWerdVerwijderd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -25241,23 +25611,21 @@
               }
             },
             {
-              "name": "NM85 - Registreer vereniging X",
+              "name": "NM85 - Registreer vereniging met rechtspersoonlijkheid L",
               "event": [
                 {
                   "listen": "prerequest",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "const token = pm.collectionVariables.get('bevestigingsToken_NM85_X');",
-                      "if (token && pm.collectionVariables.get('naam_NM85_X')) {",
-                      "    // retry na dubbeldetectie: zelfde body, met het bevestigingstoken",
-                      "    pm.request.headers.upsert({ key: 'VR-BevestigingsToken', value: token });",
-                      "} else {",
-                      "    pm.collectionVariables.unset('bevestigingsToken_NM85_X');",
-                      "    pm.collectionVariables.unset('vCodeX'); // never the vereniging of a previous scenario",
                       "",
-                      "    pm.collectionVariables.set('naam_NM85_X', 'Regressie NM85 X ' + pm.variables.replaceIn('{{$randomUUID}}'));",
-                      "}"
+                      "pm.collectionVariables.unset('vCodeL'); // never the vereniging of a previous scenario",
+                      "const gebruikt = String(pm.collectionVariables.get('kboGebruikt_NM85') || '').split(',').filter(Boolean);",
+                      "pm.collectionVariables.set('kboNummer', funcs.kboNummer(gebruikt) || '');",
+                      "pm.collectionVariables.set('kboGebruikt_NM85', gebruikt.concat(pm.collectionVariables.get('kboNummer') || []).join(','));",
+                      "// the same number in the notation 0123.456.789",
+                      "const cijfers = String(pm.collectionVariables.get('kboNummer') || '').replace(/\\D/g, '');",
+                      "pm.collectionVariables.set('kboNummer_punten', cijfers.slice(0, 4) + '.' + cijfers.slice(4, 7) + '.' + cijfers.slice(7));"
                     ]
                   }
                 },
@@ -25266,24 +25634,16 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "if (pm.response.code === 409) {",
-                      "    // dubbeldetectie: opnieuw met bevestigingstoken",
-                      "    pm.collectionVariables.set('bevestigingsToken_NM85_X', pm.response.json().bevestigingsToken);",
-                      "    pm.execution.setNextRequest(pm.info.requestName);",
+                      "pm.test('NM85: registratie uit KBO geeft 202 (nieuw) of 200 (bestaand)', () => {",
+                      "    pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200, 202]);",
+                      "});",
+                      "if (pm.response.code === 200 || pm.response.code === 202) {",
+                      "    pm.collectionVariables.set('vCodeL', (pm.response.headers.get('Location') || '').split('/').pop());",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceL', pm.response.headers.get('VR-Sequence'));",
+                      "    else pm.collectionVariables.unset('sequenceL');",
                       "} else {",
-                      "    // the naam stays available as naamX for the assertions of the scenario",
-                      "    if (pm.response.code === 202) pm.collectionVariables.set('naamX', pm.collectionVariables.get('naam_NM85_X'));",
-                      "    pm.collectionVariables.unset('bevestigingsToken_NM85_X');",
-                      "    pm.collectionVariables.unset('naam_NM85_X');",
-                      "    pm.test('NM85: registratie X geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
-                      "    if (pm.response.code === 202) {",
-                      "        pm.collectionVariables.set('vCodeX', (pm.response.headers.get('Location') || '').split('/').pop());",
-                      "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
-                      "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceX', pm.response.headers.get('VR-Sequence'));",
-                      "        else pm.collectionVariables.unset('sequenceX');",
-                      "    } else {",
-                      "        pm.collectionVariables.set('stop_NM85', 'registratie X gaf ' + pm.response.code);",
-                      "    }",
+                      "    pm.collectionVariables.set('stop_NM85', 'registratie uit KBO gaf ' + pm.response.code);",
                       "}"
                     ]
                   }
@@ -25299,14 +25659,14 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"naam\": \"{{naam_NM85_X}}\"\n}",
+                  "raw": "{\n  \"kboNummer\": \"{{kboNummer}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
                 },
-                "url": "{{beheer_url}}/v1/verenigingen/{{registreerVereniging}}"
+                "url": "{{beheer_url}}/v1/verenigingen/kbo"
               }
             },
             {
@@ -25358,42 +25718,7 @@
               }
             },
             {
-              "name": "NM85 - Wacht op vereniging X",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
-                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
-                      "function retryIf(condition) {",
-                      "    if (condition && loopCounter < maxLoopCounter) {",
-                      "        loopCounter++;",
-                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
-                      "        pm.execution.setNextRequest(pm.info.requestName);",
-                      "        return true;",
-                      "    }",
-                      "    loopCounter = 0;",
-                      "    return false;",
-                      "}",
-                      "if (!retryIf(pm.response.code === 412 || pm.response.code === 404)) {",
-                      "    pm.test('NM85: vereniging X staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
-                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamX', (pm.response.json().vereniging || {}).naam);",
-                      "    else pm.collectionVariables.set('stop_NM85', 'vereniging X niet gevonden: ' + pm.response.code);",
-                      "}"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeX}}?expectedSequence={{sequence}}"
-              }
-            },
-            {
-              "name": "NM85 - Voeg lidmaatschap van A bij X toe",
+              "name": "NM85 - Identificeer L als koepel met privacyverklaring",
               "event": [
                 {
                   "listen": "test",
@@ -25413,7 +25738,90 @@
                       "    return false;",
                       "}",
                       "if (!retryIf(pm.response.code === 412)) {",
-                      "    pm.test('NM85 Voeg lidmaatschap van A bij X toe geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
+                      "    pm.test('NM85 Identificeer L als koepel met privacyverklaring geeft 200 of 202', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200,202]));",
+                      "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeL}}/koepelgegevens",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"koepelstatus\": \"Koepel\",\n  \"privacyVerklaringGeaccepteerd\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "NM85 - Wacht op vereniging L",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412 || pm.response.code === 404)) {",
+                      "    pm.test('NM85: vereniging L staat in beheer detail', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
+                      "    if (pm.response.code === 200) pm.collectionVariables.set('naamL', (pm.response.json().vereniging || {}).naam);",
+                      "    else pm.collectionVariables.set('stop_NM85', 'vereniging L niet gevonden: ' + pm.response.code);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{beheer_url}}/v1/verenigingen/{{vCodeL}}?expectedSequence={{sequence}}"
+              }
+            },
+            {
+              "name": "NM85 - Voeg lidmaatschap van A bij L toe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                      "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                      "function retryIf(condition) {",
+                      "    if (condition && loopCounter < maxLoopCounter) {",
+                      "        loopCounter++;",
+                      "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                      "        pm.execution.setNextRequest(pm.info.requestName);",
+                      "        return true;",
+                      "    }",
+                      "    loopCounter = 0;",
+                      "    return false;",
+                      "}",
+                      "if (!retryIf(pm.response.code === 412)) {",
+                      "    pm.test('NM85 Voeg lidmaatschap van A bij L toe geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
                       "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
                       "    if (pm.response.code === 202) pm.collectionVariables.set('lidmaatschapId', (pm.response.headers.get('Location') || '').split('/').pop());",
                       "}"
@@ -25432,7 +25840,7 @@
                 "url": "{{beheer_url}}/v1/verenigingen/{{vCodeA}}/lidmaatschappen",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"andereVereniging\": \"{{vCodeX}}\"\n}",
+                  "raw": "{\n  \"andereVereniging\": \"{{vCodeL}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -25964,19 +26372,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingWerdGeidentificeerdAlsGeenKoepel\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingWerdGeidentificeerdAlsGeenKoepel\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM90 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM90 historiek: 1x VerenigingWerdGeidentificeerdAlsGeenKoepel', () => {",
+                      "    pm.test('NM90 historiek: 1x VerenigingWerdGeidentificeerdAlsGeenKoepel namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -26780,19 +27189,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingssubtypeWerdVerfijndNaarFeitelijkeVereniging\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingssubtypeWerdVerfijndNaarFeitelijkeVereniging\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM92 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM92 historiek: 1x VerenigingssubtypeWerdVerfijndNaarFeitelijkeVereniging', () => {",
+                      "    pm.test('NM92 historiek: 1x VerenigingssubtypeWerdVerfijndNaarFeitelijkeVereniging namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -27639,19 +28049,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingssubtypeWerdTerugGezetNaarNietBepaald\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingssubtypeWerdTerugGezetNaarNietBepaald\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM94 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM94 historiek: 1x VerenigingssubtypeWerdTerugGezetNaarNietBepaald', () => {",
+                      "    pm.test('NM94 historiek: 1x VerenigingssubtypeWerdTerugGezetNaarNietBepaald namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -28382,19 +28793,29 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingssubtypeWerdVerfijndNaarSubvereniging\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"},{\"gebeurtenis\":\"VerenigingssubtypeWerdVerfijndNaarSubvereniging\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM96 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM96 historiek: 1x VerenigingssubtypeWerdVerfijndNaarSubvereniging', () => {",
+                      "    pm.test('NM96 historiek: 1x VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
+                      "    });",
+                      "    pm.test('NM96 historiek: 1x VerenigingssubtypeWerdVerfijndNaarSubvereniging namens vCodeK', () => {",
+                      "        const e = H.bevat[1];",
+                      "        const gevonden = gevondenVoor(e);",
+                      "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
+                      "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
+                      "        else pm.expect(gevonden.length, context).to.be.above(0);",
+                      "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -29158,19 +29579,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"SubverenigingDetailsWerdenGewijzigd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"SubverenigingDetailsWerdenGewijzigd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM98 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM98 historiek: 1x SubverenigingDetailsWerdenGewijzigd', () => {",
+                      "    pm.test('NM98 historiek: 1x SubverenigingDetailsWerdenGewijzigd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -29521,19 +29943,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingssubtypeWerdVerfijndNaarSubvereniging\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingssubtypeWerdVerfijndNaarSubvereniging\",\"aantal\":1,\"namens\":null}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM99 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM99 historiek: 1x VerenigingssubtypeWerdVerfijndNaarSubvereniging', () => {",
+                      "    pm.test('NM99 historiek: 1x VerenigingssubtypeWerdVerfijndNaarSubvereniging zonder vr-namens', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -30901,19 +31324,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingWerdInStopzettingGeplaatst\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingWerdInStopzettingGeplaatst\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM100 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM100 historiek: 1x VerenigingWerdInStopzettingGeplaatst', () => {",
+                      "    pm.test('NM100 historiek: 1x VerenigingWerdInStopzettingGeplaatst namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -31686,19 +32110,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingWerdGestopt\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingWerdGestopt\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM102 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM102 historiek: 1x VerenigingWerdGestopt', () => {",
+                      "    pm.test('NM102 historiek: 1x VerenigingWerdGestopt namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -32536,19 +32961,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingWerdGemarkeerdAlsDubbelVan\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingWerdGemarkeerdAlsDubbelVan\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM110 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM110 historiek: 1x VerenigingWerdGemarkeerdAlsDubbelVan', () => {",
+                      "    pm.test('NM110 historiek: 1x VerenigingWerdGemarkeerdAlsDubbelVan namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -33505,19 +33931,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"MarkeringDubbeleVerengingWerdGecorrigeerd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"MarkeringDubbeleVerengingWerdGecorrigeerd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM112 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM112 historiek: 1x MarkeringDubbeleVerengingWerdGecorrigeerd', () => {",
+                      "    pm.test('NM112 historiek: 1x MarkeringDubbeleVerengingWerdGecorrigeerd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -34410,19 +34837,20 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingWerdVerwijderd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"VerenigingWerdVerwijderd\",\"aantal\":1,\"namens\":\"{{vCodeK}}\"}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM120 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM120 historiek: 1x VerenigingWerdVerwijderd', () => {",
+                      "    pm.test('NM120 historiek: 1x VerenigingWerdVerwijderd namens vCodeK', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]
@@ -35100,27 +35528,29 @@
                       "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                       "};",
                       "const gebeurtenissen = pm.response.code === 200 ? (pm.response.json().gebeurtenissen || []) : [];",
-                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LocatieWerdToegevoegd\",\"aantal\":1},{\"gebeurtenis\":\"KorteNaamWerdGewijzigd\",\"aantal\":1}]});",
+                      "const H = resolve({\"bevat\":[{\"gebeurtenis\":\"LocatieWerdToegevoegd\",\"aantal\":1,\"namens\":null},{\"gebeurtenis\":\"KorteNaamWerdGewijzigd\",\"aantal\":1,\"namens\":null}]});",
                       "const gevondenVoor = (e) => gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis && (!e.data || matches(g.data, e.data)));",
                       "const klaar = (H.bevat || []).every(e => (e.aantal !== undefined ? gevondenVoor(e).length === e.aantal : gevondenVoor(e).length > 0))",
                       "    && (H.totaal === undefined || gebeurtenissen.length === H.totaal);",
                       "if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !klaar))) {",
                       "    pm.test('NM130 historiek: 200', () => pm.response.to.have.status(200));",
-                      "    pm.test('NM130 historiek: 1x LocatieWerdToegevoegd', () => {",
+                      "    pm.test('NM130 historiek: 1x LocatieWerdToegevoegd zonder vr-namens', () => {",
                       "        const e = H.bevat[0];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
-                      "    pm.test('NM130 historiek: 1x KorteNaamWerdGewijzigd', () => {",
+                      "    pm.test('NM130 historiek: 1x KorteNaamWerdGewijzigd zonder vr-namens', () => {",
                       "        const e = H.bevat[1];",
                       "        const gevonden = gevondenVoor(e);",
                       "        const context = JSON.stringify(gebeurtenissen.filter(g => g.gebeurtenis === e.gebeurtenis));",
                       "        if (e.aantal !== undefined) pm.expect(gevonden.length, context).to.eql(e.aantal);",
                       "        else pm.expect(gevonden.length, context).to.be.above(0);",
                       "        if (e.beschrijving) pm.expect(gevonden.map(g => g.beschrijving), context).to.include(e.beschrijving);",
+                      "        if (e.namens !== undefined) pm.expect(gevonden.map(g => g.namens ?? null), context).to.eql(gevonden.map(() => e.namens));",
                       "    });",
                       "}"
                     ]

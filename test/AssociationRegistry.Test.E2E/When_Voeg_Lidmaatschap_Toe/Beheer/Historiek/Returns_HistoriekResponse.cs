@@ -21,8 +21,12 @@ public class Returns_Historiek : End2EndTest<HistoriekResponse>
         _testContext = testContext;
     }
 
-    public override async Task<HistoriekResponse> GetResponse(FullBlownApiSetup setup)
-        => await setup.AdminApiHost.GetBeheerHistoriek(setup.AdminHttpClient, _testContext.VCode, headers: new RequestParameters().WithExpectedSequence(_testContext.CommandResult.Sequence));
+    public override async Task<HistoriekResponse> GetResponse(FullBlownApiSetup setup) =>
+        await setup.AdminApiHost.GetBeheerHistoriek(
+            setup.AdminHttpClient,
+            _testContext.VCode,
+            headers: new RequestParameters().WithExpectedSequence(_testContext.CommandResult.Sequence)
+        );
 
     [Fact]
     public void With_VCode()
@@ -39,7 +43,15 @@ public class Returns_Historiek : End2EndTest<HistoriekResponse>
     [Fact]
     public void With_LidmaatschapWerdToegevoegd_Gebeurtenissen()
     {
-        var lidmaatschapWerdToegevoegd = Response.Gebeurtenissen.SingleOrDefault(x => x.Gebeurtenis == nameof(LidmaatschapWerdToegevoegd));
-        lidmaatschapWerdToegevoegd.ShouldCompare(HistoriekGebeurtenisMapper.LidmaatschapWerdToegevoegd(_testContext.CommandRequest, _testContext.Scenario.AndereFeitelijkeVerenigingWerdGeregistreerd.Naam), compareConfig: HistoriekComparisonConfig.Instance);
+        var lidmaatschapWerdToegevoegd = Response.Gebeurtenissen.SingleOrDefault(x =>
+            x.Gebeurtenis == nameof(LidmaatschapWerdToegevoegd)
+        );
+        lidmaatschapWerdToegevoegd.ShouldCompare(
+            HistoriekGebeurtenisMapper.LidmaatschapWerdToegevoegd(
+                _testContext.CommandRequest,
+                _testContext.Scenario.KoepelWerdGeregistreerd.Naam
+            ),
+            compareConfig: HistoriekComparisonConfig.Instance
+        );
     }
 }

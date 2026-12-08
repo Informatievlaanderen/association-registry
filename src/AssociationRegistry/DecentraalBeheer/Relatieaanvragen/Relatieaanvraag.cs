@@ -107,10 +107,6 @@ public abstract class Relatieaanvraag
     protected static IEnumerable<Lidmaatschap> LidmaatschappenBij(VerenigingState vereniging, BeoogdeKoepel koepel) =>
         vereniging.Lidmaatschappen.Where(lidmaatschap => lidmaatschap.AndereVereniging == koepel.VCode);
 
-    // Checked on the einddatum: a lidmaatschap that only starts in the future has not ended either.
-    protected static bool IsNietBeeindigd(Lidmaatschap lidmaatschap, DateOnly vandaag) =>
-        lidmaatschap.Geldigheidsperiode.Tot.DateOnly is not { } einddatum || einddatum >= vandaag;
-
     /// <summary>The aanvraagId is only asked after the rules: a refused relatieaanvraag does not use a number.</summary>
     protected static async Task<RelatieaanvraagWerdIngediend> Ingediend(
         Partijen partijen,

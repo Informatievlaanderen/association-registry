@@ -9,6 +9,8 @@ using AssociationRegistry.Framework;
 using AssociationRegistry.Test.Common.AutoFixture;
 using AssociationRegistry.Test.Common.Framework;
 using AssociationRegistry.Test.Common.Scenarios.CommandHandling.VerenigingZonderEigenRechtspersoonlijkheid;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Relatieaanvragen;
 using AutoFixture;
 using Common.Scenarios.CommandHandling.VerenigingMetRechtspersoonlijkheid;
 using Common.StubsMocksFakes.VerenigingsRepositories;
@@ -32,7 +34,11 @@ public class Given_A_Different_Subtype
         _fixture = new Fixture().CustomizeDomain();
         _scenario = new VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerdScenario();
         _verenigingAggregateSessionMock = new MultipleVerenigingAggregateSessionMock(_scenario.GetVerenigingState());
-        _commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(_verenigingAggregateSessionMock);
+        _commandHandler = new VerfijnSubtypeNaarSubverenigingCommandHandler(
+            _verenigingAggregateSessionMock,
+            new OpenRelatieaanvragenStub(),
+            new ClockStub(new DateOnly(2025, 1, 1))
+        );
         _rechtspersoonScenario = new VerenigingMetRechtspersoonlijkheidWerdGeregistreerdScenario();
 
         _verenigingAggregateSessionMock.WithVereniging(
@@ -71,7 +77,11 @@ public class Given_A_Different_Subtype
         );
 
         var exception = await Assert.ThrowsAsync<BeoogdeKoepelIsNietAlsKoepelGeidentificeerd>(() =>
-            new VerfijnSubtypeNaarSubverenigingCommandHandler(aggregateSessionMock).Handle(
+            new VerfijnSubtypeNaarSubverenigingCommandHandler(
+                aggregateSessionMock,
+                new OpenRelatieaanvragenStub(),
+                new ClockStub(new DateOnly(2025, 1, 1))
+            ).Handle(
                 new CommandEnvelope<VerfijnSubtypeNaarSubverenigingCommand>(command, _fixture.Create<CommandMetadata>())
             )
         );

@@ -8,6 +8,7 @@ using AssociationRegistry.Test.Common.AutoFixture;
 using AssociationRegistry.Test.Common.Framework;
 using AssociationRegistry.Test.Common.Scenarios.CommandHandling;
 using AssociationRegistry.Test.Common.StubsMocksFakes.Clocks;
+using AssociationRegistry.Test.Common.StubsMocksFakes.Relatieaanvragen;
 using AssociationRegistry.Vereniging;
 using AutoFixture;
 using Common.StubsMocksFakes.VerenigingsRepositories;
@@ -26,6 +27,7 @@ public class Given_A_Lidmaatschap
 
         var commandHandler = new WijzigLidmaatschapCommandHandler(
             verenigingRepositoryMock,
+            new OpenRelatieaanvragenStub(),
             new ClockStub(new DateOnly(2025, 1, 1))
         );
 

@@ -7,6 +7,7 @@ using AssociationRegistry.Vereniging;
 using AutoFixture;
 using AutoFixture.Kernel;
 using CommandHandling.DecentraalBeheer.Acties.Lidmaatschappen.VoegLidmaatschapToe;
+using DecentraalBeheer.Relatieaanvragen;
 using DecentraalBeheer.Vereniging;
 using DecentraalBeheer.Vereniging.Exceptions;
 using FluentAssertions;
@@ -32,8 +33,20 @@ public class Given_AndereVerwijstNaamEigenVereniging
             AndereVereniging = VCode.Create(verenigingWerdGeregistreerd.VCode),
         };
 
+        var koepelGeregistreerd = fixture.Create<VerenigingMetRechtspersoonlijkheidWerdGeregistreerd>();
+        var koepel = BeoogdeKoepel.Create(
+            new VerenigingState()
+                .Apply(koepelGeregistreerd)
+                .Apply(new VerenigingWerdGeidentificeerdAlsKoepel(koepelGeregistreerd.VCode))
+        );
+
         var exception = Assert.Throws<LidmaatschapMagNietVerwijzenNaarEigenVereniging>(() =>
-            sut.VoegLidmaatschapToe(toeTeVoegenLidmaatschap, new DateOnly(2025, 1, 1))
+            sut.VoegLidmaatschapToe(
+                toeTeVoegenLidmaatschap,
+                koepel,
+                OpenRelatieaanvragen.Geen,
+                new DateOnly(2025, 1, 1)
+            )
         );
 
         exception.Message.Should().Be(ExceptionMessages.LidmaatschapMagNietVerwijzenNaarEigenVereniging);

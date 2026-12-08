@@ -390,10 +390,17 @@ public class Vereniging : VerenigingsBase, IHydrate<VerenigingState>
     /// <param name="koepel">
     ///     The koepel of the request, if any: it must be identified as koepel. Nothing is identified automatically.
     /// </param>
+    /// <param name="openRelatieaanvragen">
+    ///     The open relatieaanvragen of this vereniging. To become subvereniging of a koepel it is not yet subvereniging
+    ///     of, the vereniging must be able to become subvereniging as with a subverenigingsaanvraag (K6, K7).
+    /// </param>
+    /// <param name="vandaag">To tell whether a lidmaatschap has ended.</param>
     public void VerfijnNaarSubvereniging(
         SubverenigingVanDto subverenigingVan,
         HandelendeKoepel? handelendeKoepel,
-        VerenigingMetRechtspersoonlijkheid? koepel
+        VerenigingMetRechtspersoonlijkheid? koepel,
+        OpenRelatieaanvragen openRelatieaanvragen,
+        DateOnly vandaag
     )
     {
         if (handelendeKoepel is not null)
@@ -410,6 +417,9 @@ public class Vereniging : VerenigingsBase, IHydrate<VerenigingState>
         Throw<VerenigingKanGeenSubverenigingWordenWaarvanZijAlReedsLidIs>.If(
             AndereVerenigingIsReedsEenLid(subverenigingVan.AndereVereniging)
         );
+
+        if (koepel is not null && !State.Verenigingssubtype.IsSubverenigingVan(koepel.VCode))
+            BeoogdeSubvereniging.Create(State, openRelatieaanvragen, vandaag);
 
         State.Verenigingssubtype.VerFijnNaarSubvereniging(VCode, subverenigingVan).ForEach(AddEvent);
     }

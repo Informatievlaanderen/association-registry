@@ -124,6 +124,10 @@ public record Lidmaatschap
             Status = LidmaatschapStatus.Bepaal(geldigheidsperiode, today),
         };
 
+    /// <summary>Checked on the einddatum: a lidmaatschap that only starts in the future has not ended either.</summary>
+    public bool IsNietBeeindigd(DateOnly vandaag) =>
+        Geldigheidsperiode.Tot.DateOnly is not { } einddatum || einddatum >= vandaag;
+
     /// <summary>The status for today; the same lidmaatschap when it did not change.</summary>
     public Lidmaatschap Actualiseer(DateOnly today) =>
         this with

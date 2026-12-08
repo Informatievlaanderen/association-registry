@@ -2,6 +2,7 @@ namespace AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Lidmaatsch
 
 using System.Threading;
 using System.Threading.Tasks;
+using AssociationRegistry.DecentraalBeheer.Relatieaanvragen;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Exceptions;
 using Framework;
@@ -10,17 +11,17 @@ using MartenDb.Store;
 public class VoegLidmaatschapToeCommandHandler
 {
     private readonly IAggregateSession _aggregateSession;
-    private readonly IVerenigingStateQueryService _queryService;
+    private readonly IRelatieaanvraagRepository _relatieaanvraagRepository;
     private readonly IClock _clock;
 
     public VoegLidmaatschapToeCommandHandler(
         IAggregateSession aggregateSession,
-        IVerenigingStateQueryService queryService,
+        IRelatieaanvraagRepository relatieaanvraagRepository,
         IClock clock
     )
     {
         _aggregateSession = aggregateSession;
-        _queryService = queryService;
+        _relatieaanvraagRepository = relatieaanvraagRepository;
         _clock = clock;
     }
 
@@ -29,17 +30,25 @@ public class VoegLidmaatschapToeCommandHandler
         CancellationToken cancellationToken = default
     )
     {
-        var vereniging = await _aggregateSession.Load<VerenigingOfAnyKind>(
-            VCode.Create(envelope.Command.VCode),
-            metadata: envelope.Metadata
+        var command = envelope.Command;
+
+        var vereniging = await _aggregateSession.Load<VerenigingOfAnyKind>(command.VCode, metadata: envelope.Metadata);
+
+        // The koepel is only read: it does not change, so the If-Match of the vereniging does not apply to it.
+        var koepel = BeoogdeKoepel.Create(await LoadKoepel(command.Lidmaatschap.AndereVereniging, envelope.Metadata));
+
+        var openRelatieaanvragen = await _relatieaanvraagRepository.GetOpenRelatieaanvragen(
+            koepel.VCode,
+            command.VCode,
+            cancellationToken
         );
 
-        // todo: [technical debt] this is not safe.
-        // QueryService should only be used if compensating actions exist on the 'other' vereniging.
-        if (await _queryService.IsVerwijderd(envelope.Command.Lidmaatschap.AndereVereniging))
-            throw new VerenigingKanGeenLidWordenVanVerwijderdeVereniging();
-
-        var toegevoegdLidmaatschap = vereniging.VoegLidmaatschapToe(envelope.Command.Lidmaatschap, _clock.Today);
+        var toegevoegdLidmaatschap = vereniging.VoegLidmaatschapToe(
+            command.Lidmaatschap,
+            koepel,
+            openRelatieaanvragen,
+            _clock.Today
+        );
 
         var result = await _aggregateSession.Save(
             vereniging: vereniging,
@@ -48,9 +57,21 @@ public class VoegLidmaatschapToeCommandHandler
         );
 
         return EntityCommandResult.Create(
-            VCode.Create(envelope.Command.VCode),
+            command.VCode,
             entityId: toegevoegdLidmaatschap.LidmaatschapId,
             streamActionResult: result
         );
+    }
+
+    private async Task<VerenigingOfAnyKind> LoadKoepel(VCode koepel, CommandMetadata metadata)
+    {
+        try
+        {
+            return await _aggregateSession.Load<VerenigingOfAnyKind>(koepel, metadata with { ExpectedVersion = null });
+        }
+        catch (VerenigingIsVerwijderd)
+        {
+            throw new VerenigingKanGeenLidWordenVanVerwijderdeVereniging();
+        }
     }
 }

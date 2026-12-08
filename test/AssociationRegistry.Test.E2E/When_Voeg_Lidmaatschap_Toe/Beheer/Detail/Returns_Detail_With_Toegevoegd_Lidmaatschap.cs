@@ -53,7 +53,7 @@ public class Returns_Detail_With_Toegevoegd_Lidmaatschap : End2EndTest<DetailVer
                 _testContext.CommandRequest.Tot
             ),
             Identificatie = _testContext.CommandRequest.Identificatie,
-            Naam = _testContext.Scenario.AndereFeitelijkeVerenigingWerdGeregistreerd.Naam,
+            Naam = _testContext.Scenario.KoepelWerdGeregistreerd.Naam,
         };
 
         Response

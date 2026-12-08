@@ -5,10 +5,10 @@ using Framework;
 using Vereniging;
 
 /// <summary>
-///     The koepel of a relatieaanvraag or of a subvereniging: a KBO-vereniging. Whoever acts as koepel (asks the relatie,
-///     confirms it, or makes a vereniging its subvereniging) must be identified as koepel. A koepel that is only asked
-///     must not be identified as no koepel. Nothing is identified automatically: the koepelstatus only changes through
-///     the koepelgegevens.
+///     The koepel of a relatieaanvraag, of a lidmaatschap or of a subvereniging: a KBO-vereniging. Whoever acts as koepel
+///     (asks the relatie, confirms it, adds a lidmaatschap or makes a vereniging its subvereniging) must be identified as
+///     koepel. A koepel that is only asked must not be identified as no koepel. Nothing is identified automatically: the
+///     koepelstatus only changes through the koepelgegevens.
 /// </summary>
 public sealed class BeoogdeKoepel
 {
@@ -24,9 +24,12 @@ public sealed class BeoogdeKoepel
     public string Naam { get; }
 
     /// <summary>
-    ///     The koepel asks the relatie, confirms the relatieaanvraag, or makes a vereniging its subvereniging: it must be
-    ///     identified as koepel.
+    ///     The koepel asks the relatie, confirms the relatieaanvraag, gets a lidmaatschap, or makes a vereniging its
+    ///     subvereniging: it must be identified as koepel.
     /// </summary>
+    public static BeoogdeKoepel Create(VerenigingsBase koepel) => Create(koepel.CurrentState);
+
+    /// <inheritdoc cref="Create(VerenigingsBase)" />
     public static BeoogdeKoepel Create(VerenigingState koepel)
     {
         Throw<BeoogdeKoepelMoetKboVerenigingZijn>.IfNot(Verenigingstype.IsKboVereniging(koepel.Verenigingstype.Code));

@@ -37,7 +37,7 @@ public class Returns_Detail_With_Toegevoegd_Lidmaatschap : IAsyncLifetime
             Tot = _context.CommandRequest.Tot.FormatAsBelgianDate(),
             Status = LidmaatschapStatusMapper.MapStatus(_context.CommandRequest.Van, _context.CommandRequest.Tot),
             Identificatie = _context.CommandRequest.Identificatie,
-            Naam = _context.Scenario.AndereFeitelijkeVerenigingWerdGeregistreerd.Naam,
+            Naam = _context.Scenario.KoepelWerdGeregistreerd.Naam,
         };
 
         Response
