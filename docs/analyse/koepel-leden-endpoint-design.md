@@ -110,19 +110,21 @@ Rijen waar X de koepel is, blijven staan als X verwijderd wordt. Ze zijn dan onb
 
 ### 3.4 Twee filters: relatie en lijst
 
-- **De relatie:** `Actief` staat als `bool` op de rij. De projectie rekent het uit: een sub is altijd actief, een lidmaatschap is actief als zijn status `Actief` is. De lidmaatschapsstatus zelf bewaren we niet. Voor de rechten van puntje 2 volstaat `Any(x => … && x.Actief)`.
-- **De lijst leden/subverenigingen:** bovenop `Actief` is het lid of de sub zelf actief:
+- **De relatie:** `IsActiefOp(vandaag)`. Een sub is altijd actief. Een lidmaatschap moet status `Actief` hebben (bool `Actief` op de rij) én vandaag binnen `Van`/`Tot` vallen. Beide, zoals `NamensMachtiging` (beslist 2026-12-09): de nachtelijke job zet de status, dus zonder de datums kon een koepel nog lezen en schrijven op de dag dat een lidmaatschap eindigt, voor de job gedraaid had.
+- **De lijst leden/subverenigingen:** bovenop `IsActiefOp` is het lid of de sub zelf actief (`VerenigingIsActief`).
 
 ```csharp
+public static Expression<Func<KoepelrelatieDocument, bool>> IsActiefOp(DateOnly vandaag) =>
+    x => x.Actief
+      && (x.Van == null || x.Van <= vandaag)
+      && (x.Tot == null || x.Tot >= vandaag);
+
 public static Expression<Func<KoepelrelatieDocument, bool>> VerenigingIsActief =>
     x => x.Verenigingsstatus == VerenigingStatus.Actief;
 ```
 
-De lijst gebruikt `.Where(x => x.Actief).Where(VerenigingIsActief)`.
-
-- De verenigingsstatus filtert enkel de lijst, niet de rechten (beslist 2026-12-09, zie sectie 5).
-- De status van een lidmaatschap komt van het domein en de nachtelijke job (beslist 2026-12-09), niet uit de datums bij de query. Zo is er geen `IClock` nodig in de query.
-- Aandachtspunt voor puntje 2: `NamensMachtiging` rekent met de datums. Op de dag dat een lidmaatschap start of eindigt, tot de job gedraaid heeft, kunnen schrijven en lezen dus verschillen. Toevoegen en wijzigen zetten de status meteen goed; enkel de overgang door het verstrijken van de tijd wacht op de job.
+- De verenigingsstatus filtert enkel de lijst, niet de rechten (beslist 2026-12-09, zie sectie 5): een koepel leest het detail en de historiek van haar gestopt of dubbel lid wel.
+- De `null`-gevallen zijn expliciet, zoals AGENTS.md vraagt: een vergelijking met `NULL` is in Postgres nooit waar. `vandaag` komt van `IClock.Today`.
 
 ### 3.5 Registratie
 
@@ -139,7 +141,7 @@ koepel = Load<KoepelgegevensDocument>(vCode)              → null: 404
 koepel.Koepelstatus != Koepel                              → 400
 rijen  = Query<KoepelrelatieDocument>()
            .Where(x => x.KoepelVCode == vCode)
-           .Where(x => x.Actief)
+           .Where(KoepelrelatieDocument.IsActiefOp(vandaag))
            .Where(KoepelrelatieDocument.VerenigingIsActief)
            .OrderBy(x => x.VCode)
 leden           = rijen lidmaatschap
@@ -148,17 +150,21 @@ subverenigingen = rijen subvereniging
 
 `vCode` gaat door `VCode.Create` (400 bij een ongeldige vCode), zoals in `RelatieaanvragenVanVerenigingController`.
 
-## 5. Hoe puntje 2 hierop past (later)
+## 5. Puntje 2: lezen met `vr-namens` (gebouwd 2026-12-09)
 
-**Detail en historiek met `vr-namens`.** Een query-service in de API, bv. `ILeesmachtigingQuery.IsToegelaten(namens, vCode)`:
+`INamensLeesmachtiging` (`Admin.Api/Queries/NamensLeesmachtiging.cs`) leest uit deze projectie. Zonder `vr-namens` controleert ze niets: dan leest een beheerder. Een ongeldige `vr-namens` geeft `400`, zoals op elk endpoint.
+
+**Detail en historiek.** Eerst `404` als de vereniging niet bestaat, zoals aan de schrijfkant, die eerst de vereniging laadt. Daarna `ThrowIfNietGemachtigd(namens, vCode, expectedSequence)`:
 
 1. `namens == vCode` → ok.
-2. Anders `Load<KoepelgegevensDocument>(namens)`: koepel en privacyverklaring geaccepteerd?
-3. Anders `Query<KoepelrelatieDocument>().Any(x => x.KoepelVCode == namens && x.VCode == vCode && x.Actief)`.
+2. Anders `Load<KoepelgegevensDocument>(namens)`. `KanHandelenAlsKoepel` eist: het document bestaat (niet onbekend of verwijderd), de status is niet `Dubbel`, de koepelstatus is `Koepel` en de privacyverklaring is aanvaard. Dat is wat `NamensMachtigingMiddleware.LoadNamens` en `NamensMachtiging` samen eisen.
+3. Anders `Query<KoepelrelatieDocument>().AnyAsync(x => x.KoepelVCode == namens && x.VCode == vCode).Where(IsActiefOp(vandaag))`.
 
-Dat zijn twee lookups op een index, zonder aggregates te laden. Het antwoord is `403` via de bestaande `ForbiddenExceptionHandler`.
+Lukt het niet, dan volgt `NamensIsNietGemachtigdVoorVereniging`, een `403` via de bestaande `ForbiddenExceptionHandler`. Met `expectedSequence` wacht de check ook op de shard van deze projectie, zodat een relatie die net bevestigd werd meetelt.
 
-**Zoeken met `vr-namens`.** Haal de vCodes op met `Query<KoepelrelatieDocument>().Where(koepel == namens && x.Actief).Select(x => x.VCode)`. Gebruik enkel `Actief`, zonder `VerenigingIsActief`: gestopte leden blijven vindbaar, met hun status, net als zonder `vr-namens`. Voeg dan `namens` toe, voeg `namens` toe, en geef ze als `terms`-filter op `vCode` mee aan Elasticsearch. 2000 termen is ruim onder de limiet van ES (65 536). Paginering en sortering blijven in ES. De ES-index hoeft dus niet te weten wie welke koepel heeft: geen extra fan-out daar.
+**Niet beperkt** (beslist 2026-12-09): `GET /koepelgegevens` en de GET-endpoints van relatieaanvragen. Ze bevatten geen persoonsgegevens, dus iedereen mag ze lezen, ook met `vr-namens`. Enkel detail, historiek en zoeken zijn beperkt.
+
+**Zoeken.** `ZichtbareVCodes(namens)` geeft namens zelf terug, plus, als die als koepel kan handelen, de vCodes van de rijen met `KoepelVCode == namens && Actief`. Die gaan als `terms`-filter op `vCode` naar Elasticsearch. Er wordt enkel op `Actief` gefilterd, niet op `VerenigingIsActief`: gestopte leden blijven vindbaar met hun status, net als zonder `vr-namens`. 2000 termen is ruim onder de limiet van ES (65 536). Paginering en sortering blijven in ES.
 
 **Schrijven en lezen volgen dezelfde regels** (beslist 2026-12-09). De regel is de huidige `NamensMachtiging`, ongewijzigd. Het lezen krijgt er een kopie van op de projectie:
 
@@ -166,17 +172,17 @@ Dat zijn twee lookups op een index, zonder aggregates te laden. Het antwoord is 
 |---|---|---|
 | namens = de vereniging zelf | ok | ok |
 | namens is koepel + privacyverklaring | `Koepelgegevens` van namens | `KoepelgegevensDocument` van namens |
-| relatie: sub, of actief lidmaatschap | `Verenigingssubtype` / `Lidmaatschappen` (datums) | `Actief` (status uit de job) |
+| relatie: sub, of actief lidmaatschap | `Verenigingssubtype` / `Lidmaatschappen`: status `Actief` én datums | `IsActiefOp(vandaag)`: status `Actief` én datums |
 
 **De verenigingsstatus speelt niet mee in de rechten**, niet die van het lid en niet die van de koepel. Met `vr-namens` gaat het zoals zonder:
 - *Gestopt.* Ook zonder `vr-namens` kun je een gestopte vereniging wijzigen, en een GET geeft ze terug met status `Gestopt`. Een koepel kan dat dus ook voor haar gestopt lid. Een gestopte koepel behoudt haar rechten.
-- *Dubbel.* Schrijven wordt voor iedereen al geweigerd bij het laden (`VerenigingIsDubbel`), en een GET geeft de vereniging terug met status `Dubbel`. Een dubbele koepel behoudt haar rechten, net zoals ze zonder `vr-namens` zou handelen.
+- *Dubbel.* Schrijven op een dubbele vereniging wordt voor iedereen al geweigerd bij het laden (`VerenigingIsDubbel`), en een GET geeft de vereniging terug met status `Dubbel`. Een dubbel lid blijft dus leesbaar voor zijn koepel. Een dubbele koepel kan niet handelen: `LoadNamens` laadt haar niet, dus aan de schrijfkant `403`. Het lezen volgt dat.
 - Enkel de *lijst* leden/subverenigingen filtert op verenigingsstatus (`VerenigingIsActief`). Dat is een keuze over wat er getoond wordt, geen recht.
 
 Gevolgen:
 - `NamensMachtiging` verandert niet.
-- **Eén set testgevallen** (theory data) draait tegen beide vormen, zodat ze niet uit elkaar groeien. Daarin zitten ook een gestopt lid (toegelaten) en een gestopte koepel (toegelaten).
-- **Eventual consistency.** Net na een bevestiging kan een GET van de koepel nog `403` geven, tot de projectie bij is, terwijl schrijven al mag. Ofwel aanvaarden, ofwel bij `vr-namens` ook op deze shard wachten als `expectedSequence` meegegeven is.
+- Tests: `Given_A_Koepel_That_Reads_With_Namens` (unit, de koepelregel, naast `Given_A_Command_With_Namens` voor het schrijven) en `When_Reading_With_Vr_Namens` (E2E: lid, sub, gepland lid, buitenstaander, zichzelf, onbekend, zoeken). Het zijn twee sets: de schrijfkant werkt op aggregates, de leeskant op documenten.
+- **Eventual consistency.** Net na een bevestiging kan een GET van de koepel nog `403` geven, tot de projectie bij is, terwijl schrijven al mag. Met `expectedSequence` wacht de check daarom ook op deze shard (`412` als die nog niet zo ver is). Zoeken heeft geen `expectedSequence`.
 
 ## 6. Overwogen en afgewezen
 
@@ -186,16 +192,17 @@ Gevolgen:
 | Eén document per koepel met arrays | Zie 3.1: zware herschrijvingen, en de check moet het hele document laden |
 | `MultiStreamProjection<TDoc,TId>` | Zie 3.2: custom groupers per fan-out-event, maar één documenttype |
 | Koepels in de ES-zoekindex | Fan-out in ES bij elke relatie- en datumwijziging, en "loopt vandaag" is in ES lastig zonder nachtelijke herindexering |
-| Datums bij de query vergelijken met vandaag | De nachtelijke job houdt de status al bij; de status volgen is eenvoudiger en loopt gelijk met de detail (beslist 2026-12-09) |
+| Enkel de status uit de nachtelijke job | Tot de job gedraaid heeft, kan een koepel nog lezen en schrijven op een lid waarvan het lidmaatschap voorbij is (beslist 2026-12-09: status én datums, lezen en schrijven) |
 
 ## 7. Beslissingen en open vragen
 
 Beslist 2026-12-09:
-1. Enkel actieve leden: het lidmaatschap heeft status `Actief` (domein en nachtelijke job). Geplande en verlopen lidmaatschappen tellen niet.
+1. Enkel actieve leden: het lidmaatschap heeft status `Actief` (domein en nachtelijke job) én vandaag valt binnen de datums. Dat geldt ook voor schrijven (`NamensMachtiging`).
 2. Een vereniging die geen koepel is: `400`.
-3. Gestopte en als dubbel gemarkeerde verenigingen gaan uit de lijsten. *Nog na te vragen*, maar zo gebouwd. Met de status op de rij is terugdraaien goedkoop: het filter aanpassen volstaat, zonder rebuild.
+3. Gestopte en als dubbel gemarkeerde verenigingen gaan uit de lijsten, maar de koepel leest hun detail en historiek wel. Met de status op de rij is terugdraaien goedkoop: het filter aanpassen volstaat, zonder rebuild.
 4. Het veld heet `koepelstatus`. `isKoepelvereniging` kwam uit oude docs.
-5. Een gestopte of dubbele koepel: `200`, met haar verenigingsstatus in het antwoord, zoals in de detail.
+5. Een gestopte of dubbele koepel: `200` op `/koepelgegevens`, met haar verenigingsstatus in het antwoord, zoals in de detail. Met `vr-namens` kan een dubbele koepel niet handelen (`403`), zoals aan de schrijfkant; een gestopte wel.
+7. `expectedSequence` is de sequentie van de event store, dezelfde voor elke projectie. Met `vr-namens` wacht de check ook op de koepelrelatie-projectie, met een eigen `412`-melding (`Status412NamensLeesmachtiging`).
 6. Schrijven en lezen volgen dezelfde regels, en dat is de huidige `NamensMachtiging`. De verenigingsstatus speelt niet mee in de rechten, niet die van het lid en niet die van de koepel: met `vr-namens` gaat het zoals zonder. Enkel de lijst filtert op status (sectie 5).
 
 ## 8. Stappen

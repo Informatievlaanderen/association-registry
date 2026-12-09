@@ -237,6 +237,8 @@ public partial class KoepelrelatieProjection : EventProjection
                     Relatietype = RelatieType.Lidmaatschap.Value,
                     Naam = vereniging?.Naam ?? string.Empty,
                     Actief = lidmaatschap.Status == LidmaatschapStatus.Labels.Actief,
+                    Van = lidmaatschap.DatumVan,
+                    Tot = lidmaatschap.DatumTot,
                     Verenigingsstatus = vereniging?.Status ?? VerenigingStatus.Actief,
                 }
             );

@@ -5,8 +5,9 @@ using Framework;
 
 /// <summary>
 ///     The vereniging from vr-namens may act on a vereniging when it is that vereniging, or when it is its koepel:
-///     identified as koepel, with an accepted privacyverklaring, and the vereniging is its subvereniging or has a
-///     lidmaatschap with it that runs today.
+///     identified as koepel, with an accepted privacyverklaring, and the vereniging is its subvereniging or has an
+///     actief lidmaatschap with it: status Actief and the geldigheidsperiode runs today. Both: the nightly job sets the
+///     status, so on the day a lidmaatschap ends it can still be Actief, and on the day it starts still Gepland.
 /// </summary>
 public sealed class NamensMachtiging
 {
@@ -39,6 +40,8 @@ public sealed class NamensMachtiging
     private static bool IsLidOfSubverenigingVan(VerenigingState vereniging, VCode koepel, DateOnly vandaag) =>
         vereniging.Verenigingssubtype?.IsSubverenigingVan(koepel) == true
         || vereniging.Lidmaatschappen.Any(lidmaatschap =>
-            lidmaatschap.AndereVereniging == koepel && lidmaatschap.Geldigheidsperiode.OverlapsWith(vandaag)
+            lidmaatschap.AndereVereniging == koepel
+            && lidmaatschap.Status == LidmaatschapStatus.Actief
+            && lidmaatschap.Geldigheidsperiode.OverlapsWith(vandaag)
         );
 }

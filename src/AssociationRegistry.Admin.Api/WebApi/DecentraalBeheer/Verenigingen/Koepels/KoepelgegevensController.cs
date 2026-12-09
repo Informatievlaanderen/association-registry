@@ -6,6 +6,7 @@ using AssociationRegistry.Admin.Api.Infrastructure.WebApi;
 using AssociationRegistry.Admin.Api.Infrastructure.WebApi.Swagger.Annotations;
 using AssociationRegistry.Admin.Api.Infrastructure.WebApi.Swagger.Examples;
 using AssociationRegistry.Admin.Schema.Koepelrelaties;
+using AssociationRegistry.Framework;
 using Be.Vlaanderen.Basisregisters.Api;
 using Be.Vlaanderen.Basisregisters.Api.Exceptions;
 using DecentraalBeheer.Relatieaanvragen;
@@ -32,15 +33,17 @@ public class KoepelgegevensController : ApiController
     /// <remarks>
     ///     Een koepel kan duizenden leden hebben, daarom staan ze niet in het detail van de vereniging.
     ///
-    ///     De leden zijn de actieve verenigingen met een actief lidmaatschap bij de koepel. De
-    ///     subverenigingen zijn de actieve verenigingen met subtype subvereniging van de koepel. Een gestopte of als
-    ///     dubbel gemarkeerde vereniging staat niet in de lijsten.
+    ///     De leden zijn de actieve verenigingen met een actief lidmaatschap bij de koepel: status actief en vandaag
+    ///     binnen de geldigheidsperiode. De subverenigingen zijn de actieve verenigingen met subtype subvereniging van
+    ///     de koepel. Een gestopte of als dubbel gemarkeerde vereniging staat niet in de lijsten. De koepel kan haar
+    ///     detail en historiek wel nog lezen.
     ///
     ///     Enkel een vereniging die als koepel geïdentificeerd is, heeft leden en subverenigingen.
     /// </remarks>
     /// <param name="sequenceGuarder"></param>
     /// <param name="documentStore"></param>
     /// <param name="problemDetailsHelper"></param>
+    /// <param name="clock"></param>
     /// <param name="vCode">De vCode van de koepel.</param>
     /// <param name="expectedSequence">Sequentiewaarde verkregen bij creatie of aanpassing van een vereniging.</param>
     /// <param name="cancellationToken"></param>
@@ -64,6 +67,7 @@ public class KoepelgegevensController : ApiController
         [FromServices] ISequenceGuarder<KoepelgegevensDocument> sequenceGuarder,
         [FromServices] IDocumentStore documentStore,
         [FromServices] ProblemDetailsHelper problemDetailsHelper,
+        [FromServices] IClock clock,
         [FromRoute] string vCode,
         [FromQuery] long? expectedSequence,
         CancellationToken cancellationToken
@@ -90,7 +94,7 @@ public class KoepelgegevensController : ApiController
         var relaties = await session
             .Query<KoepelrelatieDocument>()
             .Where(x => x.KoepelVCode == koepelVCode.Value)
-            .Where(x => x.Actief)
+            .Where(KoepelrelatieDocument.IsActiefOp(clock.Today))
             .Where(KoepelrelatieDocument.VerenigingIsActief)
             .OrderBy(x => x.VCode)
             .ToListAsync(cancellationToken);

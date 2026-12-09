@@ -222,40 +222,54 @@ public class LidWerdSamengevoegdMetAuthentiekeVerenigingScenario : Koepelrelatie
 }
 
 /// <summary>
-///     Leden with every lidmaatschap status, set by the domain or later by the nightly job, to check the predicates
-///     in Postgres.
+///     Leden with every lidmaatschap status, set by the domain or later by the nightly job, and with datums around
+///     <see cref="Vandaag" />, to check the filters in Postgres.
 /// </summary>
 public class LidmaatschapStatussenScenario : KoepelrelatieScenarioBase
 {
+    public static readonly DateOnly Vandaag = new(2026, 12, 9);
+
     public VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd Actief { get; }
+    public VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd ActiefTotVandaag { get; }
     public VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd Gepland { get; }
     public VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd Verlopen { get; }
     public VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd GeactiveerdDoorJob { get; }
     public VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd VerlopenDoorJob { get; }
     public VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd ActiefMaarGestopt { get; }
 
+    /// <summary>The job did not run yet: still Actief, but the tot-datum was yesterday.</summary>
+    public VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd ActiefMaarTotGisteren { get; }
+
+    /// <summary>The job did not run yet: still Gepland, but the van-datum is today.</summary>
+    public VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd GeplandMaarVanVandaag { get; }
+
     private readonly List<EventsPerVCode> _events = [];
 
     public LidmaatschapStatussenScenario()
     {
         Actief = Lid("Fellowship van Bree", LidmaatschapStatus.Actief);
-        Gepland = Lid("Herberg De Groene Draak", LidmaatschapStatus.Gepland);
-        Verlopen = Lid("Zwervers van het Noorden", LidmaatschapStatus.Verlopen);
+        ActiefTotVandaag = Lid("Ruiters van de Mark", LidmaatschapStatus.Actief, tot: Vandaag);
+        Gepland = Lid("Herberg De Groene Draak", LidmaatschapStatus.Gepland, van: Vandaag.AddDays(1));
+        Verlopen = Lid("Zwervers van het Noorden", LidmaatschapStatus.Verlopen, tot: Vandaag.AddDays(-1));
         GeactiveerdDoorJob = Lid(
             "Ruiters van Rohan",
             LidmaatschapStatus.Gepland,
-            vCode => new LidmaatschapWerdGeactiveerd(vCode, 1)
+            van: Vandaag,
+            erna: vCode => new LidmaatschapWerdGeactiveerd(vCode, 1)
         );
         VerlopenDoorJob = Lid(
             "Entwachters",
             LidmaatschapStatus.Actief,
-            vCode => new LidmaatschapWerdVerlopen(vCode, 1)
+            tot: Vandaag.AddDays(-1),
+            erna: vCode => new LidmaatschapWerdVerlopen(vCode, 1)
         );
         ActiefMaarGestopt = Lid(
             "Dwergen van Erebor",
             LidmaatschapStatus.Actief,
-            _ => new VerenigingWerdGestopt(new DateOnly(2026, 11, 30))
+            erna: _ => new VerenigingWerdGestopt(new DateOnly(2026, 11, 30))
         );
+        ActiefMaarTotGisteren = Lid("Wachters van Amon Sûl", LidmaatschapStatus.Actief, tot: Vandaag.AddDays(-1));
+        GeplandMaarVanVandaag = Lid("Elfen van Lórien", LidmaatschapStatus.Gepland, van: Vandaag);
     }
 
     protected override EventsPerVCode[] ExtraEvents => _events.ToArray();
@@ -263,6 +277,8 @@ public class LidmaatschapStatussenScenario : KoepelrelatieScenarioBase
     private VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd Lid(
         string naam,
         LidmaatschapStatus status,
+        DateOnly? van = null,
+        DateOnly? tot = null,
         Func<string, IEvent>? erna = null
     )
     {
@@ -274,7 +290,7 @@ public class LidmaatschapStatussenScenario : KoepelrelatieScenarioBase
         IEvent[] events =
         [
             lid,
-            new LidmaatschapWerdToegevoegd(lid.VCode, Basis.Lidmaatschap(lidmaatschapId: 1, status)),
+            new LidmaatschapWerdToegevoegd(lid.VCode, Basis.Lidmaatschap(lidmaatschapId: 1, status, van, tot)),
         ];
 
         _events.Add(new EventsPerVCode(lid.VCode, erna is null ? events : [.. events, erna(lid.VCode)]));

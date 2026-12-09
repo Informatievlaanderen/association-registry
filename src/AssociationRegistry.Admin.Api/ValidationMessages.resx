@@ -62,6 +62,9 @@
   <data name="Status412Koepelrelaties">
     <value>De leden en subverenigingen hebben niet de verwachte sequentiewaarde.</value>
   </data>
+  <data name="Status412NamensLeesmachtiging">
+    <value>De relaties van de vereniging in vr-namens zijn nog niet bijgewerkt tot de verwachte sequentiewaarde. Probeer het later opnieuw.</value>
+  </data>
   <data name="RelatieaanvraagVerplichteVeldenOntbreken">
     <value>Geef een geldig JSON-object met verenigingVCode, koepelVCode en relatieType op.</value>
   </data>

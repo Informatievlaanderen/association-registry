@@ -44,7 +44,8 @@ public static class Verenigingen
         this VerenigingState vereniging,
         VCode andereVereniging,
         DateOnly? van = null,
-        DateOnly? tot = null
+        DateOnly? tot = null,
+        LidmaatschapStatus? status = null
     ) =>
         vereniging.Apply(
             new LidmaatschapWerdToegevoegd(
@@ -57,12 +58,13 @@ public static class Verenigingen
                     tot,
                     string.Empty,
                     string.Empty,
-                    LidmaatschapStatus
-                        .Bepaal(
+                    (
+                        status
+                        ?? LidmaatschapStatus.Bepaal(
                             new Geldigheidsperiode(new GeldigVan(van), new GeldigTot(tot)),
                             DateOnly.FromDateTime(DateTime.Today)
                         )
-                        .Value
+                    ).Value
                 )
             )
         );

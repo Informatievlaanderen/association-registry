@@ -135,6 +135,12 @@ namespace AssociationRegistry.Admin.Api {
             }
         }
 
+        public static string Status412NamensLeesmachtiging {
+            get {
+                return ResourceManager.GetString("Status412NamensLeesmachtiging", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Geef een geldig JSON-object met verenigingVCode, koepelVCode en relatieType op..
         /// </summary>

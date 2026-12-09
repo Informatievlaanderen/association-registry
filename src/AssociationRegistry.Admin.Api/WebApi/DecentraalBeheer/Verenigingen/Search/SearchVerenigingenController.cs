@@ -11,6 +11,7 @@ using Exceptions;
 using FluentValidation;
 using Hosts.Configuration.ConfigurationBindings;
 using Infrastructure;
+using Infrastructure.WebApi;
 using Infrastructure.WebApi.Swagger.Annotations;
 using Microsoft.AspNetCore.Mvc;
 using Queries;
@@ -97,15 +98,23 @@ public class SearchVerenigingenController : ApiController
     ///     - `doelgroep.maximumleeftijd`
     ///
     ///     Het gedrag van het sorteren op andere velden kan niet gegarandeerd worden.
+    ///
+    ///     ### Namens een vereniging
+    ///
+    ///     Met de `vr-namens` header zoekt een vereniging zelf. Ze vindt dan enkel wat ze mag lezen: zichzelf, en als
+    ///     koepel haar actieve leden en subverenigingen, als ze de privacyverklaring aanvaard heeft. Dat zijn dezelfde
+    ///     regels als bij het wijzigen.
     /// </remarks>
     /// <param name="q">De querystring.</param>
     /// <param name="sort">De velden om op te sorteren.</param>
     /// <param name="paginationQueryParams">De paginatie parameters.</param>
     /// <param name="query"></param>
+    /// <param name="leesmachtiging"></param>
     /// <param name="validator"></param>
     /// <param name="logger"></param>
     /// <param name="appSettings"></param>
     /// <param name="version">De versie van dit endpoint.</param>
+    /// <param name="namens">De vCode van de vereniging die zoekt.</param>
     /// <param name="cancellationToken"></param>
     /// <response code="200">Indien de zoekopdracht succesvol was.</response>
     /// <response code="400">Er was een probleem met de doorgestuurde waarden.</response>
@@ -123,20 +132,28 @@ public class SearchVerenigingenController : ApiController
         [FromQuery] string? sort,
         [FromQuery] PaginationQueryParams paginationQueryParams,
         [FromServices] IBeheerVerenigingenZoekQuery query,
+        [FromServices] INamensLeesmachtiging leesmachtiging,
         [FromServices] IValidator<PaginationQueryParams> validator,
         [FromServices] ILogger<SearchVerenigingenController> logger,
         [FromServices] AppSettings appSettings,
         [FromHeader(Name = WellknownHeaderNames.Version)] string? version,
+        [FromHeader(Name = WellknownHeaderNames.Namens)] string? namens,
         CancellationToken cancellationToken
     )
     {
         await validator.ValidateAndThrowAsync(paginationQueryParams, cancellationToken);
         q ??= "*";
 
+        var namensVCode = VrNamensHeader.Optioneel(namens);
+
+        var zichtbareVCodes = namensVCode is null
+            ? null
+            : await leesmachtiging.ZichtbareVCodes(namensVCode, cancellationToken);
+
         try
         {
             var searchResponse = await query.ExecuteAsync(
-                new BeheerVerenigingenZoekFilter(q, sort, paginationQueryParams),
+                new BeheerVerenigingenZoekFilter(q, sort, paginationQueryParams) { ZichtbareVCodes = zichtbareVCodes },
                 cancellationToken
             );
 
