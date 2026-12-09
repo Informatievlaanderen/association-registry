@@ -36,9 +36,11 @@ using CommandHandling.Grar.GrarUpdates.LocatieFinder;
 using CommandHandling.MagdaSync.SyncKsz;
 using CommandHandling.MagdaSync.SyncKsz.Queries;
 using DecentraalBeheer.Relatieaanvragen;
+using DecentraalBeheer.Relatieaanvragen.Exceptions;
 using DecentraalBeheer.Vereniging;
 using DecentraalBeheer.Vereniging.DubbelDetectie;
 using DecentraalBeheer.Vereniging.Geotags;
+using DecentraalBeheer.Vereniging.Koepels.Exceptions;
 using Elastic.Clients.Elasticsearch;
 using Events;
 using EventStore;
@@ -378,7 +380,9 @@ public class Program
                 new BadHttpRequestExceptionHandler(problemDetailsHelper),
                 new CouldNotParseRequestExceptionHandler(problemDetailsHelper),
                 new UnexpectedAggregateVersionExceptionHandler(problemDetailsHelper),
-                new NamensIsNietGemachtigdExceptionHandler(problemDetailsHelper),
+                new ForbiddenExceptionHandler<NamensIsNietGemachtigdVoorVereniging>(problemDetailsHelper),
+                new ForbiddenExceptionHandler<NamensIsNietDeOntvanger>(problemDetailsHelper),
+                new ForbiddenExceptionHandler<NamensIsNietDeAanvrager>(problemDetailsHelper),
                 new JsonReaderExceptionHandler(problemDetailsHelper),
             },
             problemDetailsHelper: problemDetailsHelper

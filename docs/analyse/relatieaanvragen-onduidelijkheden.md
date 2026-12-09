@@ -16,7 +16,7 @@
 | 6 | Wie mag bevestigen namens wie? | ✅ geen probleem |
 | 7 | Nieuwe verenigingen (story 6): SUB rechtstreeks, lidmaatschap via een aanvraag | 🟡 |
 | 8 | Bevestigen schrijft naar twee streams: welke `ETag` en `Location`? | 🟡 voorlopig: `ETag` en `Location` van de aanvraag, de hoogste `VR-Sequence` |
-| 9 | `400` of `403` voor "verkeerde partij" | ✅ beslist (2026-11-23): `400`, ook bij bevestigen, weigeren en intrekken |
+| 9 | `400` of `403` voor "verkeerde partij" | ✅ beslist: `400` bij indienen (2026-11-19), `403` bij bevestigen, weigeren en intrekken (2026-12-08, was `400` sinds 2026-11-23) |
 | 10 | Kleinere punten | 🟢 |
 | 11 | Analysedocument niet meer in lijn met de beslissingen | 🟢 opruimen |
 
@@ -136,7 +136,7 @@ Bevestigen schrijft naar de aanvraag én naar de vereniging, in één transactie
 
 - Indienen: `vr-namens` is geen partij → `400` (zoals de spec, beslist op 2026-11-19).
 - Bevestigen, weigeren, intrekken: het analysedocument zegt `403` voor dezelfde soort fout.
-- [ ] Gelijktrekken? Wat zeggen de specs van stories 3, 5 en 23?
+- [x] Beslist 2026-12-08: bevestigen, weigeren en intrekken geven `403`, zoals een verkeerde `vr-namens` op andere endpoints. Indienen blijft `400`.
 
 ---
 

@@ -29,8 +29,13 @@ public class Returns_Problems
         await Bevestig(_testContext.AanvraagId, namens: Vereniging, ExceptionMessages.RelatieaanvraagWerdAlBevestigd);
 
     [Fact]
-    public async ValueTask Confirming_As_The_Aanvrager_Then_400() =>
-        await Bevestig(_testContext.AanvraagId, namens: Koepel, ExceptionMessages.NamensIsNietDeOntvanger);
+    public async ValueTask Confirming_As_The_Aanvrager_Then_403() =>
+        await Bevestig(
+            _testContext.AanvraagId,
+            namens: Koepel,
+            ExceptionMessages.NamensIsNietDeOntvanger,
+            HttpStatusCode.Forbidden
+        );
 
     [Fact]
     public async ValueTask With_An_Invalid_AanvraagId_Then_400() =>
@@ -70,14 +75,19 @@ public class Returns_Problems
         });
     }
 
-    private async Task Bevestig(string aanvraagId, string namens, string expectedMessage) =>
+    private async Task Bevestig(
+        string aanvraagId,
+        string namens,
+        string expectedMessage,
+        HttpStatusCode expectedStatus = HttpStatusCode.BadRequest
+    ) =>
         await _testContext.ApiSetup.AdminApiHost.Scenario(s =>
         {
             s.Post.Json(new BevestigRelatieaanvraagRequest(), JsonStyle.Mvc)
                 .ToUrl($"/v1/relatieaanvragen/{aanvraagId}/bevestiging");
             s.WithRequestHeader(WellknownHeaderNames.Namens, namens);
 
-            s.StatusCodeShouldBe(HttpStatusCode.BadRequest);
+            s.StatusCodeShouldBe(expectedStatus);
             s.ContentShouldContain(expectedMessage);
         });
 }

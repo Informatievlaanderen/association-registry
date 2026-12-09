@@ -45,7 +45,7 @@
 **Relatieaanvragen**
 - Aanvragen die niet meer kunnen slagen (vereniging verwijderd, dubbel, gestopt, koepel niet meer koepel) blijven open tot het verval. Automatisch afsluiten, of laten vervallen? En bij dubbel: verhuizen naar de authentieke vereniging? (onduidelijkheden punt 4)
 - Bevestigen schrijft naar twee streams: welke `ETag`, `VR-Sequence` en `Location`? Voorlopig die van de aanvraag. (punt 8)
-- ~~`400` of `403` als de verkeerde partij bevestigt, weigert of intrekt? (punt 9)~~ Beslist 2026-12-08: `403`. Volgt in een aparte wijziging.
+- ~~`400` of `403` als de verkeerde partij bevestigt, weigert of intrekt? (punt 9)~~ Beslist 2026-12-08: `403`. Gebouwd in een aparte wijziging.
 - Vullen we `identificatie`/`beschrijving` van het nieuwe lidmaatschap bij bevestiging? (story 3)
 - Bij een koepel die `GeenKoepel` wordt: is weigeren of verval de enige uitweg voor haar open aanvragen? (story 4)
 

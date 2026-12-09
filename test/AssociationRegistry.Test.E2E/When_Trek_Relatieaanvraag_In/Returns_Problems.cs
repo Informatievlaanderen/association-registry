@@ -27,8 +27,13 @@ public class Returns_Problems
         await TrekIn(_testContext.AanvraagId, namens: Koepel, ExceptionMessages.RelatieaanvraagWerdAlIngetrokken);
 
     [Fact]
-    public async ValueTask Withdrawing_As_The_Ontvanger_Then_400() =>
-        await TrekIn(_testContext.AanvraagId, namens: Vereniging, ExceptionMessages.NamensIsNietDeAanvrager);
+    public async ValueTask Withdrawing_As_The_Ontvanger_Then_403() =>
+        await TrekIn(
+            _testContext.AanvraagId,
+            namens: Vereniging,
+            ExceptionMessages.NamensIsNietDeAanvrager,
+            HttpStatusCode.Forbidden
+        );
 
     [Fact]
     public async ValueTask With_An_Invalid_AanvraagId_Then_400() =>
@@ -73,13 +78,18 @@ public class Returns_Problems
         });
     }
 
-    private async Task TrekIn(string aanvraagId, string namens, string expectedMessage) =>
+    private async Task TrekIn(
+        string aanvraagId,
+        string namens,
+        string expectedMessage,
+        HttpStatusCode expectedStatus = HttpStatusCode.BadRequest
+    ) =>
         await _testContext.ApiSetup.AdminApiHost.Scenario(s =>
         {
             s.Post.Url($"/v1/relatieaanvragen/{aanvraagId}/intrekking");
             s.WithRequestHeader(WellknownHeaderNames.Namens, namens);
 
-            s.StatusCodeShouldBe(HttpStatusCode.BadRequest);
+            s.StatusCodeShouldBe(expectedStatus);
             s.ContentShouldContain(expectedMessage);
         });
 }
