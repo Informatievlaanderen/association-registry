@@ -27,8 +27,13 @@ public class Returns_Problems
         await Weiger(_testContext.AanvraagId, namens: Vereniging, ExceptionMessages.RelatieaanvraagWerdAlGeweigerd);
 
     [Fact]
-    public async ValueTask Refusing_As_The_Aanvrager_Then_400() =>
-        await Weiger(_testContext.AanvraagId, namens: Koepel, ExceptionMessages.NamensIsNietDeOntvanger);
+    public async ValueTask Refusing_As_The_Aanvrager_Then_403() =>
+        await Weiger(
+            _testContext.AanvraagId,
+            namens: Koepel,
+            ExceptionMessages.NamensIsNietDeOntvanger,
+            HttpStatusCode.Forbidden
+        );
 
     [Fact]
     public async ValueTask With_An_Invalid_AanvraagId_Then_400() =>
@@ -60,13 +65,18 @@ public class Returns_Problems
         });
     }
 
-    private async Task Weiger(string aanvraagId, string namens, string expectedMessage) =>
+    private async Task Weiger(
+        string aanvraagId,
+        string namens,
+        string expectedMessage,
+        HttpStatusCode expectedStatus = HttpStatusCode.BadRequest
+    ) =>
         await _testContext.ApiSetup.AdminApiHost.Scenario(s =>
         {
             s.Post.Url($"/v1/relatieaanvragen/{aanvraagId}/weigering");
             s.WithRequestHeader(WellknownHeaderNames.Namens, namens);
 
-            s.StatusCodeShouldBe(HttpStatusCode.BadRequest);
+            s.StatusCodeShouldBe(expectedStatus);
             s.ContentShouldContain(expectedMessage);
         });
 }

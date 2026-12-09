@@ -67,12 +67,12 @@ Alle regels worden **bij bevestiging opnieuw** gecontroleerd (`Lidmaatschapsaanv
 11. **Race conditions:** unieke sleutels in `OpenRelatieaanvraagDocument` (per koepel–verenigingpaar, en één open SUB per vereniging), in dezelfde transactie als de events → `RelatieaanvraagStaatAlOpen`. **Gat:** een Lid-aanvraag bij K1 en een Sub-aanvraag bij K2 voor dezelfde vereniging hebben andere sleutels en kunnen tegelijk open raken (V4/V5). De bevestiging controleert de regels opnieuw en schrijft met optimistic concurrency op de stream van de vereniging, dus een tegenstrijdige **relatie** ontstaat niet. **Geen test** voor de sleutelbewaking.
 12. **Consistente 400's en tests:**
     - Alle domeinregels: `400` `ProblemDetails` met een resx-boodschap. Unittest per validatie aanwezig.
-    - Inconsistent: de verkeerde partij bij bevestigen/weigeren/intrekken geeft `400` (`NamensIsNietDeOntvanger`/`NamensIsNietDeAanvrager`), een verkeerde `vr-namens` op andere endpoints geeft `403`. **Beslist 2026-12-08: wordt `403`**, in een aparte wijziging.
+    - De verkeerde partij bij bevestigen/weigeren/intrekken gaf `400` (`NamensIsNietDeOntvanger`/`NamensIsNietDeAanvrager`), een verkeerde `vr-namens` op andere endpoints `403`. **Beslist 2026-12-08: wordt `403`.** Gebouwd: beide zijn geen `DomainException` meer en krijgen een `403` via `ForbiddenExceptionHandler`.
     - E2E dekt enkel de happy flow, `vr-namens` en één K6-geval. S5 en S7 (ontvanger KBO, niet geïdentificeerd) worden bij bevestigen niet apart getest.
 
 ## 6. Gedrag in de code dat niet in de regels staat
 
-- `vr-namens` is verplicht voor relatieacties (`400` zonder) en moet een partij zijn.
+- `vr-namens` is verplicht voor relatieacties (`400` zonder) en moet een partij zijn (`403` bij bevestigen, weigeren en intrekken).
 - De privacyverklaring is niet vereist om een aanvraag in te dienen of te bevestigen.
 - Een koepel met status `GeenKoepel` kan niet aangevraagd worden.
 - Een vereniging met subtype `FV` kan geen subvereniging worden via een aanvraag.

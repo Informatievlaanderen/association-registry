@@ -1,16 +1,13 @@
 namespace AssociationRegistry.DecentraalBeheer.Relatieaanvragen.Exceptions;
 
-using System.Runtime.Serialization;
-using Be.Vlaanderen.Basisregisters.AggregateSource;
 using Resources;
 
-/// <summary>vr-namens is the ontvanger, or no partij of the relatieaanvraag.</summary>
-[Serializable]
-public class NamensIsNietDeAanvrager : DomainException
+/// <summary>
+///     vr-namens is the ontvanger, or no partij of the relatieaanvraag. Not a DomainException: it is answered with a
+///     403, like <see cref="DecentraalBeheer.Vereniging.Koepels.Exceptions.NamensIsNietGemachtigdVoorVereniging" />.
+/// </summary>
+public class NamensIsNietDeAanvrager : Exception
 {
     public NamensIsNietDeAanvrager()
         : base(ExceptionMessages.NamensIsNietDeAanvrager) { }
-
-    protected NamensIsNietDeAanvrager(SerializationInfo info, StreamingContext context)
-        : base(info, context) { }
 }

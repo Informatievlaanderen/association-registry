@@ -58,6 +58,7 @@ public class BevestigRelatieaanvraagController : ApiController
     /// <param name="cancellationToken"></param>
     /// <response code="202">De relatieaanvraag werd bevestigd.</response>
     /// <response code="400">Er was een probleem met de doorgestuurde waarden.</response>
+    /// <response code="403">De vereniging in `vr-namens` is niet de ontvanger van de relatieaanvraag.</response>
     /// <response code="412">De relatieaanvraag of de vereniging werd intussen gewijzigd.</response>
     /// <response code="500">Er is een interne fout opgetreden.</response>
     [HttpPost("{aanvraagId}/bevestiging")]
@@ -71,6 +72,7 @@ public class BevestigRelatieaanvraagController : ApiController
     [LocationResponseHeader("De locatie van de bevestigde relatieaanvraag.")]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status412PreconditionFailed)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Bevestig(
