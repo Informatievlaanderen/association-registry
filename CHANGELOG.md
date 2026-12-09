@@ -1,3 +1,17 @@
+# [8.352.0](https://github.com/informatievlaanderen/association-registry/compare/v8.351.0...v8.352.0) (2026-12-09)
+
+
+### Bug Fixes
+
+* or-3868 use 403 instead of 400 when vr namens is not authorized ([c6c0bdb](https://github.com/informatievlaanderen/association-registry/commit/c6c0bdb3c1cf2dfc2f8d9991608290494dd45c88))
+
+
+### Features
+
+* or-3307 get leden and sub from koepel ([7ad92b7](https://github.com/informatievlaanderen/association-registry/commit/7ad92b7ab572db57d4bb9ffb6d1d376e99c58b8a))
+* or-3808 authorize read endpoints with vr namens for koepels ([867a71d](https://github.com/informatievlaanderen/association-registry/commit/867a71d98adc7e6099d77bf11f8293665e362dbc))
+* or-3868 add extra rules for wijzig llid & sub ([bfbda2b](https://github.com/informatievlaanderen/association-registry/commit/bfbda2bba22e726a78c8e0ef3ffa3472a1e8714a))
+
 # [8.351.0](https://github.com/informatievlaanderen/association-registry/compare/v8.350.0...v8.351.0) (2026-12-08)
 
 
