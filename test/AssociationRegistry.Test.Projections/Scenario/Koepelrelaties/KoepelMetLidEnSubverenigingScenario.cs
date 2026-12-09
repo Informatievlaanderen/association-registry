@@ -61,12 +61,19 @@ public class KoepelMetLidEnSubverenigingScenario : ScenarioBase
             new(Subvereniging.VCode, Subvereniging, SubverenigingWerdVerfijnd),
         ];
 
-    public Registratiedata.Lidmaatschap Lidmaatschap(int lidmaatschapId, LidmaatschapStatus status) =>
+    public Registratiedata.Lidmaatschap Lidmaatschap(
+        int lidmaatschapId,
+        LidmaatschapStatus status,
+        DateOnly? van = null,
+        DateOnly? tot = null
+    ) =>
         AutoFixture.Create<Registratiedata.Lidmaatschap>() with
         {
             LidmaatschapId = lidmaatschapId,
             AndereVereniging = Koepel.VCode,
             AndereVerenigingNaam = Koepel.Naam,
+            DatumVan = van,
+            DatumTot = tot,
             Status = status.Value,
         };
 }

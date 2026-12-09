@@ -820,6 +820,8 @@ public class Program
             .Services.AddTransient<IBewaartermijnQuery, BewaartermijnQuery>()
             .AddTransient<IBeheerVerenigingDetailQuery, BeheerVerenigingDetailQuery>()
             .AddTransient<IBeheerVerenigingenZoekQuery, BeheerVerenigingenZoekQuery>()
+            .AddTransient<INamensLeesmachtiging, NamensLeesmachtiging>()
+            .AddTransient<NamensLeesmachtigingSequenceGuarder>()
             .AddTransient<IGetNamesForVCodesQuery, GetNamesForVCodesQuery>()
             .AddTransient<IKszSyncHistoriekQuery, KszSyncHistoriekQuery>();
     }

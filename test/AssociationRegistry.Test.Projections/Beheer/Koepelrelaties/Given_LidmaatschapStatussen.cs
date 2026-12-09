@@ -5,7 +5,7 @@ using Admin.Schema.Koepelrelaties;
 using Marten;
 using Scenario.Koepelrelaties;
 
-/// <summary>The filters run in Postgres.</summary>
+/// <summary>The filters run in Postgres, where a comparison with NULL is never true.</summary>
 [Collection(nameof(ProjectionContext))]
 public class Given_LidmaatschapStatussen(KoepelrelatieScenarioFixture<LidmaatschapStatussenScenario> fixture)
     : KoepelrelatieScenarioClassFixture<LidmaatschapStatussenScenario>
@@ -32,23 +32,34 @@ public class Given_LidmaatschapStatussen(KoepelrelatieScenarioFixture<Lidmaatsch
         fixture.Result.Subvereniging(Scenario.Basis.Subvereniging.VCode)!.Actief.Should().BeTrue();
 
     [Fact]
-    public async Task Then_Actief_Gives_The_Actieve_Relaties_Whatever_The_Verenigingsstatus()
+    public void Then_The_Relatie_Has_The_Datums_Of_The_Lidmaatschap()
+    {
+        var relatie = fixture.Result.Lidmaatschappen(Scenario.ActiefTotVandaag.VCode).Single();
+
+        relatie.Van.Should().BeNull();
+        relatie.Tot.Should().Be(LidmaatschapStatussenScenario.Vandaag);
+    }
+
+    [Fact]
+    public async Task Then_IsActiefOp_Needs_Status_Actief_And_The_Datums_Whatever_The_Verenigingsstatus()
     {
         await using var session = fixture.Context.AdminStore.QuerySession();
 
         var vCodes = await session
             .Query<KoepelrelatieDocument>()
             .Where(x => x.KoepelVCode == Scenario.Basis.Koepel.VCode)
-            .Where(x => x.Actief)
+            .Where(KoepelrelatieDocument.IsActiefOp(LidmaatschapStatussenScenario.Vandaag))
             .Select(x => x.VCode)
             .ToListAsync();
 
+        // Not ActiefMaarTotGisteren and GeplandMaarVanVandaag: the job did not run yet.
         vCodes
             .Should()
             .BeEquivalentTo(
                 Scenario.Basis.Lid.VCode,
                 Scenario.Basis.Subvereniging.VCode,
                 Scenario.Actief.VCode,
+                Scenario.ActiefTotVandaag.VCode,
                 Scenario.GeactiveerdDoorJob.VCode,
                 Scenario.ActiefMaarGestopt.VCode
             );
@@ -62,7 +73,7 @@ public class Given_LidmaatschapStatussen(KoepelrelatieScenarioFixture<Lidmaatsch
         var vCodes = await session
             .Query<KoepelrelatieDocument>()
             .Where(x => x.KoepelVCode == Scenario.Basis.Koepel.VCode)
-            .Where(x => x.Actief)
+            .Where(KoepelrelatieDocument.IsActiefOp(LidmaatschapStatussenScenario.Vandaag))
             .Where(KoepelrelatieDocument.VerenigingIsActief)
             .Select(x => x.VCode)
             .ToListAsync();
@@ -72,7 +83,7 @@ public class Given_LidmaatschapStatussen(KoepelrelatieScenarioFixture<Lidmaatsch
             .Single()
             .Verenigingsstatus.Should()
             .Be(VerenigingStatus.Gestopt);
-        vCodes.Should().NotContain(Scenario.ActiefMaarGestopt.VCode).And.HaveCount(4);
+        vCodes.Should().NotContain(Scenario.ActiefMaarGestopt.VCode).And.HaveCount(5);
     }
 
     private bool Actief(string vCode) => fixture.Result.Lidmaatschappen(vCode).Single().Actief;

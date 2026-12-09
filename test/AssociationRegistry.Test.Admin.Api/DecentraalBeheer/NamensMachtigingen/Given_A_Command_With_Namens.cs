@@ -17,7 +17,8 @@ using static Relatieaanvragen.Verenigingen;
 
 /// <summary>
 ///     vr-namens may act on a vereniging when it is that vereniging, or its koepel: identified as koepel, with an accepted
-///     privacyverklaring, and the vereniging is its subvereniging or has a lidmaatschap with it that runs today.
+///     privacyverklaring, and the vereniging is its subvereniging or has an actief lidmaatschap with it: status Actief
+///     and the geldigheidsperiode runs today.
 /// </summary>
 public class Given_A_Command_With_Namens
 {
@@ -34,7 +35,8 @@ public class Given_A_Command_With_Namens
             { KoepelMetPrivacyverklaring(KoepelA), Vzer(VerenigingC).MetLidmaatschap(KoepelA) },
             {
                 KoepelMetPrivacyverklaring(KoepelA),
-                Vzer(VerenigingC).MetLidmaatschap(KoepelA, van: Vandaag.AddYears(-1), tot: Vandaag)
+                Vzer(VerenigingC)
+                    .MetLidmaatschap(KoepelA, van: Vandaag.AddYears(-1), tot: Vandaag, LidmaatschapStatus.Actief)
             },
         };
 
@@ -54,6 +56,15 @@ public class Given_A_Command_With_Namens
             {
                 KoepelMetPrivacyverklaring(KoepelA),
                 Vzer(VerenigingC).MetLidmaatschap(KoepelA, van: Vandaag.AddDays(1))
+            },
+            // the nightly job did not run yet: the status or the geldigheidsperiode does not allow it
+            {
+                KoepelMetPrivacyverklaring(KoepelA),
+                Vzer(VerenigingC).MetLidmaatschap(KoepelA, tot: Vandaag.AddDays(-1), status: LidmaatschapStatus.Actief)
+            },
+            {
+                KoepelMetPrivacyverklaring(KoepelA),
+                Vzer(VerenigingC).MetLidmaatschap(KoepelA, van: Vandaag, status: LidmaatschapStatus.Gepland)
             },
             // the koepel did not accept the privacyverklaring, or is not identified as koepel
             { Koepel(KoepelA), Vzer(VerenigingC).AlsSubverenigingVan(KoepelA) },
