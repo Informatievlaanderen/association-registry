@@ -129,6 +129,12 @@ namespace AssociationRegistry.Admin.Api {
             }
         }
 
+        public static string Status412Koepelrelaties {
+            get {
+                return ResourceManager.GetString("Status412Koepelrelaties", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Geef een geldig JSON-object met verenigingVCode, koepelVCode en relatieType op..
         /// </summary>

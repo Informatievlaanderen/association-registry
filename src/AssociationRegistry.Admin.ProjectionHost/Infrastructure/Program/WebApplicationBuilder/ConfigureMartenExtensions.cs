@@ -29,6 +29,7 @@ using Projections.EventHandling;
 using Projections.EventHandling.Bewaartermijnen;
 using Projections.EventHandling.Geotags;
 using Projections.Historiek;
+using Projections.Koepelrelaties;
 using Projections.Lidmaatschappen;
 using Projections.Locaties;
 using Projections.PowerBiExport;
@@ -275,6 +276,7 @@ public static class ConfigureMartenExtensions
         opts.Projections.Add(new ErkenningProjection(), ProjectionLifecycle.Async);
         opts.Projections.Add(new LidmaatschapProjection(), ProjectionLifecycle.Async);
         opts.Projections.Add(new RelatieaanvraagProjection(), ProjectionLifecycle.Async);
+        opts.Projections.Add(new KoepelrelatieProjection(), ProjectionLifecycle.Async);
 
         opts.Projections.Add(
             new MartenSubscription(

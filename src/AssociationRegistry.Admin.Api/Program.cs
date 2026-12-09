@@ -118,6 +118,7 @@ using Persoonsgegevens;
 using Queries;
 using Schema.Detail;
 using Schema.Historiek;
+using Schema.Koepelrelaties;
 using Schema.Relatieaanvragen;
 using Serilog;
 using Serilog.Debugging;
@@ -128,6 +129,7 @@ using WebApi.Relatieaanvragen;
 using WebApi.Verenigingen;
 using WebApi.Verenigingen.Detail;
 using WebApi.Verenigingen.Historiek;
+using WebApi.Verenigingen.Koepels;
 using WebApi.Verenigingen.SequenceGuarding;
 using Wegwijs;
 using Wolverine.Http;
@@ -809,6 +811,8 @@ public class Program
         >();
 
         builder.Services.AddSingleton<ISequenceGuarder<RelatieaanvraagDocument>, RelatieaanvraagSequenceGuarder>();
+
+        builder.Services.AddSingleton<ISequenceGuarder<KoepelgegevensDocument>, KoepelrelatieSequenceGuarder>();
 
         builder.Services.AddSingleton(new KboSyncMetrics(new Meter(KboSyncMetrics.MeterName)));
 

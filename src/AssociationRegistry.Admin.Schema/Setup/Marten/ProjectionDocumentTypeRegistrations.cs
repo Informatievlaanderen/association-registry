@@ -8,6 +8,7 @@ using Erkenningen;
 using Grar.NutsLau;
 using Historiek;
 using KboSync;
+using Koepelrelaties;
 using Lidmaatschappen;
 using Locaties;
 using Persoonsgegevens;
@@ -60,6 +61,24 @@ public static class ProjectionDocumentTypeRegistrations
         opts.RegisterDocumentType<VerenigingState>();
 
         opts.RegisterRelatieaanvraagDocument();
+        opts.RegisterKoepelrelatieDocumenten();
+
+        return opts;
+    }
+
+    /// <summary>Also used by the Admin API: both hosts must configure the tables the same way.</summary>
+    public static StoreOptions RegisterKoepelrelatieDocumenten(this StoreOptions opts)
+    {
+        opts.RegisterDocumentType<KoepelrelatieDocument>();
+        opts.RegisterDocumentType<KoepelgegevensDocument>();
+
+        opts.Schema.For<KoepelrelatieDocument>()
+            .UseNumericRevisions(true)
+            .UseOptimisticConcurrency(false)
+            .Index(x => x.KoepelVCode)
+            .Index(x => x.VCode);
+
+        opts.Schema.For<KoepelgegevensDocument>().UseNumericRevisions(true).UseOptimisticConcurrency(false);
 
         return opts;
     }

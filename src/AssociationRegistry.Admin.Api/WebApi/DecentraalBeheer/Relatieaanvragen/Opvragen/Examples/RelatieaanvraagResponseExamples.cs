@@ -35,7 +35,7 @@ public class RelatieaanvraagResponseExamples : IExamplesProvider<Relatieaanvraag
             Status = RelatieaanvraagStatus.Bevestigd.Value,
             AanvraagDatum = "2026-11-19",
             VervalDatum = "2027-02-17",
-            Beschrijving = "Wij zijn de afdeling Bree",
+            Beschrijving = "Wij zijn de lokale afdeling van de koepel",
             AfhandelDatum = "2026-11-23",
         };
 
@@ -65,7 +65,7 @@ public class RelatieaanvraagResponseExamples : IExamplesProvider<Relatieaanvraag
             Status = RelatieaanvraagStatus.Ingetrokken.Value,
             AanvraagDatum = "2026-11-21",
             VervalDatum = "2027-02-19",
-            Beschrijving = "Wij zijn de afdeling Bree",
+            Beschrijving = "Wij zijn de lokale afdeling van de koepel",
             AfhandelDatum = "2026-11-24",
         };
 

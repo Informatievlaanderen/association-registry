@@ -11,6 +11,7 @@ using Admin.Api.WebApi.Administratie.Sync.ResponseModels;
 using Admin.Api.WebApi.Relatieaanvragen.Opvragen.ResponseModels;
 using Admin.Api.WebApi.Verenigingen.Detail.ResponseModels;
 using Admin.Api.WebApi.Verenigingen.Historiek.ResponseModels;
+using Admin.Api.WebApi.Verenigingen.Koepels.ResponseModels;
 using Admin.Api.WebApi.Verenigingen.Search.ResponseModels;
 using Admin.ProjectionHost.Projections.Search.Zoeken;
 using Alba;
@@ -59,6 +60,16 @@ public static class AdminApiEndpoints
         await SmartHttpClient
             .Create(source, authenticatedClient, headers)
             .GetWithRetryAsync<DetailVerenigingResponse>($"/v1/verenigingen/{vCode}");
+
+    public static async Task<KoepelgegevensResponse> GetKoepelgegevens(
+        this IAlbaHost source,
+        HttpClient authenticatedClient,
+        string vCode,
+        RequestParameters? headers = null
+    ) =>
+        await SmartHttpClient
+            .Create(source, authenticatedClient, headers)
+            .GetWithRetryAsync<KoepelgegevensResponse>($"/v1/verenigingen/{vCode}/koepelgegevens");
 
     public static async Task<RelatieaanvraagResponse> GetRelatieaanvraag(
         this IAlbaHost source,
