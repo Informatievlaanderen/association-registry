@@ -52,6 +52,7 @@ public static class AdminDocumentTypeRegistrations
 
         opts.RegisterRelatieaanvraagDocument();
         opts.RegisterOpenRelatieaanvraagDocument();
+        opts.RegisterKoepelrelatieDocumenten();
 
         return opts;
     }

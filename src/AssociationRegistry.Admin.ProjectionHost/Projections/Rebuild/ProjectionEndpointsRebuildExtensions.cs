@@ -11,6 +11,7 @@ using Hosts.Configuration.ConfigurationBindings;
 using Infrastructure.ConfigurationBindings;
 using Infrastructure.ElasticSearch;
 using JasperFx.Events.Projections;
+using Koepelrelaties;
 using Locaties;
 using Marten;
 using Marten.Events.Daemon.Coordination;
@@ -44,6 +45,7 @@ public static class ProjectionEndpointsExtensions
                 await StartRebuild(BeheerKboSyncHistoriekProjection.ShardName, store, shardTimeout, logger);
                 await StartRebuild(BeheerKszSyncHistoriekProjection.ShardName, store, shardTimeout, logger);
                 await StartRebuild(BewaartermijnProjection.ShardName, store, shardTimeout, logger);
+                await StartRebuild(KoepelrelatieProjection.ShardName, store, shardTimeout, logger);
 
                 await StartRebuild(
                     BeheerZoekProjectionHandler.ShardName,
@@ -96,6 +98,15 @@ public static class ProjectionEndpointsExtensions
             async (IDocumentStore store, ILogger<Program> logger) =>
             {
                 await StartRebuild(BewaartermijnProjection.ShardName, store, shardTimeout, logger);
+                return Results.Accepted();
+            }
+        );
+
+        app.MapPost(
+            "v1/projections/koepelrelaties/rebuild",
+            async (IDocumentStore store, ILogger<Program> logger) =>
+            {
+                await StartRebuild(KoepelrelatieProjection.ShardName, store, shardTimeout, logger);
                 return Results.Accepted();
             }
         );

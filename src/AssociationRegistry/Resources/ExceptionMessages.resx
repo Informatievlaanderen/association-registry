@@ -419,6 +419,9 @@
   <data name="PrivacyverklaringKanEnkelDoorKoepelGeaccepteerdWorden">
     <value>De privacyverklaring kan enkel door een koepelvereniging geaccepteerd worden.</value>
   </data>
+  <data name="VerenigingIsGeenKoepel">
+    <value>De vereniging is niet als koepel geïdentificeerd en heeft dus geen leden of subverenigingen.</value>
+  </data>
   <data name="AanvragerIsGeenPartijBijRelatieaanvraag">
     <value>De aanvrager moet een partij van de relatieaanvraag zijn.</value>
   </data>

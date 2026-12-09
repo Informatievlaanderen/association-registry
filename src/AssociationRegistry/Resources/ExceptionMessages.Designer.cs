@@ -852,6 +852,15 @@ namespace AssociationRegistry.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to De vereniging is niet als koepel geïdentificeerd en heeft dus geen leden of subverenigingen..
+        /// </summary>
+        public static string VerenigingIsGeenKoepel {
+            get {
+                return ResourceManager.GetString("VerenigingIsGeenKoepel", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to RedenVanWijziging is verplicht..
         /// </summary>
         public static string RedenVanWijzigingIsVerplicht {
