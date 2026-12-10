@@ -406,8 +406,8 @@ Location: /v1/relatieaanvragen/RA0000001
 **Geïmplementeerd (2026-11-19), samen met story 4**
 - `POST /v1/relatieaanvragen` met `vr-namens`: `202` met `Location: /v1/relatieaanvragen/RA0000001`, `ETag` en `VR-Sequence`.
 - `GET /v1/relatieaanvragen/{aanvraagId}` (doel van de `Location`) en `GET /v1/verenigingen/{vCode}/relatieaanvragen?status=…` (als koepel of als vereniging, `status` hoofdletterongevoelig).
-- Volgorde van de controles, in de volgorde van de spec, allemaal `400`:
-  1. `vr-namens` ontbreekt of is geen partij.
+- Volgorde van de controles, in de volgorde van de spec, allemaal `400` behalve geen partij (`403` sinds 2026-12-10):
+  1. `vr-namens` ontbreekt (`400`) of is geen partij (`403`).
   2. Dezelfde vereniging als koepel en als vereniging.
   3. De koepel is geen KBO-vereniging: "De beoogde koepel moet een KBO-vereniging zijn."
   4. Koepelhoedanigheid: de koepel moet `Koepel` zijn: "De beoogde koepel moet als koepel geïdentificeerd zijn." Sinds 2026-11-20 is dat dezelfde boodschap, ongeacht wie indient (zie A2).
@@ -457,7 +457,7 @@ Grotendeels gelijk: hetzelfde endpoint, dezelfde velden, dezelfde payload van he
 |---|---|---|---|
 | A1 | Zelfde open aanvraag opnieuw | Scope en documentatie: "eenzelfde open aanvraag teruggeven zonder duplicatie" (niet in de validatietabel) | `400` met het id van de open aanvraag ("POST geeft nooit `200`"). De spec mag die twee zinnen schrappen. |
 | A2 | Koepelhoedanigheid | Koepel dient in: `Koepel`. Vereniging dient in: `Koepel` of `NietBepaald`, niet `GeenKoepel`. | De koepel moet altijd `Koepel` zijn. De regeltekst in de spec laat `NietBepaald` nog toe. Sinds 2026-11-20 is het één boodschap, ongeacht wie indient en of de status `GeenKoepel` of `NietBepaald` is: "De beoogde koepel moet als koepel geïdentificeerd zijn." De KBO-check heeft een eigen boodschap: "De beoogde koepel moet een KBO-vereniging zijn." |
-| A3 | `VR-Namens` is geen partij | `400` "De aanvrager moet een partij van de relatieaanvraag zijn." | `400` met die boodschap (niet meer `403`) |
+| A3 | `VR-Namens` is geen partij | `400` "De aanvrager moet een partij van de relatieaanvraag zijn." | `403` met die boodschap (beslist 2026-12-10; was `400`), zoals een verkeerde partij bij bevestigen, weigeren en intrekken |
 | A4 | Historiek en detail | "Beheer historiek relatieaanvraag" met `namens`; detail met `afhandelDatum` | Niet: dat loopt via de GET-endpoints van de aanvragen |
 | A5 | `aanvraagId` | `AV000001` (6 cijfers; elders ook `AV-001`) | `RA0000001` (prefix `RA` bevestigd), nog niet opnieuw bekeken |
 

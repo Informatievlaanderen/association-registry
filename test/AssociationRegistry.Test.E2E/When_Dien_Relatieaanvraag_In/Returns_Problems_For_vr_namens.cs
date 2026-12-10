@@ -38,13 +38,13 @@ public class Returns_Problems_For_vr_namens
     }
 
     [Fact]
-    public async ValueTask With_A_vr_namens_That_Is_No_Partij_Then_400()
+    public async ValueTask With_A_vr_namens_That_Is_No_Partij_Then_403()
     {
         await _testContext.ApiSetup.AdminApiHost.Scenario(s =>
         {
             s.Post.Json(Request, JsonStyle.Mvc).ToUrl("/v1/relatieaanvragen");
             s.WithRequestHeader(WellknownHeaderNames.Namens, "V0009999");
-            s.StatusCodeShouldBe(HttpStatusCode.BadRequest);
+            s.StatusCodeShouldBe(HttpStatusCode.Forbidden);
             s.ContentShouldContain(ExceptionMessages.AanvragerIsGeenPartijBijRelatieaanvraag);
         });
     }

@@ -749,8 +749,12 @@ function scenarioFolder(feature, s) {
   return folder;
 }
 
+// A groep holds scenarios, or groepen of its own (a folder with subfolders, e.g. Wijzigen > Locaties).
+const alleScenarios = (groepen) => groepen.flatMap((g) => (g.groepen ? alleScenarios(g.groepen) : g.scenarios));
+
 function controleerIds(feature) {
-  const ids = feature.groepen.flatMap((g) => g.scenarios.map((s) => s.id));
+  groepenControle(feature.groepen);
+  const ids = alleScenarios(feature.groepen).map((s) => s.id);
   const dubbel = ids.filter((id, i) => ids.indexOf(id) !== i);
   if (dubbel.length) throw new Error(`Dubbele scenario-ids in ${feature.name}: ${dubbel.join(', ')}`);
 }
@@ -759,11 +763,9 @@ function controleerIds(feature) {
 // output of generate.js).
 function omgevingsOverzicht(feature) {
   const perVoorwaarde = {};
-  feature.groepen.forEach((g) =>
-    g.scenarios
-      .filter((s) => s.vereist)
-      .forEach((s) => (perVoorwaarde[omschrijfVereist(s.vereist)] = (perVoorwaarde[omschrijfVereist(s.vereist)] || []).concat(s.id)))
-  );
+  alleScenarios(feature.groepen)
+    .filter((s) => s.vereist)
+    .forEach((s) => (perVoorwaarde[omschrijfVereist(s.vereist)] = (perVoorwaarde[omschrijfVereist(s.vereist)] || []).concat(s.id)));
   return Object.entries(perVoorwaarde).map(([voorwaarde, ids]) => `- ${voorwaarde[0].toUpperCase()}${voorwaarde.slice(1)}: ${ids.join(', ')}`);
 }
 
@@ -785,8 +787,25 @@ function maakCollectie(feature) {
     },
     auth: { type: 'bearer', bearer: [{ key: 'token', value: '{{token}}', type: 'string' }] },
     event: [script('prerequest', rootScript)],
-    item: feature.groepen.map((g) => ({ name: g.name, item: g.scenarios.map((s) => scenarioFolder(feature, s)) })),
+    item: feature.groepen.map((g) => groepFolder(feature, g)),
   };
 }
 
-module.exports = { maakCollectie, omgevingsOverzicht, lijstOp, bevatOp, zonderOp, zonderVelden };
+function groepFolder(feature, g) {
+  const folder = {
+    name: g.name,
+    item: g.groepen ? g.groepen.map((sub) => groepFolder(feature, sub)) : g.scenarios.map((s) => scenarioFolder(feature, s)),
+  };
+  if (g.description) folder.description = g.description;
+  return folder;
+}
+
+// every groep has exactly one of scenarios and groepen
+function groepenControle(groepen) {
+  groepen.forEach((g) => {
+    if (!g.groepen === !g.scenarios) throw new Error(`Groep '${g.name}': geef scenarios of groepen, niet beide of geen`);
+    if (g.groepen) groepenControle(g.groepen);
+  });
+}
+
+module.exports = { maakCollectie, omgevingsOverzicht, alleScenarios, lijstOp, bevatOp, zonderOp, zonderVelden };

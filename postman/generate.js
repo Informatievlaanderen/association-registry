@@ -5,7 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { maakCollectie, omgevingsOverzicht } = require('./shared/builders');
+const { maakCollectie, omgevingsOverzicht, alleScenarios } = require('./shared/builders');
 
 const featuresDir = path.join(__dirname, 'features');
 const outDir = path.join(__dirname, 'collections');
@@ -22,7 +22,7 @@ for (const feature of features) {
   const collectie = maakCollectie(definitie);
   const out = path.join(outDir, `${feature}.postman_collection.json`);
   fs.writeFileSync(out, JSON.stringify(collectie, null, 2) + '\n');
-  const aantal = collectie.item.reduce((n, groep) => n + groep.item.length, 0);
+  const aantal = alleScenarios(definitie.groepen).length;
   console.log(`${feature}: ${aantal} scenario's -> ${path.relative(process.cwd(), out)}`);
   omgevingsOverzicht(definitie).forEach((regel) => console.log(`  ${regel}`));
 }

@@ -385,6 +385,7 @@ public class Program
                 new ForbiddenExceptionHandler<NamensIsNietGemachtigdVoorVereniging>(problemDetailsHelper),
                 new ForbiddenExceptionHandler<NamensIsNietDeOntvanger>(problemDetailsHelper),
                 new ForbiddenExceptionHandler<NamensIsNietDeAanvrager>(problemDetailsHelper),
+                new ForbiddenExceptionHandler<AanvragerIsGeenPartijBijRelatieaanvraag>(problemDetailsHelper),
                 new JsonReaderExceptionHandler(problemDetailsHelper),
             },
             problemDetailsHelper: problemDetailsHelper

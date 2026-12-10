@@ -126,6 +126,7 @@ module.exports = {
   description: '...',
   setup: SETUP_IBAN,                       // prerequest code of the first registration of every scenario (unique data)
   groepen: [{ name: 'Toevoegen', scenarios: [/* ... */] }],
+  // a groep can also hold subfolders instead of scenarios: { name: 'Wijzigen', groepen: [{ name: 'Locaties', scenarios }] }
 };
 
 // one scenario
@@ -221,6 +222,7 @@ Building blocks (`shared/builders.js`):
   - `minstens: { veld, waarde }`: every value of `veld` (an object or a list) is a number `>= waarde`, waited for, e.g.
     the projection status: `{ veld: 'status', waarde: '{{sequence}}' }` (every projection processed the last write).
   - `veld: ''` is the JSON root itself, for a response that is a list (the mutatiedienst: `bevatOp('', [{ vCode }])`).
+    A dotted `veld` reads a nested list, e.g. `bevatOp('koepelgegevens.leden', [{ vCode: '{{vCodeA}}' }])`.
 - **Historiek**: `{ bevat: [{ gebeurtenis, data?, beschrijving?, aantal?, naam?, nietIn? }], geen: ['prefix'] }`.
   - `aantal` is the exact number of matching gebeurtenissen (default: at least one).
   - `geen: ['Bankrekeningnummer']` means no gebeurtenis starts with that prefix.
