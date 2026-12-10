@@ -1,14 +1,17 @@
 // Relatieaanvragen
 //
 // Startversie: de collectie wordt verder onderhouden in de Postman workspace (de bron van waarheid).
-// Dit bestand wordt niet bijgewerkt. Opnieuw genereren overschrijft wat er sindsdien in Postman is aangepast.
+// Opnieuw genereren overschrijft wat er sindsdien in Postman is aangepast. Herzien op 2026-12-10 (403 voor de verkeerde
+// partij, koepelstatus Onbekend, de regels van de relatieaanvragen op de rechtstreekse endpoints).
 //
 // Rules:
 // - DienRelatieaanvraagInRequestValidator: verplichte velden (koepelVCode, verenigingVCode, relatieType), geen HTML in
 //   de beschrijving.
 // - DienRelatieaanvraagInRequest.ToCommand: vr-namens verplicht, geldige vCodes, Partijen (de aanvrager is de koepel of
-//   de vereniging, koepel en vereniging verschillen), RelatieType (hoofdletterongevoelig).
-// - BeoogdeKoepel: een KBO-vereniging die als koepel geïdentificeerd is.
+//   de vereniging, anders 403; koepel en vereniging verschillen), RelatieType (hoofdletterongevoelig).
+// - BeoogdeKoepel: een KBO-vereniging. Dient de koepel de aanvraag in, of bevestigt ze, dan moet ze als koepel
+//   geïdentificeerd zijn. Dient de vereniging de aanvraag in, dan mag de koepel enkel niet als GeenKoepel
+//   geïdentificeerd zijn (Onbekend of NietBepaald kan): ze moet pas koepel zijn wanneer ze bevestigt.
 // - Lidmaatschapsaanvraag: geen actieve relatie, geen actueel of toekomstig lidmaatschap bij dezelfde koepel, max. 1
 //   open aanvraag per paar, een subvereniging kan geen lid worden, ook niet met een open subverenigingsaanvraag (K6).
 // - Subverenigingsaanvraag: geen actieve relatie, max. 1 open aanvraag per paar, enkel een VZER met subtype leeg of
@@ -16,14 +19,14 @@
 // - Opvragen: GET /v1/relatieaanvragen/{aanvraagId} en GET /v1/verenigingen/{vCode}/relatieaanvragen[?status=].
 // - Bevestigen: POST /v1/relatieaanvragen/{aanvraagId}/bevestiging met vr-namens = de ontvanger (de andere partij dan
 //   de aanvrager). BevestigRelatieaanvraagRequestValidator: geen HTML in identificatie en beschrijving.
-//   OntvangenRelatieaanvraag: enkel de ontvanger, niet al bevestigd, geweigerd of ingetrokken, niet vervallen (90
+//   OntvangenRelatieaanvraag: enkel de ontvanger (anders 403), niet al bevestigd, geweigerd of ingetrokken, niet vervallen (90
 //   dagen: niet te testen). Daarna de koepel en de regels van indienen opnieuw, zonder de aanvraag zelf. Lidmaatschap:
 //   vanaf vandaag zonder einddatum, subtype leeg of NB wordt FV. Subvereniging: subtype SUB van de koepel.
 // - Weigeren: POST /v1/relatieaanvragen/{aanvraagId}/weigering met vr-namens = de ontvanger, zonder body. Dezelfde
 //   OntvangenRelatieaanvraag, maar verder geen controles: ook een koepel die niet meer als koepel geïdentificeerd is,
 //   kan weigeren. Er ontstaat geen relatie, en het paar is weer vrij voor een nieuwe aanvraag.
 // - Intrekken: POST /v1/relatieaanvragen/{aanvraagId}/intrekking met vr-namens = de aanvrager, zonder body.
-//   IngediendeRelatieaanvraag: enkel de aanvrager, en dezelfde controles op de status en de vervaldatum als hierboven.
+//   IngediendeRelatieaanvraag: enkel de aanvrager (anders 403), en dezelfde controles op de status en de vervaldatum als hierboven.
 //   Verder geen controles. Er ontstaat geen relatie, en het paar is weer vrij voor een nieuwe aanvraag.
 // - Een afgesloten aanvraag heeft een afhandelDatum: de dag van de bevestiging, weigering, intrekking of verval (de dag
 //   dat de job de aanvraag liet vervallen). Leeg zolang de aanvraag open is.
@@ -33,6 +36,11 @@
 //   en de API zet de aanvraagdatum altijd op vandaag: ook met een korte termijn vervalt een aanvraag ten vroegste de dag
 //   na het indienen, dus niet binnen één run. Het verval zelf testen de tests van de scheduled host, en manueel op een
 //   environment met een korte termijn. Hier enkel de trigger, en dat een aanvraag binnen de termijn open blijft.
+// - Rechtstreekse relaties (een beheerder, zonder aanvraag): dezelfde regels via BeoogdLid en BeoogdeSubvereniging.
+//   POST lidmaatschappen (en een beëindigd lidmaatschap dat via PATCH weer loopt): geen subvereniging, geen open
+//   subverenigingsaanvraag (V4). PATCH subtype SUB: geen lidmaatschap dat niet beëindigd is (ook een toekomstig), geen
+//   open lidmaatschaps- of subverenigingsaanvraag (V5, K7). Daardoor kan een subverenigingsaanvraag niet meer
+//   bevestigd worden terwijl de vereniging intussen lid werd: dat lidmaatschap wordt al geweigerd (RA150).
 // Een relatieaanvraag heeft een eigen stream: ze verschijnt niet in de historiek of de detail van de verenigingen. Enkel
 // de relatie die bij de bevestiging ontstaat, komt op de vereniging.
 //
@@ -69,6 +77,7 @@ const BERICHT = {
   zichzelf: 'Een vereniging kan geen relatie met zichzelf aanvragen.',
   koepelGeenKbo: 'De beoogde koepel moet een KBO-vereniging zijn.',
   geenKoepel: 'De beoogde koepel moet als koepel geïdentificeerd zijn.',
+  alsGeenKoepel: 'De beoogde koepel is als geen koepel geïdentificeerd.',
   nietGevonden: `De resource met id '${ONBEKENDE_VCODE}' werd niet gevonden.`,
   aanvraagNietGevonden: 'De gevraagde relatieaanvraag werd niet gevonden.',
   actieveRelatie: 'Er bestaat al een actieve feitelijke relatie tussen deze verenigingen.',
@@ -104,6 +113,7 @@ pm.collectionVariables.set('morgen', dag(1));`;
 
 const ok = (status = 202) => ({ status });
 const fout = (detail) => ({ status: 400, detail });
+const verboden = (detail) => ({ status: 403, detail });
 const validatie = (veld, reden) => ({ status: 400, validatie: { veld, reden } });
 
 // a rol (A, K, L, X) or a literal value (an unknown or invalid vCode)
@@ -161,26 +171,32 @@ const alsKoepel = (rol = 'K') => ({
   body: { koepelstatus: 'Koepel' },
   verwacht: { status: [200, 202] },
 });
-const nietAlsKoepel = (rol = 'K') => ({
-  naam: `Zet koepelstatus van ${rol} op NietBepaald`,
+// NietBepaald kan niet gekozen worden: een koepel die niet (meer) als koepel geïdentificeerd is, krijgt Onbekend.
+const koepelstatus = (status) => (rol = 'K') => ({
+  naam: `Zet koepelstatus van ${rol} op ${status}`,
   actie: 'PATCH',
   op: rol,
   pad: 'koepelgegevens',
-  body: { koepelstatus: 'NietBepaald' },
+  body: { koepelstatus: status },
   verwacht: { status: [200, 202] },
 });
+const nietAlsKoepel = koepelstatus('Onbekend');
+const alsGeenKoepel = koepelstatus('GeenKoepel');
 const wachtOp = (rol) => ({ wachtOp: rol });
-const lidmaatschap = (rol, { van, tot } = {}) => ({
+const lidmaatschap = (rol, { van, tot, verwacht, bewaarId } = {}) => ({
   naam: `Voeg lidmaatschap van A bij ${rol} toe${van ? ' vanaf ' + van : ''}${tot ? ' tot ' + tot : ''}`,
   actie: 'POST',
   pad: 'lidmaatschappen',
   body: { andereVereniging: vCode(rol), ...(van ? { van } : {}), ...(tot ? { tot } : {}) },
+  ...(verwacht ? { verwacht } : {}),
+  ...(bewaarId ? { bewaarId } : {}),
 });
-const subverenigingVan = (rol) => ({
+const subverenigingVan = (rol, verwacht) => ({
   naam: `Maak A subvereniging van ${rol}`,
   actie: 'PATCH',
   pad: 'subtype',
   body: { subtype: 'SUB', andereVereniging: vCode(rol) },
+  ...(verwacht ? { verwacht } : {}),
 });
 const subtype = (code) => ({ naam: `Zet subtype van A op ${code}`, actie: 'PATCH', pad: 'subtype', body: { subtype: code } });
 
@@ -207,6 +223,7 @@ const lidmaatschapVan = (rol, { identificatie = '', beschrijving = '' } = {}) =>
   andereVereniging: vCode(rol),
   van: '{{vandaag}}',
   tot: '',
+  status: 'Actief',
   identificatie,
   beschrijving,
 });
@@ -310,9 +327,9 @@ const indienen = [
 const partijen = [
   {
     id: 'RA10',
-    name: 'Aanvrager is geen partij -> 400',
+    name: 'Aanvrager is geen partij -> 403',
     verenigingen: KOEPEL,
-    stappen: [alsKoepel(), dienIn('Dien in namens een andere vereniging', { namens: ONBEKENDE_VCODE }, fout(BERICHT.geenPartij))],
+    stappen: [alsKoepel(), dienIn('Dien in namens een andere vereniging', { namens: ONBEKENDE_VCODE }, verboden(BERICHT.geenPartij))],
     controles: [lijstVan('A', [])],
   },
   {
@@ -346,14 +363,26 @@ const koepel = [
   },
   {
     id: 'RA21',
-    name: 'Beoogde koepel niet als koepel geïdentificeerd -> 400',
+    name: 'Beoogde koepel als GeenKoepel geïdentificeerd -> 400, voor de vereniging en voor de koepel',
     verenigingen: KOEPEL,
     stappen: [
-      nietAlsKoepel(),
-      dienIn('Vraag lidmaatschap aan bij K', {}, fout(BERICHT.geenKoepel)),
+      alsGeenKoepel(),
+      dienIn('Vraag lidmaatschap aan bij K', {}, fout(BERICHT.alsGeenKoepel)),
+      dienIn('Vraag subvereniging aan bij K', { type: SUBVERENIGING }, fout(BERICHT.alsGeenKoepel)),
       dienIn('Vraag subvereniging aan bij K namens K', { type: SUBVERENIGING, namens: 'K' }, fout(BERICHT.geenKoepel)),
     ],
     controles: [lijstVan('A', [])],
+  },
+  {
+    id: 'RA23',
+    name: 'Beoogde koepel met koepelstatus Onbekend -> de vereniging kan aanvragen, de koepel zelf niet (400)',
+    verenigingen: KOEPEL,
+    stappen: [
+      nietAlsKoepel(),
+      ingediend('RA23', 1, 'Vraag lidmaatschap aan bij K namens A'),
+      dienIn('Vraag lidmaatschap aan namens K', { namens: 'K' }, fout(BERICHT.geenKoepel)),
+    ],
+    controles: [lijstVan('A', [item('RA23', 1, { koepelVCode: '{{vCodeK}}', aangevraagdDoor: '{{vCodeA}}' })])],
   },
   {
     id: 'RA22',
@@ -461,6 +490,7 @@ const bestaandeRelaties = [
     verenigingen: TWEE_KOEPELS,
     stappen: [
       alsKoepel('K'),
+      alsKoepel('L'),
       wachtOp('L'),
       lidmaatschap('L'),
       dienIn('Vraag subvereniging aan bij K', { type: SUBVERENIGING }, fout(BERICHT.lidKanGeenSub)),
@@ -486,6 +516,7 @@ const bestaandeRelaties = [
     verenigingen: TWEE_KOEPELS,
     stappen: [
       alsKoepel('K'),
+      alsKoepel('L'),
       wachtOp('L'),
       subverenigingVan('L'),
       dienIn('Vraag lidmaatschap aan bij K', {}, fout(BERICHT.subKanGeenLid)),
@@ -674,13 +705,13 @@ const bevestigen = [
   },
   {
     id: 'RA83',
-    name: 'Bevestigen door de aanvrager of door een andere vereniging -> 400, aanvraag blijft open',
+    name: 'Bevestigen door de aanvrager of door een andere vereniging -> 403, aanvraag blijft open',
     verenigingen: KOEPEL,
     stappen: [
       alsKoepel(),
       ingediend('RA83', 1, 'Dien lidmaatschapsaanvraag in namens A'),
-      bevestig('Bevestig namens A (de aanvrager)', { id: 'RA83', namens: 'A' }, fout(BERICHT.nietDeOntvanger)),
-      bevestig('Bevestig namens een andere vereniging', { id: 'RA83', namens: ONBEKENDE_VCODE }, fout(BERICHT.nietDeOntvanger)),
+      bevestig('Bevestig namens A (de aanvrager)', { id: 'RA83', namens: 'A' }, verboden(BERICHT.nietDeOntvanger)),
+      bevestig('Bevestig namens een andere vereniging', { id: 'RA83', namens: ONBEKENDE_VCODE }, verboden(BERICHT.nietDeOntvanger)),
     ],
     final: GEEN_LIDMAATSCHAP,
     controles: [nogOpen('RA83')],
@@ -712,7 +743,7 @@ const bevestigen = [
   },
   {
     id: 'RA86',
-    name: 'Koepel intussen niet meer als koepel geïdentificeerd -> bevestigen 400, aanvraag blijft open',
+    name: 'Koepel intussen terug op Onbekend -> bevestigen 400, aanvraag blijft open',
     verenigingen: KOEPEL,
     stappen: [
       alsKoepel(),
@@ -736,20 +767,6 @@ const bevestigen = [
     ],
     historiek: { bevat: [gebeurtenis('LidmaatschapWerdToegevoegd')] },
     controles: [nogOpen('RA87')],
-  },
-  {
-    id: 'RA88',
-    name: 'Subverenigingsaanvraag, intussen lid van een andere koepel -> bevestigen 400, aanvraag blijft open',
-    verenigingen: TWEE_KOEPELS,
-    stappen: [
-      alsKoepel('K'),
-      wachtOp('L'),
-      ingediend('RA88', 1, 'Dien subverenigingsaanvraag bij K in', { type: SUBVERENIGING }),
-      lidmaatschap('L'),
-      bevestig('Bevestig namens K', { id: 'RA88' }, fout(BERICHT.lidKanGeenSub)),
-    ],
-    final: { beheerDetail: { propsNiet: { verenigingssubtype: { code: 'SUB' } } } },
-    controles: [nogOpen('RA88')],
   },
   {
     id: 'RA89',
@@ -878,13 +895,13 @@ const weigeren = [
   },
   {
     id: 'RA104',
-    name: 'Weigeren door de aanvrager of door een andere vereniging -> 400, aanvraag blijft open',
+    name: 'Weigeren door de aanvrager of door een andere vereniging -> 403, aanvraag blijft open',
     verenigingen: KOEPEL,
     stappen: [
       alsKoepel(),
       ingediend('RA104', 1, 'Dien lidmaatschapsaanvraag in namens A'),
-      weiger('Weiger namens A (de aanvrager)', { id: 'RA104', namens: 'A' }, fout(BERICHT.nietDeOntvanger)),
-      weiger('Weiger namens een andere vereniging', { id: 'RA104', namens: ONBEKENDE_VCODE }, fout(BERICHT.nietDeOntvanger)),
+      weiger('Weiger namens A (de aanvrager)', { id: 'RA104', namens: 'A' }, verboden(BERICHT.nietDeOntvanger)),
+      weiger('Weiger namens een andere vereniging', { id: 'RA104', namens: ONBEKENDE_VCODE }, verboden(BERICHT.nietDeOntvanger)),
     ],
     controles: [nogOpen('RA104')],
   },
@@ -917,7 +934,7 @@ const weigeren = [
   },
   {
     id: 'RA107',
-    name: 'Koepel intussen niet meer als koepel geïdentificeerd -> weigeren kan nog',
+    name: 'Koepel intussen terug op Onbekend -> weigeren kan nog',
     verenigingen: KOEPEL,
     stappen: [
       alsKoepel(),
@@ -1035,13 +1052,13 @@ const intrekken = [
   },
   {
     id: 'RA124',
-    name: 'Intrekken door de ontvanger of door een andere vereniging -> 400, aanvraag blijft open',
+    name: 'Intrekken door de ontvanger of door een andere vereniging -> 403, aanvraag blijft open',
     verenigingen: KOEPEL,
     stappen: [
       alsKoepel(),
       ingediend('RA124', 1, 'Dien lidmaatschapsaanvraag in namens A'),
-      trekIn('Trek in namens K (de ontvanger)', { id: 'RA124' }, fout(BERICHT.nietDeAanvrager)),
-      trekIn('Trek in namens een andere vereniging', { id: 'RA124', namens: ONBEKENDE_VCODE }, fout(BERICHT.nietDeAanvrager)),
+      trekIn('Trek in namens K (de ontvanger)', { id: 'RA124' }, verboden(BERICHT.nietDeAanvrager)),
+      trekIn('Trek in namens een andere vereniging', { id: 'RA124', namens: ONBEKENDE_VCODE }, verboden(BERICHT.nietDeAanvrager)),
     ],
     controles: [nogOpen('RA124')],
   },
@@ -1157,6 +1174,125 @@ const verval = [
   },
 ];
 
+// Rechtstreekse relaties door een beheerder (POST lidmaatschappen, PATCH lidmaatschappen, PATCH subtype SUB): dezelfde
+// regels als de relatieaanvragen (V4, V5, K7), met de open aanvragen van de vereniging. A is de vereniging, K en L
+// koepels.
+const geenSubvereniging = { propsNiet: { verenigingssubtype: { code: 'SUB' } } };
+const rechtstreekseRelaties = [
+  {
+    id: 'RA150',
+    name: 'Open subverenigingsaanvraag -> rechtstreeks lidmaatschap bij een andere koepel 400 (V4), aanvraag blijft open',
+    verenigingen: TWEE_KOEPELS,
+    stappen: [
+      alsKoepel('K'),
+      alsKoepel('L'),
+      ingediend('RA150', 1, 'Dien subverenigingsaanvraag bij K in', { type: SUBVERENIGING }),
+      wachtOp('L'),
+      lidmaatschap('L', { verwacht: fout(BERICHT.openSubKanGeenLid(aanvraag('RA150'))) }),
+    ],
+    final: GEEN_LIDMAATSCHAP,
+    historiek: { geen: ['Lidmaatschap'] },
+    controles: [nogOpen('RA150')],
+  },
+  {
+    id: 'RA151',
+    name: 'Open lidmaatschapsaanvraag -> rechtstreeks subvereniging van een andere koepel 400 (V5), aanvraag blijft open',
+    verenigingen: TWEE_KOEPELS,
+    stappen: [
+      alsKoepel('K'),
+      alsKoepel('L'),
+      ingediend('RA151', 1, 'Dien lidmaatschapsaanvraag bij K in'),
+      wachtOp('L'),
+      subverenigingVan('L', fout(BERICHT.openLidKanGeenSub(aanvraag('RA151')))),
+    ],
+    final: { beheerDetail: geenSubvereniging },
+    historiek: { geen: ['VerenigingssubtypeWerdVerfijndNaarSubvereniging'] },
+    controles: [nogOpen('RA151')],
+  },
+  {
+    id: 'RA152',
+    name: 'Actief lidmaatschap bij een koepel -> rechtstreeks subvereniging van een andere koepel 400 (V5)',
+    verenigingen: TWEE_KOEPELS,
+    stappen: [
+      alsKoepel('K'),
+      alsKoepel('L'),
+      wachtOp('K'),
+      wachtOp('L'),
+      lidmaatschap('K'),
+      subverenigingVan('L', fout(BERICHT.lidKanGeenSub)),
+    ],
+    final: { beheerDetail: geenSubvereniging },
+    historiek: { geen: ['VerenigingssubtypeWerdVerfijndNaarSubvereniging'] },
+  },
+  {
+    id: 'RA153',
+    name: 'Lidmaatschap dat pas morgen begint -> rechtstreeks subvereniging van een andere koepel 400 (V5)',
+    verenigingen: TWEE_KOEPELS,
+    stappen: [
+      alsKoepel('K'),
+      alsKoepel('L'),
+      wachtOp('K'),
+      wachtOp('L'),
+      lidmaatschap('K', { van: '{{morgen}}' }),
+      subverenigingVan('L', fout(BERICHT.lidKanGeenSub)),
+    ],
+    final: { beheerDetail: geenSubvereniging },
+    historiek: { geen: ['VerenigingssubtypeWerdVerfijndNaarSubvereniging'] },
+  },
+  {
+    id: 'RA154',
+    name: 'Beëindigd lidmaatschap bij een koepel -> rechtstreeks subvereniging van een andere koepel toegestaan',
+    verenigingen: TWEE_KOEPELS,
+    stappen: [
+      alsKoepel('K'),
+      alsKoepel('L'),
+      wachtOp('K'),
+      wachtOp('L'),
+      lidmaatschap('K', { tot: '{{gisteren}}' }),
+      subverenigingVan('L'),
+    ],
+    final: { beheerDetail: { props: { verenigingssubtype: { code: 'SUB' }, subverenigingVan: { andereVereniging: '{{vCodeL}}' } } } },
+    historiek: { bevat: [gebeurtenis('VerenigingssubtypeWerdVerfijndNaarSubvereniging')] },
+  },
+  {
+    id: 'RA155',
+    name: 'Subvereniging van een koepel -> rechtstreeks lidmaatschap bij een andere koepel 400 (V4)',
+    verenigingen: TWEE_KOEPELS,
+    stappen: [
+      alsKoepel('K'),
+      alsKoepel('L'),
+      wachtOp('K'),
+      wachtOp('L'),
+      subverenigingVan('K'),
+      lidmaatschap('L', { verwacht: fout(BERICHT.subKanGeenLid) }),
+    ],
+    final: GEEN_LIDMAATSCHAP,
+    historiek: { geen: ['Lidmaatschap'] },
+  },
+  {
+    id: 'RA156',
+    name: 'Beëindigd lidmaatschap weer laten lopen met een open subverenigingsaanvraag -> 400 (V4), blijft beëindigd',
+    verenigingen: TWEE_KOEPELS,
+    stappen: [
+      alsKoepel('K'),
+      alsKoepel('L'),
+      wachtOp('K'),
+      lidmaatschap('K', { tot: '{{gisteren}}', bewaarId: 'lidmaatschapId' }),
+      ingediend('RA156', 1, 'Dien subverenigingsaanvraag bij L in', { koepel: 'L', type: SUBVERENIGING }),
+      {
+        naam: 'Verwijder de einddatum van het lidmaatschap bij K',
+        actie: 'PATCH',
+        pad: 'lidmaatschappen/{{lidmaatschapId}}',
+        body: { tot: '' },
+        verwacht: fout(BERICHT.openSubKanGeenLid(aanvraag('RA156'))),
+      },
+    ],
+    final: { beheerDetail: lidmaatschappen([{ andereVereniging: '{{vCodeK}}', tot: '{{gisteren}}' }]) },
+    historiek: { geen: ['LidmaatschapWerdGewijzigd'] },
+    controles: [nogOpen('RA156')],
+  },
+];
+
 module.exports = {
   name: 'Relatieaanvragen',
   description:
@@ -1187,5 +1323,6 @@ module.exports = {
     { name: 'Intrekken', scenarios: intrekken },
     { name: 'Intrekken - validatie', scenarios: intrekkenValidatie },
     { name: 'Verval', scenarios: verval },
+    { name: 'Rechtstreekse relaties', scenarios: rechtstreekseRelaties },
   ],
 };

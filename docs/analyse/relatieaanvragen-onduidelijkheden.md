@@ -16,7 +16,7 @@
 | 6 | Wie mag bevestigen namens wie? | ✅ geen probleem |
 | 7 | Nieuwe verenigingen (story 6): SUB rechtstreeks, lidmaatschap via een aanvraag | 🟡 |
 | 8 | Bevestigen schrijft naar twee streams: welke `ETag` en `Location`? | 🟡 voorlopig: `ETag` en `Location` van de aanvraag, de hoogste `VR-Sequence` |
-| 9 | `400` of `403` voor "verkeerde partij" | ✅ beslist: `400` bij indienen (2026-11-19), `403` bij bevestigen, weigeren en intrekken (2026-12-08, was `400` sinds 2026-11-23) |
+| 9 | `400` of `403` voor "verkeerde partij" | ✅ beslist: `403` bij bevestigen, weigeren en intrekken (2026-12-08, was `400` sinds 2026-11-23) en bij indienen (2026-12-10, was `400` sinds 2026-11-19) |
 | 10 | Kleinere punten | 🟢 |
 | 11 | Analysedocument niet meer in lijn met de beslissingen | 🟢 opruimen |
 
@@ -136,7 +136,8 @@ Bevestigen schrijft naar de aanvraag én naar de vereniging, in één transactie
 
 - Indienen: `vr-namens` is geen partij → `400` (zoals de spec, beslist op 2026-11-19).
 - Bevestigen, weigeren, intrekken: het analysedocument zegt `403` voor dezelfde soort fout.
-- [x] Beslist 2026-12-08: bevestigen, weigeren en intrekken geven `403`, zoals een verkeerde `vr-namens` op andere endpoints. Indienen blijft `400`.
+- [x] Beslist 2026-12-08: bevestigen, weigeren en intrekken geven `403`, zoals een verkeerde `vr-namens` op andere endpoints. Indienen bleef toen `400`.
+- [x] Beslist 2026-12-10: indienen namens een vereniging die geen partij is, geeft ook `403`. De request is geldig voor een partij, enkel `vr-namens` mag hem niet doen; zo is elke verkeerde partij consistent `403`. `AanvragerIsGeenPartijBijRelatieaanvraag` is geen `DomainException` meer en krijgt een `403` via `ForbiddenExceptionHandler`. De controle blijft in `Partijen` (in `ToCommand`), voor er iets geladen wordt.
 
 ---
 
@@ -156,10 +157,10 @@ In `koepels-ontbrekende-punten.md`:
 | Waar | Staat er | Beslist |
 |---|---|---|
 | 0.5 | `[ ] Prefix bevestigen: RA?` | `RA` (story 2, 2026-11-19) |
-| Story 2, "Technisch: kan starten" | `403` als `vr-namens` geen partij is | `400` |
+| Story 2, "Technisch: kan starten" | `403` als `vr-namens` geen partij is | `403` (was `400` van 2026-11-19 tot 2026-12-10) |
 | Story 2, "Voorstel response (zelfde type staat al open)" | `200 OK` met de open aanvraag | `400` met het id |
 | Story 2 en 10, voorbeeld-responses | `aanvraagDatum`/`vervalDatum` met tijdstip, `afhandelDatum: null` | `DateOnly`, nog geen `afhandelDatum` |
-| Story 2, "Voorbeeld fouten" | `403` voor geen partij | `400` |
+| Story 2, "Voorbeeld fouten" | `403` voor geen partij | `403` (was `400` van 2026-11-19 tot 2026-12-10) |
 | Story 4 en N1 | Story 4 "al beslist": de aanvraag blijft open. N1: open vraag of ze afgesloten wordt | Tegenstrijdig (punt 4) |
 | Story 5 | Bevestiging met `NietBepaald` | Indienen eist al `Koepel`. Kan enkel nog als de status intussen wijzigde (punt 3). |
 | Samenvatting, #4 en #9 | Prefix en story 2-beslissingen nog open | Beslist op 2026-11-19 |

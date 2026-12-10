@@ -15,10 +15,12 @@ function retryIf(condition) {
 }`;
 
 const HELPERS = `const isEmpty = (v) => v === null || v === undefined || v === '';
-// case-insensitive property access (iban vs IBAN); '' is the value itself (a response that is a list)
+// case-insensitive property access (iban vs IBAN); '' is the value itself (a response that is a list); a dotted path
+// ('koepelgegevens.leden') reads a nested property
 const getCI = (o, k) => {
     if (!o || typeof o !== 'object') return undefined;
     if (k === '') return o;
+    if (k.includes('.')) return k.split('.').reduce((x, deel) => getCI(x, deel), o);
     if (k in o) return o[k];
     const f = Object.keys(o).find(x => x.toLowerCase() === k.toLowerCase());
     return f === undefined ? undefined : o[f];

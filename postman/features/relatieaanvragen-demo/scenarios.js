@@ -1,7 +1,8 @@
 // Relatieaanvragen - demo
 //
 // Startversie: de collectie wordt verder onderhouden in de Postman workspace (de bron van waarheid).
-// Dit bestand wordt niet bijgewerkt. Opnieuw genereren overschrijft wat er sindsdien in Postman is aangepast.
+// Opnieuw genereren overschrijft wat er sindsdien in Postman is aangepast. Herzien op 2026-12-10 (403 voor de verkeerde
+// partij, koepelstatus GeenKoepel in D7).
 //
 // De belangrijkste scenario's voor een demo aan de klant, uit de regressiecollectie (features/relatieaanvragen): de
 // afhandelingen (bevestigen, weigeren, intrekken) en vier bedrijfsregels. Validatie, autorisatie, If-Match en de
@@ -23,7 +24,7 @@ const { lijstOp, bevatOp } = require('../../shared/builders');
 const LIDMAATSCHAP = 'Lidmaatschap';
 const SUBVERENIGING = 'Subvereniging';
 const KOEPEL = 'Koepel';
-const NIET_BEPAALD = 'NietBepaald';
+const GEEN_KOEPEL = 'GeenKoepel';
 const AANGEVRAAGD = 'Aangevraagd';
 const BEVESTIGD = 'Bevestigd';
 const GEWEIGERD = 'Geweigerd';
@@ -33,7 +34,7 @@ const BERICHT = {
   nietDeOntvanger: 'Enkel de ontvanger van de relatieaanvraag kan ze bevestigen of weigeren.',
   nietDeAanvrager: 'Enkel de aanvrager van de relatieaanvraag kan ze intrekken.',
   zelfdeTypeOpen: (id) => `Er staat al een relatieaanvraag van hetzelfde type open voor deze verenigingen: '${id}'.`,
-  geenKoepel: 'De beoogde koepel moet als koepel geïdentificeerd zijn.',
+  alsGeenKoepel: 'De beoogde koepel is als geen koepel geïdentificeerd.',
   subKanGeenLid: 'Een subvereniging kan geen lid worden van een koepel.',
 };
 
@@ -50,6 +51,7 @@ pm.collectionVariables.set('vervaldatum', dag(vervaltermijn === '' ? 90 : Number
 
 const ok = (status = 202) => ({ status });
 const fout = (detail) => ({ status: 400, detail });
+const verboden = (detail) => ({ status: 403, detail });
 
 const vCode = (rol) => `{{vCode${rol}}}`;
 // het aanvraagId van het scenario (uit de Location header van de aanvraag)
@@ -116,7 +118,14 @@ const tussendoor = (controle) => ({ controle });
 
 // beheer detail en historiek van A
 const lidmaatschappen = (items) => lijstOp('lidmaatschappen', items);
-const lidVan = (rol, identificatie = '', beschrijving = '') => ({ andereVereniging: vCode(rol), van: '{{vandaag}}', tot: '', identificatie, beschrijving });
+const lidVan = (rol, identificatie = '', beschrijving = '') => ({
+  andereVereniging: vCode(rol),
+  van: '{{vandaag}}',
+  tot: '',
+  status: 'Actief',
+  identificatie,
+  beschrijving,
+});
 const gebeurtenis = (naam) => ({ gebeurtenis: naam, aantal: 1 });
 
 // ================================================================ scenarios
@@ -242,17 +251,18 @@ const afhandelen = [
 const bedrijfsregels = [
   {
     id: 'D5',
-    name: 'Aanvrager kan niet zelf bevestigen, ontvanger kan niet intrekken -> 400, aanvraag blijft open',
+    name: 'Aanvrager kan niet zelf bevestigen, ontvanger kan niet intrekken -> 403, aanvraag blijft open',
     description:
       'Wie mag wat. Enkel de ontvanger (de andere partij dan de aanvrager) kan bevestigen of weigeren, enkel de ' +
-      'aanvrager kan intrekken. De koepel kan haar eigen aanvraag dus niet namens de vereniging bevestigen.',
+      'aanvrager kan intrekken. De koepel kan haar eigen aanvraag dus niet namens de vereniging bevestigen: de ' +
+      'vereniging in vr-namens is daar niet toe gemachtigd (403).',
     a: { naam: 'Zangkoor Lothlorien' },
     verenigingen: EEN_KOEPEL,
     stappen: [
       alsKoepel(),
       dienIn('D5', 'K vraagt A om lid te worden', { namens: 'K', beschrijving: 'Sluit aan bij onze koepel.' }),
-      bevestig('D5', 'K bevestigt haar eigen aanvraag', 'K', {}, fout(BERICHT.nietDeOntvanger)),
-      trekIn('D5', 'A trekt de aanvraag van K in', 'A', {}, fout(BERICHT.nietDeAanvrager)),
+      bevestig('D5', 'K bevestigt haar eigen aanvraag', 'K', {}, verboden(BERICHT.nietDeOntvanger)),
+      trekIn('D5', 'A trekt de aanvraag van K in', 'A', {}, verboden(BERICHT.nietDeAanvrager)),
     ],
     controles: [bekijkAanvraag('D5', 'Bekijk de aanvraag: nog Aangevraagd', { status: AANGEVRAAGD })],
   },
@@ -275,16 +285,16 @@ const bedrijfsregels = [
   },
   {
     id: 'D7',
-    name: 'Beoogde koepel niet als koepel geïdentificeerd -> 400, na de identificatie lukt het',
+    name: 'Beoogde koepel als GeenKoepel geïdentificeerd -> 400, als koepel geïdentificeerd lukt het',
     description:
-      'Story 4. Een aanvraag kan enkel naar een vereniging met rechtspersoonlijkheid die als koepel geïdentificeerd is ' +
-      '(koepelstatus Koepel). Na de identificatie lukt dezelfde aanvraag wel. Op Test zet de eerste stap een bestaande ' +
-      'vereniging terug op NietBepaald; op Local is K nieuw en al NietBepaald (200).',
+      'Story 4. Een aanvraag kan enkel naar een vereniging met rechtspersoonlijkheid. Heeft die zich als GeenKoepel ' +
+      'geïdentificeerd, dan kan ze geen aanvraag ontvangen. Met koepelstatus Koepel lukt dezelfde aanvraag wel (met ' +
+      'Onbekend of NietBepaald ook: de koepel moet pas als koepel geïdentificeerd zijn wanneer ze bevestigt).',
     a: { naam: 'Volksdansgroep Rohan' },
     verenigingen: EEN_KOEPEL,
     stappen: [
-      koepelstatus('K', NIET_BEPAALD, 'Zet de koepelstatus van K op NietBepaald'),
-      dienIn('D7', 'A vraagt lidmaatschap aan bij K', { beschrijving: AANSLUITEN }, fout(BERICHT.geenKoepel)),
+      koepelstatus('K', GEEN_KOEPEL, 'K identificeert zich als GeenKoepel'),
+      dienIn('D7', 'A vraagt lidmaatschap aan bij K', { beschrijving: AANSLUITEN }, fout(BERICHT.alsGeenKoepel)),
       alsKoepel(),
       dienIn('D7', 'A vraagt opnieuw lidmaatschap aan bij K', { beschrijving: AANSLUITEN }),
     ],

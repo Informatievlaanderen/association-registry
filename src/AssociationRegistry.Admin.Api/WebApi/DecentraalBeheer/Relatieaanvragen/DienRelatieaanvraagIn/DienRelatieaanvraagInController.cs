@@ -65,6 +65,7 @@ public class DienRelatieaanvraagInController : ApiController
     /// <param name="cancellationToken"></param>
     /// <response code="202">De relatieaanvraag werd ingediend.</response>
     /// <response code="400">Er was een probleem met de doorgestuurde waarden.</response>
+    /// <response code="403">De vereniging in `vr-namens` is geen partij van de relatieaanvraag.</response>
     /// <response code="500">Er is een interne fout opgetreden.</response>
     [HttpPost]
     [ConsumesJson]
@@ -77,6 +78,7 @@ public class DienRelatieaanvraagInController : ApiController
     [LocationResponseHeader("De locatie van de relatieaanvraag.")]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> DienIn(
         [FromBody] DienRelatieaanvraagInRequest request,

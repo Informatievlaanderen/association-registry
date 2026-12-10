@@ -72,7 +72,7 @@ Alle regels worden **bij bevestiging opnieuw** gecontroleerd (`Lidmaatschapsaanv
 
 ## 6. Gedrag in de code dat niet in de regels staat
 
-- `vr-namens` is verplicht voor relatieacties (`400` zonder) en moet een partij zijn (`403` bij bevestigen, weigeren en intrekken).
+- `vr-namens` is verplicht voor relatieacties (`400` zonder) en moet een partij zijn (`403` bij indienen, bevestigen, weigeren en intrekken; indienen sinds 2026-12-10).
 - De privacyverklaring is niet vereist om een aanvraag in te dienen of te bevestigen.
 - Een koepel met status `GeenKoepel` kan niet aangevraagd worden.
 - Een vereniging met subtype `FV` kan geen subvereniging worden via een aanvraag.

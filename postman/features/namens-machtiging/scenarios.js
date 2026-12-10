@@ -7,7 +7,13 @@
 //   geaccepteerde privacyverklaring, en de vereniging is haar subvereniging of heeft een lidmaatschap dat vandaag loopt.
 // - De historiek toont bij elke gebeurtenis namens wie ze gebeurde (namens = vr-namens; zonder vr-namens geen namens):
 //   elk 202-scenario controleert dat.
+// - Een lidmaatschap loopt vandaag als het de status Actief heeft en vandaag binnen van/tot valt: een beëindigd of
+//   toekomstig lidmaatschap geeft geen rechten.
 // - Anders 403, met één bericht voor elke reden. Een ongeldige vCode in vr-namens geeft 400, op elk endpoint.
+// - Lezen (NamensLeesmachtiging) volgt dezelfde regels: beheer detail en historiek geven 403, zoeken vindt enkel wat
+//   vr-namens mag lezen (zichzelf, en als koepel haar actieve leden en subverenigingen). De status van de vereniging
+//   speelt geen rol: een koepel leest en vindt ook haar gestopte lid. GET koepelgegevens en de relatieaanvragen zijn
+//   niet beperkt (geen persoonsgegevens).
 // - Eigen regels, zonder deze controle: relatieaanvragen en verfijnen naar subvereniging. Met vr-namens kan een koepel
 //   een vereniging enkel tot haar subvereniging maken als die namens haar geregistreerd werd; een subvereniging die al
 //   de hare is, kan ze altijd wijzigen. andereVereniging moet dan vr-namens zijn (zonder andereVereniging: de huidige
@@ -21,7 +27,12 @@
 // gebeurtenis 1x in de historiek) en namens een koepel zonder band met A -> 403 (de gebeurtenis niet).
 // Ids per feature: locaties NM1-19, basisgegevens NM20-29, contactgegevens NM30-39, bankrekeningnummers NM40-49,
 // vertegenwoordigers NM50-59, erkenningen NM60-79, lidmaatschappen NM80-89, koepels NM90-91, subverenigingen NM92-99
-// en NM140-149, stopzetting NM100-109, dubbelmerge NM110-119, verwijderen NM120-129, vr-namens NM130-139.
+// en NM140-149, stopzetting NM100-109, dubbelmerge NM110-119, verwijderen NM120-129, vr-namens en registratie
+// NM130-139, lezen NM150-169 en NM190-199, hoofdactiviteiten en werkingsgebieden NM170-179, relatieaanvragen NM180-189.
+// Folders: Wijzigen en Lezen, met per feature (per GET) een scenario met 202 (200) en een met 403, en een folder
+// Machtigingsregels met elke reden voor 202 of 403.
+
+const { bevatOp, zonderOp, lijstOp } = require('../../shared/builders');
 
 // ================================================================ test data
 
@@ -30,11 +41,15 @@ const ONBEKENDE_VCODE = 'V9999999';
 const BERICHT = {
   nietGemachtigd: 'De vereniging in vr-namens is niet gemachtigd om deze vereniging te beheren.',
   vCodeFormaat: "Formaat van de VCode moet 'V0000000' zijn",
+  geenPartij: 'De aanvrager moet een partij van de relatieaanvraag zijn.',
+  nietDeOntvanger: 'Enkel de ontvanger van de relatieaanvraag kan ze bevestigen of weigeren.',
+  nietDeAanvrager: 'Enkel de aanvrager van de relatieaanvraag kan ze intrekken.',
 };
 
 const SETUP_DATUMS = `const dag = (n) => { const d = new Date(); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 pm.collectionVariables.set('gisteren', dag(-1));
 pm.collectionVariables.set('vandaag', dag(0));
+pm.collectionVariables.set('morgen', dag(1));
 // een geldige Belgische IBAN
 const basis = String(Math.floor(Math.random() * 1e10)).padStart(10, '0');
 let controle = Number(BigInt(basis) % 97n);
@@ -112,11 +127,11 @@ const registreerANamens = (rol) => ({
   body: { naam: 'Regressie A namens ' + rol + ' {{$randomUUID}}' },
   bewaarId: 'vCodeA',
 });
-const lidmaatschap = (rol, { tot } = {}) => ({
-  naam: `Voeg lidmaatschap van A bij ${rol} toe${tot ? ' tot ' + tot : ''}`,
+const lidmaatschap = (rol, { van, tot } = {}) => ({
+  naam: `Voeg lidmaatschap van A bij ${rol} toe${van ? ' vanaf ' + van : ''}${tot ? ' tot ' + tot : ''}`,
   actie: 'POST',
   pad: 'lidmaatschappen',
-  body: { andereVereniging: vCode(rol), ...(tot ? { tot } : {}) },
+  body: { andereVereniging: vCode(rol), ...(van ? { van } : {}), ...(tot ? { tot } : {}) },
 });
 
 const KOEPEL = { K: { kbo: true } };
@@ -210,30 +225,10 @@ const locaties = [
     historiek: eenmaal(LOCATIE, 'K'),
   },
   {
-    id: 'NM2',
-    name: 'Voeg locatie toe namens de koepel van een actief lid -> 202',
-    verenigingen: KOEPEL,
-    stappen: [koepelMetPrivacy(), wachtOp('K'), lidmaatschap('K'), voegLocatieToe('K')],
-    historiek: eenmaal(LOCATIE, 'K'),
-  },
-  {
-    id: 'NM3',
-    name: 'Voeg locatie toe namens de vereniging zelf -> 202',
-    stappen: [voegLocatieToe('A')],
-    historiek: eenmaal(LOCATIE, 'A'),
-  },
-  {
     id: 'NM4',
     name: 'Voeg locatie toe namens een koepel zonder band met de vereniging -> 403, niets gewijzigd',
     verenigingen: KOEPEL,
     stappen: [koepelMetPrivacy(), voegLocatieToe('K', VERBODEN)],
-    historiek: geen(LOCATIE),
-  },
-  {
-    id: 'NM5',
-    name: 'Voeg locatie toe namens de koepel zonder geaccepteerde privacyverklaring -> 403, niets gewijzigd',
-    verenigingen: KOEPEL,
-    stappen: [koepelZonderPrivacy(), subverenigingVan('K'), voegLocatieToe('K', VERBODEN)],
     historiek: geen(LOCATIE),
   },
   ...beide(['NM6', 'NM7'], {
@@ -263,44 +258,85 @@ const locaties = [
 ];
 
 const basisgegevens = [
+  ...beide(['NM20', 'NM28'], {
+    actie: 'Wijzig basisgegevens',
+    doe: wijzigKorteNaam,
+    gebeurtenis: KORTE_NAAM,
+  }),
+  ...beideKbo(['NM25', 'NM26'], {
+    actie: 'Wijzig basisgegevens van een KBO-vereniging',
+    doe: bewerking('Wijzig roepnaam', 'PATCH', 'kbo', { roepnaam: 'Rivendell {{$randomInt}}' }),
+  }),
+];
+
+// hoofdactiviteiten en werkingsgebieden wijzigen via PATCH basisgegevens (hun eigen features in de regressie)
+const hoofdactiviteiten = beide(['NM170', 'NM171'], {
+  actie: 'Wijzig hoofdactiviteiten',
+  doe: bewerking('Wijzig hoofdactiviteiten', 'PATCH', undefined, { hoofdactiviteitenVerenigingsloket: ['BIAG', 'HOSP'] }),
+  gebeurtenis: 'HoofdactiviteitenVerenigingsloketWerdenGewijzigd',
+});
+const werkingsgebieden = beide(['NM172', 'NM173'], {
+  actie: 'Wijzig werkingsgebieden',
+  doe: bewerking('Zet werkingsgebieden op niet van toepassing', 'PATCH', undefined, { werkingsgebieden: ['NVT'] }),
+  gebeurtenis: 'WerkingsgebiedenWerdenNietVanToepassing',
+});
+
+// De regels van NamensMachtiging, op een locatie of de korte naam: elke reden voor 202 of 403.
+const regelsWijzigen = [
   {
-    id: 'NM20',
-    name: 'Wijzig basisgegevens namens de koepel van een subvereniging -> 202',
+    id: 'NM2',
+    name: 'Namens de koepel van een actief lid -> 202',
     verenigingen: KOEPEL,
-    stappen: [koepelMetPrivacy(), subverenigingVan('K'), wijzigKorteNaam('K')],
-    historiek: eenmaal(KORTE_NAAM, 'K'),
+    stappen: [koepelMetPrivacy(), wachtOp('K'), lidmaatschap('K'), voegLocatieToe('K')],
+    historiek: eenmaal(LOCATIE, 'K'),
+  },
+  {
+    id: 'NM3',
+    name: 'Namens de vereniging zelf -> 202',
+    stappen: [voegLocatieToe('A')],
+    historiek: eenmaal(LOCATIE, 'A'),
   },
   {
     id: 'NM21',
-    name: 'Wijzig basisgegevens namens de vereniging zelf -> 202',
+    name: 'Namens de vereniging zelf, een basisgegeven -> 202',
     stappen: [wijzigKorteNaam('A')],
     historiek: eenmaal(KORTE_NAAM, 'A'),
   },
   {
+    id: 'NM5',
+    name: 'Namens de koepel zonder geaccepteerde privacyverklaring -> 403, niets gewijzigd',
+    verenigingen: KOEPEL,
+    stappen: [koepelZonderPrivacy(), subverenigingVan('K'), voegLocatieToe('K', VERBODEN)],
+    historiek: geen(LOCATIE),
+  },
+  {
     id: 'NM22',
-    name: 'Wijzig basisgegevens namens een andere koepel dan die van de subvereniging -> 403, niets gewijzigd',
+    name: 'Namens een andere koepel dan die van de subvereniging -> 403, niets gewijzigd',
     verenigingen: TWEE_KOEPELS,
     stappen: [koepelMetPrivacy('K'), koepelMetPrivacy('L'), subverenigingVan('K'), wijzigKorteNaam('L', VERBODEN)],
     historiek: geen(KORTE_NAAM),
   },
   {
     id: 'NM23',
-    name: 'Wijzig basisgegevens namens de koepel van een beëindigd lidmaatschap -> 403, niets gewijzigd',
+    name: 'Namens de koepel van een beëindigd lidmaatschap -> 403, niets gewijzigd',
     verenigingen: KOEPEL,
     stappen: [koepelMetPrivacy(), wachtOp('K'), lidmaatschap('K', { tot: '{{gisteren}}' }), wijzigKorteNaam('K', VERBODEN)],
     historiek: geen(KORTE_NAAM),
   },
   {
+    id: 'NM27',
+    name: 'Namens de koepel van een lidmaatschap dat pas morgen begint -> 403, niets gewijzigd',
+    verenigingen: KOEPEL,
+    stappen: [koepelMetPrivacy(), wachtOp('K'), lidmaatschap('K', { van: '{{morgen}}' }), wijzigKorteNaam('K', VERBODEN)],
+    historiek: geen(KORTE_NAAM),
+  },
+  {
     id: 'NM24',
-    name: 'Wijzig basisgegevens namens een vereniging die als geen koepel geïdentificeerd is -> 403, niets gewijzigd',
+    name: 'Namens een vereniging die als geen koepel geïdentificeerd is -> 403, niets gewijzigd',
     verenigingen: KOEPEL,
     stappen: [koepelMetPrivacy(), wachtOp('K'), lidmaatschap('K'), geenKoepel(), wijzigKorteNaam('K', VERBODEN)],
     historiek: geen(KORTE_NAAM),
   },
-  ...beideKbo(['NM25', 'NM26'], {
-    actie: 'Wijzig basisgegevens van een KBO-vereniging',
-    doe: bewerking('Wijzig roepnaam', 'PATCH', 'kbo', { roepnaam: 'Rivendell {{$randomInt}}' }),
-  }),
 ];
 
 const contactgegevens = [
@@ -595,6 +631,7 @@ const verwijderen = [
   }),
 ];
 
+// Zonder, ongeldige of onbekende vr-namens (op een locatie).
 const vrNamens = [
   {
     id: 'NM130',
@@ -621,28 +658,333 @@ const vrNamens = [
   },
 ];
 
+// Registreren met vr-namens (GeregistreerdNamensMiddleware): de vereniging in vr-namens moet bestaan (niet verwijderd,
+// niet dubbel); of ze een koepel is, telt pas wanneer ze later namens die registratie handelt.
+const registreerNamens = (namens, verwacht = ok()) => ({
+  naam: `Registreer vereniging ${namensTekst(namens)}`,
+  actie: 'POST',
+  url: '{{registreerVereniging}}',
+  headers: namensHeader(namens),
+  body: { naam: 'Regressie namens ' + namens + ' {{$randomUUID}}' },
+  verwacht,
+  ...(verwacht.status === 202 ? { bewaarId: 'vCodeA' } : {}),
+});
+const registratie = [
+  {
+    id: 'NM133',
+    name: 'Registreer een vereniging namens een koepel -> 202, de historiek toont namens wie',
+    geenRegistratie: true,
+    verenigingen: KOEPEL,
+    stappen: [registreerNamens('K')],
+    historiek: eenmaal('VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd', 'K'),
+  },
+  {
+    id: 'NM134',
+    name: 'Registreer een vereniging namens een onbekende vereniging -> 403',
+    geenRegistratie: true,
+    stappen: [registreerNamens(ONBEKENDE_VCODE, VERBODEN)],
+  },
+];
+
+// Relatieaanvragen: vr-namens is verplicht en moet een partij zijn. De verkeerde partij geeft 403: indienen namens een
+// vereniging die geen partij is, bevestigen of weigeren namens de aanvrager, intrekken namens de ontvanger.
+// A dient een lidmaatschapsaanvraag in bij K: A is de aanvrager, K de ontvanger.
+const AANVRAAG = '{{aanvraagId}}';
+const dienLidmaatschapsaanvraagIn = (namens, verwacht = ok()) => ({
+  naam: `Dien lidmaatschapsaanvraag van A bij K in ${namensTekst(namens)}`,
+  actie: 'POST',
+  beheerPad: 'v1/relatieaanvragen',
+  headers: namensHeader(namens),
+  body: { koepelVCode: '{{vCodeK}}', verenigingVCode: '{{vCodeA}}', relatieType: 'Lidmaatschap' },
+  verwacht,
+  ...(verwacht.status === 202 ? { bewaarId: 'aanvraagId' } : {}),
+});
+const handelAanvraagAf = (afhandeling, naam, body) => (namens, verwacht = ok()) => ({
+  naam: `${naam} ${namensTekst(namens)}`,
+  actie: 'POST',
+  beheerPad: `v1/relatieaanvragen/${AANVRAAG}/${afhandeling}`,
+  headers: namensHeader(namens),
+  ...(body === undefined ? {} : { body }),
+  verwacht,
+});
+const bevestigAanvraag = handelAanvraagAf('bevestiging', 'Bevestig de aanvraag', {});
+const weigerAanvraag = handelAanvraagAf('weigering', 'Weiger de aanvraag');
+const trekAanvraagIn = handelAanvraagAf('intrekking', 'Trek de aanvraag in');
+const aanvraagStatus = (status) => ({
+  naam: `Relatieaanvraag: ${status}`,
+  pad: `v1/relatieaanvragen/${AANVRAAG}?expectedSequence={{sequence}}`,
+  spec: { props: { aanvraagId: AANVRAAG, status } },
+});
+const MET_AANVRAAG = [koepelMetPrivacy(), dienLidmaatschapsaanvraagIn('A')];
+const relatieaanvragen = [
+  {
+    id: 'NM180',
+    name: 'Dien relatieaanvraag in namens de vereniging -> 202',
+    verenigingen: KOEPEL,
+    stappen: MET_AANVRAAG,
+    controles: [{ ...aanvraagStatus('Aangevraagd'), spec: { props: { aanvraagId: AANVRAAG, status: 'Aangevraagd', aangevraagdDoor: '{{vCodeA}}' } } }],
+  },
+  {
+    id: 'NM181',
+    name: 'Dien relatieaanvraag in namens een vereniging die geen partij is -> 403, geen aanvraag',
+    verenigingen: { K: { kbo: true }, X: {} },
+    stappen: [koepelMetPrivacy(), dienLidmaatschapsaanvraagIn('X', { status: 403, detail: BERICHT.geenPartij })],
+    controles: [{ naam: 'Relatieaanvragen van A: geen', pad: 'v1/verenigingen/{{vCodeA}}/relatieaanvragen?expectedSequence={{sequence}}', spec: lijstOp('relatieaanvragen', []) }],
+  },
+  {
+    id: 'NM182',
+    name: 'Bevestig relatieaanvraag namens de ontvanger -> 202, lidmaatschap',
+    verenigingen: KOEPEL,
+    stappen: [...MET_AANVRAAG, bevestigAanvraag('K')],
+    historiek: { bevat: [{ gebeurtenis: 'LidmaatschapWerdToegevoegd', aantal: 1 }] },
+    controles: [aanvraagStatus('Bevestigd')],
+  },
+  {
+    id: 'NM183',
+    name: 'Bevestig relatieaanvraag namens de aanvrager -> 403, aanvraag blijft open',
+    verenigingen: KOEPEL,
+    stappen: [...MET_AANVRAAG, bevestigAanvraag('A', { status: 403, detail: BERICHT.nietDeOntvanger })],
+    historiek: geen('Lidmaatschap'),
+    controles: [aanvraagStatus('Aangevraagd')],
+  },
+  {
+    id: 'NM184',
+    name: 'Weiger relatieaanvraag namens de ontvanger -> 202',
+    verenigingen: KOEPEL,
+    stappen: [...MET_AANVRAAG, weigerAanvraag('K')],
+    controles: [aanvraagStatus('Geweigerd')],
+  },
+  {
+    id: 'NM185',
+    name: 'Weiger relatieaanvraag namens de aanvrager -> 403, aanvraag blijft open',
+    verenigingen: KOEPEL,
+    stappen: [...MET_AANVRAAG, weigerAanvraag('A', { status: 403, detail: BERICHT.nietDeOntvanger })],
+    controles: [aanvraagStatus('Aangevraagd')],
+  },
+  {
+    id: 'NM186',
+    name: 'Trek relatieaanvraag in namens de aanvrager -> 202',
+    verenigingen: KOEPEL,
+    stappen: [...MET_AANVRAAG, trekAanvraagIn('A')],
+    controles: [aanvraagStatus('Ingetrokken')],
+  },
+  {
+    id: 'NM187',
+    name: 'Trek relatieaanvraag in namens de ontvanger -> 403, aanvraag blijft open',
+    verenigingen: KOEPEL,
+    stappen: [...MET_AANVRAAG, trekAanvraagIn('K', { status: 403, detail: BERICHT.nietDeAanvrager })],
+    controles: [aanvraagStatus('Aangevraagd')],
+  },
+];
+
+// ================================================================ lezen
+//
+// Elke GET van de Admin API die vr-namens leest. Beheer detail, historiek en zoeken zijn beperkt (NamensLeesmachtiging,
+// dezelfde regels als wijzigen): 200 en 403 (zoeken: gevonden en niet gevonden). Koepelgegevens en de relatieaanvragen
+// zijn niet beperkt (geen persoonsgegevens, beslist op 2026-12-09): 200 namens een partij en 200 namens een vereniging
+// zonder band.
+// Een geslaagde lezing is een controle (herhaald tot 200: de koepelrelaties kunnen achterlopen, 412); een geweigerde
+// een GET die herhaald wordt tot 403. Zoeken heeft geen sequence: eerst wachten tot A zonder vr-namens gevonden wordt,
+// pas dan betekent 'niet gevonden' met vr-namens iets.
+const DETAIL = 'v1/verenigingen/{{vCodeA}}?expectedSequence={{sequence}}';
+const HISTORIEK = 'v1/verenigingen/{{vCodeA}}/historiek?expectedSequence={{sequence}}';
+const ZOEK_A = 'v1/verenigingen/zoeken?q=vCode:{{vCodeA}}';
+const leesDetail = (namens) => ({
+  naam: `Beheer detail van A ${namensTekst(namens)}`,
+  pad: DETAIL,
+  headers: namensHeader(namens),
+  spec: { props: { vereniging: { vCode: '{{vCodeA}}' } } },
+});
+const leesHistoriek = (namens) => ({
+  naam: `Historiek van A ${namensTekst(namens)}`,
+  pad: HISTORIEK,
+  headers: namensHeader(namens),
+  spec: { props: { vCode: '{{vCodeA}}' } },
+});
+const LEZEN_TOEGESTAAN = (namens) => [leesDetail(namens), leesHistoriek(namens)];
+const weigerLezen = (wat, pad) => (namens, verwacht = VERBODEN) => ({
+  naam: `Lees ${wat} van A ${namensTekst(namens)}`,
+  actie: 'GET',
+  beheerPad: pad,
+  headers: namensHeader(namens),
+  verwacht,
+  herhaal: true,
+});
+const weigerDetail = weigerLezen('beheer detail', DETAIL);
+const weigerHistoriek = weigerLezen('historiek', HISTORIEK);
+const LEZEN_VERBODEN = (namens) => [weigerDetail(namens), weigerHistoriek(namens)];
+const zoekA = (namens, gevonden) => ({
+  naam: `Zoek A ${namensTekst(namens)}: ${gevonden ? 'gevonden' : 'niet gevonden'}`,
+  pad: ZOEK_A,
+  headers: namensHeader(namens),
+  spec: (gevonden ? bevatOp : zonderOp)('verenigingen', [{ vCode: '{{vCodeA}}' }]),
+});
+const stopA = { naam: 'Stop A', actie: 'POST', pad: 'stop', body: { einddatum: '{{vandaag}}' } };
+const ACTIEF_LID = [koepelMetPrivacy(), wachtOp('K'), lidmaatschap('K')];
+
+const leesBeheerDetail = [
+  { id: 'NM151', name: 'Beheer detail namens de koepel van een actief lid -> 200', verenigingen: KOEPEL, stappen: ACTIEF_LID, controles: [leesDetail('K')] },
+  { id: 'NM153', name: 'Beheer detail namens een koepel zonder band met de vereniging -> 403', verenigingen: KOEPEL, stappen: [koepelMetPrivacy(), weigerDetail('K')] },
+];
+const leesHistoriekScenarios = [
+  { id: 'NM166', name: 'Historiek namens de koepel van een actief lid -> 200', verenigingen: KOEPEL, stappen: ACTIEF_LID, controles: [leesHistoriek('K')] },
+  { id: 'NM167', name: 'Historiek namens een koepel zonder band met de vereniging -> 403', verenigingen: KOEPEL, stappen: [koepelMetPrivacy(), weigerHistoriek('K')] },
+];
+const leesZoeken = [
+  { id: 'NM159', name: 'Zoek namens de koepel van een actief lid -> gevonden', verenigingen: KOEPEL, stappen: ACTIEF_LID, controles: [zoekA(null, true), zoekA('K', true)] },
+  { id: 'NM160', name: 'Zoek namens een koepel zonder band met de vereniging -> niet gevonden', verenigingen: KOEPEL, stappen: [koepelMetPrivacy()], controles: [zoekA(null, true), zoekA('K', false)] },
+];
+const koepelgegevensVanK = (namens) => ({
+  naam: `Koepelgegevens van K ${namensTekst(namens)}`,
+  pad: 'v1/verenigingen/{{vCodeK}}/koepelgegevens?expectedSequence={{sequence}}',
+  headers: namensHeader(namens),
+  spec: { props: { vCode: '{{vCodeK}}' }, ...bevatOp('koepelgegevens.leden', [{ vCode: '{{vCodeA}}' }]) },
+});
+const leesKoepelgegevens = [
+  { id: 'NM168', name: 'Koepelgegevens namens de koepel zelf -> 200, met haar lid', verenigingen: KOEPEL, stappen: ACTIEF_LID, controles: [koepelgegevensVanK('K')] },
+  {
+    id: 'NM165',
+    name: 'Koepelgegevens namens een vereniging zonder band -> 200, niet beperkt door vr-namens',
+    verenigingen: { K: { kbo: true }, X: {} },
+    stappen: ACTIEF_LID,
+    controles: [koepelgegevensVanK('X')],
+  },
+];
+const relatieaanvragenVanA = (namens) => ({
+  naam: `Relatieaanvragen van A ${namensTekst(namens)}`,
+  pad: 'v1/verenigingen/{{vCodeA}}/relatieaanvragen?expectedSequence={{sequence}}',
+  headers: namensHeader(namens),
+  spec: lijstOp('relatieaanvragen', [{ aanvraagId: AANVRAAG }]),
+});
+const relatieaanvraagDetail = (namens) => ({
+  ...aanvraagStatus('Aangevraagd'),
+  naam: `Detail relatieaanvraag ${namensTekst(namens)}`,
+  headers: namensHeader(namens),
+});
+const leesRelatieaanvragen = [
+  { id: 'NM190', name: 'Relatieaanvragen van een vereniging namens de vereniging zelf -> 200', verenigingen: KOEPEL, stappen: MET_AANVRAAG, controles: [relatieaanvragenVanA('A')] },
+  {
+    id: 'NM191',
+    name: 'Relatieaanvragen van een vereniging namens een vereniging zonder band -> 200, niet beperkt door vr-namens',
+    verenigingen: { K: { kbo: true }, X: {} },
+    stappen: MET_AANVRAAG,
+    controles: [relatieaanvragenVanA('X')],
+  },
+];
+const leesRelatieaanvraag = [
+  { id: 'NM192', name: 'Detail relatieaanvraag namens de aanvrager -> 200', verenigingen: KOEPEL, stappen: MET_AANVRAAG, controles: [relatieaanvraagDetail('A')] },
+  {
+    id: 'NM193',
+    name: 'Detail relatieaanvraag namens een vereniging die geen partij is -> 200, niet beperkt door vr-namens',
+    verenigingen: { K: { kbo: true }, X: {} },
+    stappen: MET_AANVRAAG,
+    controles: [relatieaanvraagDetail('X')],
+  },
+];
+
+// De regels van NamensLeesmachtiging: elke reden voor 200 of 403 (zoeken: gevonden of niet).
+const regelsLezen = [
+  { id: 'NM150', name: 'Lees detail en historiek namens de koepel van een subvereniging -> 200', verenigingen: KOEPEL, stappen: [koepelMetPrivacy(), subverenigingVan('K')], controles: LEZEN_TOEGESTAAN('K') },
+  { id: 'NM152', name: 'Lees detail en historiek namens de vereniging zelf -> 200', controles: LEZEN_TOEGESTAAN('A') },
+  {
+    id: 'NM154',
+    name: 'Lees detail en historiek namens de koepel zonder geaccepteerde privacyverklaring -> 403',
+    verenigingen: KOEPEL,
+    stappen: [koepelZonderPrivacy(), subverenigingVan('K'), ...LEZEN_VERBODEN('K')],
+  },
+  {
+    id: 'NM155',
+    name: 'Lees detail en historiek namens de koepel van een beëindigd lidmaatschap -> 403',
+    verenigingen: KOEPEL,
+    stappen: [koepelMetPrivacy(), wachtOp('K'), lidmaatschap('K', { tot: '{{gisteren}}' }), ...LEZEN_VERBODEN('K')],
+  },
+  {
+    id: 'NM156',
+    name: 'Lees detail en historiek namens de koepel van een lidmaatschap dat pas morgen begint -> 403',
+    verenigingen: KOEPEL,
+    stappen: [koepelMetPrivacy(), wachtOp('K'), lidmaatschap('K', { van: '{{morgen}}' }), ...LEZEN_VERBODEN('K')],
+  },
+  {
+    id: 'NM157',
+    name: 'Lees detail en historiek namens een vereniging die als geen koepel geïdentificeerd is -> 403',
+    verenigingen: KOEPEL,
+    stappen: [...ACTIEF_LID, geenKoepel(), ...LEZEN_VERBODEN('K')],
+  },
+  {
+    id: 'NM158',
+    name: 'Lees detail en historiek namens de koepel van een gestopt lid -> 200',
+    verenigingen: KOEPEL,
+    stappen: [...ACTIEF_LID, stopA],
+    controles: [{ ...leesDetail('K'), spec: { props: { vereniging: { vCode: '{{vCodeA}}', status: 'Gestopt' } } } }, leesHistoriek('K')],
+  },
+  { id: 'NM161', name: 'Zoek namens de koepel van een gestopt lid -> gevonden', verenigingen: KOEPEL, stappen: [...ACTIEF_LID, stopA], controles: [zoekA(null, true), zoekA('K', true)] },
+  {
+    id: 'NM162',
+    name: 'Zoek namens de vereniging zelf -> gevonden, namens een andere vereniging niet',
+    verenigingen: { X: {} },
+    controles: [zoekA(null, true), zoekA('A', true), zoekA('X', false)],
+  },
+  {
+    id: 'NM163',
+    name: 'Lees met een ongeldige vr-namens -> 400',
+    stappen: [
+      weigerDetail('ongeldig', fout(BERICHT.vCodeFormaat)),
+      weigerHistoriek('ongeldig', fout(BERICHT.vCodeFormaat)),
+      weigerLezen('zoekresultaten', ZOEK_A)('ongeldig', fout(BERICHT.vCodeFormaat)),
+    ],
+  },
+  {
+    id: 'NM164',
+    name: 'Lees namens een onbekende vereniging -> detail en historiek 403, zoeken vindt niets',
+    stappen: LEZEN_VERBODEN(ONBEKENDE_VCODE),
+    controles: [zoekA(null, true), zoekA(ONBEKENDE_VCODE, false)],
+  },
+];
+
 module.exports = {
   name: 'Namens-machtiging',
   description:
     'Machtiging op vr-namens: de vereniging in vr-namens mag een actie enkel doen op zichzelf, of als koepel (als koepel ' +
     'geïdentificeerd, privacyverklaring geaccepteerd) op haar subverenigingen en actieve leden. Anders 403. Zonder ' +
-    'vr-namens is er geen controle. Dit geldt voor elke bewerking van een vereniging, behalve de relatieaanvragen en ' +
-    'verfijnen naar subvereniging (eigen regels). Per feature heeft elke actie (voeg toe, wijzig, verwijder, ...) een ' +
-    'scenario met 202 en een met 403.',
+    'vr-namens is er geen controle. Wijzigen: per feature elke actie met een scenario met 202 en een met 403 (de ' +
+    'relatieaanvragen en verfijnen naar subvereniging hebben eigen regels). Lezen: elke GET met vr-namens, 200 en 403; ' +
+    'koepelgegevens en relatieaanvragen zijn niet beperkt. De machtigingsregels zelf (elke reden) staan in een eigen folder.',
   setup: SETUP_DATUMS,
   groepen: [
-    { name: 'Locaties', scenarios: locaties },
-    { name: 'Basisgegevens', scenarios: basisgegevens },
-    { name: 'Contactgegevens', scenarios: contactgegevens },
-    { name: 'Bankrekeningnummers', scenarios: bankrekeningnummers },
-    { name: 'Vertegenwoordigers', scenarios: vertegenwoordigers },
-    { name: 'Erkenningen', scenarios: erkenningen },
-    { name: 'Lidmaatschappen', scenarios: lidmaatschappen },
-    { name: 'Koepels', scenarios: koepels },
-    { name: 'Subverenigingen', scenarios: subverenigingen },
-    { name: 'Stopzetting', scenarios: stopzetting },
-    { name: 'Dubbelmerge', scenarios: dubbelmerge },
-    { name: 'Verwijderen', scenarios: verwijderen },
-    { name: 'vr-namens', scenarios: vrNamens },
+    {
+      name: 'Wijzigen',
+      groepen: [
+        { name: 'Machtigingsregels', scenarios: regelsWijzigen },
+        { name: 'vr-namens', scenarios: vrNamens },
+        { name: 'Registratie', scenarios: registratie },
+        { name: 'Locaties', scenarios: locaties },
+        { name: 'Basisgegevens', scenarios: basisgegevens },
+        { name: 'Hoofdactiviteiten', scenarios: hoofdactiviteiten },
+        { name: 'Werkingsgebieden', scenarios: werkingsgebieden },
+        { name: 'Contactgegevens', scenarios: contactgegevens },
+        { name: 'Bankrekeningnummers', scenarios: bankrekeningnummers },
+        { name: 'Vertegenwoordigers', scenarios: vertegenwoordigers },
+        { name: 'Erkenningen', scenarios: erkenningen },
+        { name: 'Lidmaatschappen', scenarios: lidmaatschappen },
+        { name: 'Koepels', scenarios: koepels },
+        { name: 'Subverenigingen', scenarios: subverenigingen },
+        { name: 'Stopzetting', scenarios: stopzetting },
+        { name: 'Dubbelmerge', scenarios: dubbelmerge },
+        { name: 'Verwijderen', scenarios: verwijderen },
+        { name: 'Relatieaanvragen', scenarios: relatieaanvragen },
+      ],
+    },
+    {
+      name: 'Lezen',
+      groepen: [
+        { name: 'Machtigingsregels', scenarios: regelsLezen },
+        { name: 'Beheer detail', scenarios: leesBeheerDetail },
+        { name: 'Historiek', scenarios: leesHistoriekScenarios },
+        { name: 'Beheer zoeken', scenarios: leesZoeken },
+        { name: 'Koepelgegevens', scenarios: leesKoepelgegevens },
+        { name: 'Relatieaanvragen van een vereniging', scenarios: leesRelatieaanvragen },
+        { name: 'Detail relatieaanvraag', scenarios: leesRelatieaanvraag },
+      ],
+    },
   ],
 };
