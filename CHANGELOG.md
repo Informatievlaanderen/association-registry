@@ -1,3 +1,10 @@
+## [8.352.1](https://github.com/informatievlaanderen/association-registry/compare/v8.352.0...v8.352.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* or-3307 change 400 for vr namens to 403 ([978050a](https://github.com/informatievlaanderen/association-registry/commit/978050a3ccf56c1daea1a854d63f7edfabfe74d3))
+
 # [8.352.0](https://github.com/informatievlaanderen/association-registry/compare/v8.351.0...v8.352.0) (2026-12-09)
 
 
