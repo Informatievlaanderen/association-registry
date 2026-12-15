@@ -140,7 +140,9 @@ const TWEE_KOEPELS = { K: { kbo: true }, L: { kbo: true } };
 // historiek van A
 // namens: de vereniging in vr-namens die de historiek bij de gebeurtenis toont (een rol); null = zonder vr-namens
 const metNamens = (namens) => (namens === undefined ? {} : { namens: namens === null ? null : vCode(namens) });
-const eenmaal = (gebeurtenis, namens) => ({ bevat: [{ gebeurtenis, aantal: 1, ...metNamens(namens) }] });
+// data: a subset of the gebeurtenis data, to tell it apart from the same gebeurtenis in the preparation (e.g. the
+// lidmaatschap with K that makes A an actief lid, next to the lidmaatschap at L that the scenario adds).
+const eenmaal = (gebeurtenis, namens, data) => ({ bevat: [{ gebeurtenis, aantal: 1, ...(data ? { data } : {}), ...metNamens(namens) }] });
 const geen = (gebeurtenis) => ({ geen: [gebeurtenis] });
 const LOCATIE = 'LocatieWerdToegevoegd';
 const KORTE_NAAM = 'KorteNaamWerdGewijzigd';
@@ -169,13 +171,13 @@ const voorbereiding = (naam, actie, pad, body, extra = {}) => ({ naam, actie, pa
 // - namens de koepel van een subvereniging (relatie 'sub') of van een actief lid ('lid') -> 202, de gebeurtenis 1x;
 // - namens een koepel zonder band met de vereniging -> 403, de gebeurtenis niet.
 // voor: stappen zonder vr-namens die de actie mogelijk maken (na de band met K).
-const toegestaan = ({ id, actie, doe, gebeurtenis, voor = [], relatie = 'sub', verenigingen = {}, vereist }) => ({
+const toegestaan = ({ id, actie, doe, gebeurtenis, data, voor = [], relatie = 'sub', verenigingen = {}, vereist }) => ({
   id,
   name: `${actie} namens de koepel van ${relatie === 'sub' ? 'een subvereniging' : 'een actief lid'} -> 202`,
   verenigingen: { ...KOEPEL, ...verenigingen },
   ...(vereist ? { vereist } : {}),
   stappen: [koepelMetPrivacy(), ...(relatie === 'sub' ? [subverenigingVan('K')] : [wachtOp('K'), lidmaatschap('K')]), ...voor, doe('K')],
-  historiek: eenmaal(gebeurtenis, 'K'),
+  historiek: eenmaal(gebeurtenis, 'K', data),
 });
 const verboden = ({ id, actie, doe, gebeurtenis, voor = [], verenigingen = {}, vereist }) => ({
   id,
@@ -477,6 +479,7 @@ const lidmaatschappen = [
     voor: [koepelMetPrivacy('L'), wachtOp('L')],
     doe: bewerking('Voeg lidmaatschap van A bij L toe', 'POST', 'lidmaatschappen', { andereVereniging: '{{vCodeL}}' }),
     gebeurtenis: 'LidmaatschapWerdToegevoegd',
+    data: { andereVereniging: '{{vCodeL}}' },
   }),
   ...beide(['NM82', 'NM83'], {
     actie: 'Wijzig lidmaatschap',
