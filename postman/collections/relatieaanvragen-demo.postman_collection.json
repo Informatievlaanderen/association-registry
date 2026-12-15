@@ -52,13 +52,20 @@
           "        kboNummer: (uitgezonderd = []) =>",
           "            (pm.variables.get('kboModus') || 'random') === 'random'",
           "                ? funcs.randomKBO()",
-          "                : funcs.pickOne(",
-          "                      String(pm.variables.get('testdata_kboNummers') || '')",
-          "                          .split(',')",
-          "                          .map((x) => x.trim())",
-          "                          .filter((x) => x && !uitgezonderd.includes(x))",
-          "                  ),",
+          "                : funcs.pickOne(funcs.kboNummers().filter((x) => !uitgezonderd.includes(x))),",
+          "        // testdata_kboNummers, or only this collection's share of it: the collections that change the koepelstatus",
+          "        // (koepels, relatieaanvragen, ...) each get their own numbers through the collection variable kboSchijf",
+          "        // ('<nummer>/<aantal>', set by postman/generate.js), so they can run at the same time on Test without",
+          "        // changing each other's verenigingen. Without kboSchijf: the whole list.",
+          "        kboNummers: () => {",
+          "            const lijst = String(pm.variables.get('testdata_kboNummers') || '').split(',').map((x) => x.trim()).filter(Boolean);",
+          "            const schijf = /^(\\d+)\\/(\\d+)$/.exec(String(pm.collectionVariables.get('kboSchijf') || ''));",
+          "            // schijf n of m: every m-th number, starting at the n-th (n counts from 1)",
+          "            return schijf ? lijst.filter((_, i) => i % Number(schijf[2]) === Number(schijf[1]) - 1) : lijst;",
+          "        },",
           "    };",
+          "    if ((pm.variables.get('kboModus') || 'random') !== 'random' && pm.collectionVariables.get('kboSchijf'))",
+          "        console.log('🏢 KBO-nummers: schijf ' + pm.collectionVariables.get('kboSchijf') + ' van testdata_kboNummers, ' + funcs.kboNummers().length + ' nummers');",
           "",
           "    // Token: the secrets are a plain value (Local, --env-var in GitHub) or a {{vault:...}} reference (Test in the app).",
           "    // Reading the vault from a script requires \"vault in scripts\" to be enabled in Postman; without it pm.vault.get",
@@ -134,6 +141,13 @@
           ""
         ]
       }
+    }
+  ],
+  "variable": [
+    {
+      "key": "kboSchijf",
+      "value": "3/5",
+      "type": "string"
     }
   ],
   "item": [
