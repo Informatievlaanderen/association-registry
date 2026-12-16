@@ -158,13 +158,13 @@ subverenigingen = rijen subvereniging
 
 1. `namens == vCode` → ok.
 2. Anders de `VerenigingState` van namens uit de event store. `KanHandelen` eist: ze bestaat, is niet verwijderd en niet `Dubbel`, zoals `NamensMachtigingMiddleware.LoadNamens`.
-3. Dan de `VerenigingState` van de vereniging, en `NamensMachtiging.Create(namens, vereniging, vandaag)`: koepelstatus `Koepel`, privacyverklaring aanvaard, en de vereniging is subvereniging of actief lid van namens. Het lidmaatschap en de subvereniging staan in de stream van de vereniging, niet in die van de koepel.
+3. Dan de `VerenigingState` van de vereniging, en `NamensMachtiging.Create(namens, vereniging, vandaag)`: koepelstatus `Koepel`, privacyverklaring aanvaard, niet gestopt (2026-12-16), en de vereniging is subvereniging of actief lid van namens. Het lidmaatschap en de subvereniging staan in de stream van de vereniging, niet in die van de koepel.
 
 Lukt het niet, dan volgt `NamensIsNietGemachtigdVoorVereniging`, een `403` via de bestaande `ForbiddenExceptionHandler`. Lezen en schrijven gebruiken zo letterlijk dezelfde regel. Vroeger las de check de koepelrelatie-projectie; die kan achterlopen, en dan las een koepel nog een vereniging waarvan de relatie net beëindigd was. Een `412` voor de relaties is er niet meer: de event store loopt niet achter. Kost: twee streams laden per lezing met `vr-namens` van een andere vereniging, net als bij elk command.
 
 **Niet beperkt** (beslist 2026-12-09): `GET /koepelgegevens` en de GET-endpoints van relatieaanvragen. Ze bevatten geen persoonsgegevens, dus iedereen mag ze lezen, ook met `vr-namens`. Enkel detail, historiek en zoeken zijn beperkt.
 
-**Zoeken** (herzien 2026-12-16). `Zoekfilter(namens)` laadt namens uit de event store: kan ze handelen (niet onbekend, verwijderd of dubbel) en als koepel (`NamensMachtiging.KanHandelenAlsKoepel`: koepelstatus `Koepel`, privacyverklaring aanvaard)? Het filter zelf zit op het zoekdocument, in de ES-query (`BeheerVerenigingenZoekQuery.ZichtbaarVoor`), niet meer als lijst vCodes uit de koepelrelatie-projectie:
+**Zoeken** (herzien 2026-12-16). `Zoekfilter(namens)` laadt namens uit de event store: kan ze handelen (niet onbekend, verwijderd of dubbel) en als koepel (`NamensMachtiging.KanHandelenAlsKoepel`: koepelstatus `Koepel`, privacyverklaring aanvaard, niet gestopt)? Het filter zelf zit op het zoekdocument, in de ES-query (`BeheerVerenigingenZoekQuery.ZichtbaarVoor`), niet meer als lijst vCodes uit de koepelrelatie-projectie:
 
 - `vCode == namens` (zichzelf);
 - als koepel ook: een `nested` lidmaatschap met `andereVereniging == namens` en status `Actief`, of `subverenigingVan.andereVereniging == namens`; en dan niet `Gestopt`.
