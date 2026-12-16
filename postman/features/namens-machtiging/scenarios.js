@@ -4,7 +4,7 @@
 // bewerking van een vereniging (de guard-test Every_Edit_Command_Targets_A_Vereniging houdt dat bij).
 // - Zonder vr-namens: geen controle (een beheerder of een proces handelt).
 // - Met vr-namens: toegestaan als het dezelfde vereniging is, of haar koepel: als koepel geïdentificeerd, met een
-//   geaccepteerde privacyverklaring, en de vereniging is haar subvereniging of heeft een lidmaatschap dat vandaag loopt.
+//   geaccepteerde privacyverklaring, niet gestopt, en de vereniging is haar subvereniging of heeft een lidmaatschap dat vandaag loopt.
 // - De historiek toont bij elke gebeurtenis namens wie ze gebeurde (namens = vr-namens; zonder vr-namens geen namens):
 //   elk 202-scenario controleert dat.
 // - Een lidmaatschap loopt vandaag als het de status Actief heeft en vandaag binnen van/tot valt: een beëindigd of
@@ -957,7 +957,7 @@ module.exports = {
   name: 'Namens-machtiging',
   description:
     'Machtiging op vr-namens: de vereniging in vr-namens mag een actie enkel doen op zichzelf, of als koepel (als koepel ' +
-    'geïdentificeerd, privacyverklaring geaccepteerd) op haar subverenigingen en actieve leden. Anders 403. Zonder ' +
+    'geïdentificeerd, privacyverklaring geaccepteerd, niet gestopt) op haar subverenigingen en actieve leden. Anders 403. Zonder ' +
     'vr-namens is er geen controle. Wijzigen: per feature elke actie met een scenario met 202 en een met 403 (de ' +
     'relatieaanvragen en verfijnen naar subvereniging hebben eigen regels). Lezen: elke GET met vr-namens, 200 en 403; ' +
     'koepelgegevens en relatieaanvragen zijn niet beperkt. De machtigingsregels zelf (elke reden) staan in een eigen folder.',

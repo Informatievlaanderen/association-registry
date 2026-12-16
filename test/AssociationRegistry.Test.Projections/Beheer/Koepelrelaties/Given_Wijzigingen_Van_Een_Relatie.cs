@@ -26,6 +26,58 @@ public class Given_NaamVanLidWerdGewijzigd(KoepelrelatieScenarioFixture<NaamVanL
 }
 
 [Collection(nameof(ProjectionContext))]
+public class Given_NaamVanLidWerdGewijzigdInKbo(
+    KoepelrelatieScenarioFixture<NaamVanLidWerdGewijzigdInKboScenario> fixture
+) : KoepelrelatieScenarioClassFixture<NaamVanLidWerdGewijzigdInKboScenario>
+{
+    private string NieuweNaam => fixture.Scenario.NaamWerdGewijzigdInKbo.Naam;
+
+    [Fact]
+    public void Then_The_Vereniging_Has_The_New_Naam() =>
+        fixture.Result.Koepelgegevens(fixture.Scenario.LidUitKbo.VCode)!.Naam.Should().Be(NieuweNaam);
+
+    [Fact]
+    public void Then_The_Relatie_Has_The_New_Naam() =>
+        fixture.Result.Lidmaatschappen(fixture.Scenario.LidUitKbo.VCode).Single().Naam.Should().Be(NieuweNaam);
+
+    [Fact]
+    public void Then_Other_Relaties_Keep_Their_Naam() =>
+        fixture
+            .Result.Lidmaatschappen(fixture.Scenario.Basis.Lid.VCode)
+            .Single()
+            .Naam.Should()
+            .Be(fixture.Scenario.Basis.Lid.Naam);
+}
+
+[Collection(nameof(ProjectionContext))]
+public class Given_NaamVanKoepelWerdGewijzigdInKbo(
+    KoepelrelatieScenarioFixture<NaamVanKoepelWerdGewijzigdInKboScenario> fixture
+) : KoepelrelatieScenarioClassFixture<NaamVanKoepelWerdGewijzigdInKboScenario>
+{
+    [Fact]
+    public void Then_The_Koepel_Has_The_New_Naam() =>
+        fixture
+            .Result.Koepelgegevens(fixture.Scenario.Basis.Koepel.VCode)!
+            .Naam.Should()
+            .Be(fixture.Scenario.NaamWerdGewijzigdInKbo.Naam);
+
+    [Fact]
+    public void Then_Its_Leden_And_Subverenigingen_Keep_Their_Naam()
+    {
+        fixture
+            .Result.Lidmaatschappen(fixture.Scenario.Basis.Lid.VCode)
+            .Single()
+            .Naam.Should()
+            .Be(fixture.Scenario.Basis.Lid.Naam);
+
+        fixture
+            .Result.Subvereniging(fixture.Scenario.Basis.Subvereniging.VCode)!
+            .Naam.Should()
+            .Be(fixture.Scenario.Basis.Subvereniging.Naam);
+    }
+}
+
+[Collection(nameof(ProjectionContext))]
 public class Given_LidmaatschapWerdGewijzigd(KoepelrelatieScenarioFixture<LidmaatschapWerdGewijzigdScenario> fixture)
     : KoepelrelatieScenarioClassFixture<LidmaatschapWerdGewijzigdScenario>
 {

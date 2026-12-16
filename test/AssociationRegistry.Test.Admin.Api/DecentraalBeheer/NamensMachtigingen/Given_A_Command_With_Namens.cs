@@ -17,7 +17,7 @@ using static Relatieaanvragen.Verenigingen;
 
 /// <summary>
 ///     vr-namens may act on a vereniging when it is that vereniging, or its koepel: identified as koepel, with an accepted
-///     privacyverklaring, and the vereniging is its subvereniging or has an actief lidmaatschap with it: status Actief
+///     privacyverklaring, not gestopt, and the vereniging is its subvereniging or has an actief lidmaatschap with it: status Actief
 ///     and the geldigheidsperiode runs today.
 /// </summary>
 public class Given_A_Command_With_Namens
@@ -71,6 +71,21 @@ public class Given_A_Command_With_Namens
             { KboVereniging(KoepelA), Vzer(VerenigingC).AlsSubverenigingVan(KoepelA) },
             { OnbekendOfHetEenKoepelIs(KoepelA), Vzer(VerenigingC).AlsSubverenigingVan(KoepelA) },
             { GeenKoepel(KoepelA), Vzer(VerenigingC).AlsSubverenigingVan(KoepelA) },
+            // the koepel is gestopt
+            {
+                KoepelMetPrivacyverklaring(KoepelA) with
+                {
+                    VerenigingStatus = VerenigingStatus.Gestopt,
+                },
+                Vzer(VerenigingC).AlsSubverenigingVan(KoepelA)
+            },
+            {
+                KoepelMetPrivacyverklaring(KoepelA) with
+                {
+                    VerenigingStatus = VerenigingStatus.Gestopt,
+                },
+                Vzer(VerenigingC).MetLidmaatschap(KoepelA)
+            },
         };
 
     [Theory]
