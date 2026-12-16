@@ -6,6 +6,7 @@ using AssociationRegistry.Admin.Api.Infrastructure.CommandMiddleware;
 using AssociationRegistry.Admin.Api.Infrastructure.WebApi;
 using AssociationRegistry.Admin.Api.Infrastructure.WebApi.Middleware;
 using AssociationRegistry.Admin.Api.Infrastructure.WebApi.Swagger.Annotations;
+using AssociationRegistry.Admin.Api.Infrastructure.WebApi.Swagger.Examples;
 using AssociationRegistry.Admin.Api.Infrastructure.WebApi.Validation;
 using AssociationRegistry.Framework;
 using AssociationRegistry.Hosts.Configuration.ConfigurationBindings;
@@ -53,6 +54,10 @@ public class RegistreerVerenigingUitKboController : ApiController
     ///     Bij het registreren van de vereniging wordt een sequentie teruggegeven via de `VR-Sequence` header.
     ///     Deze waarde kan gebruikt worden in andere endpoints om op te volgen of de zonet geregistreerde vereniging
     ///     al is doorgestroomd naar deze endpoints.
+    ///
+    ///     Met de `vr-namens` header gebeurt de registratie namens die vereniging: de historiek toont dan namens wie de
+    ///     vereniging geregistreerd werd. De vereniging in `vr-namens` moet bestaan en mag niet verwijderd of dubbel zijn.
+    ///     Was de vereniging al geregistreerd (200), dan verandert er niets.
     /// </remarks>
     /// <param name="request">De gegevens van de te registreren vereniging.</param>
     /// <param name="commandMetadataProvider"></param>
@@ -60,6 +65,7 @@ public class RegistreerVerenigingUitKboController : ApiController
     /// <response code="200">De vereniging was reeds geregistreerd in het register.</response>
     /// <response code="202">De vereniging met rechtspersoonlijkheid werd geregistreerd.</response>
     /// <response code="400">Er was een probleem met de doorgestuurde waarden.</response>
+    /// <response code="403">De vereniging in `vr-namens` bestaat niet, is verwijderd of is dubbel.</response>
     /// <response code="500">Er is een interne fout opgetreden.</response>
     [HttpPost("")]
     [ConsumesJson]
@@ -70,6 +76,7 @@ public class RegistreerVerenigingUitKboController : ApiController
     )]
     [SwaggerResponseExample(StatusCodes.Status500InternalServerError, typeof(InternalServerErrorResponseExamples))]
     [SwaggerResponseExample(StatusCodes.Status400BadRequest, typeof(ProblemAndValidationProblemDetailsExamples))]
+    [SwaggerResponseExample(StatusCodes.Status403Forbidden, typeof(NamensIsNietGemachtigdProblemDetailsExamples))]
     [LocationResponseHeader("De locatie van de geregistreerde vereniging.", StatusCodes.Status200OK)]
     [SequenceResponseHeader()]
     [ETagResponseHeader("De versie van de geregistreerde vereniging.")]
@@ -77,6 +84,7 @@ public class RegistreerVerenigingUitKboController : ApiController
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Post(
