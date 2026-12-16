@@ -1,5 +1,6 @@
 namespace AssociationRegistry.Test.Admin.Api.DecentraalBeheer.NamensMachtigingen;
 
+using AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Registratie.RegistreerVerenigingUitKbo;
 using AssociationRegistry.CommandHandling.DecentraalBeheer.Acties.Registratie.RegistreerVerenigingZonderEigenRechtspersoonlijkheid;
 using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
@@ -69,6 +70,29 @@ public class Given_A_Registratie_With_Namens
         var aggregateSession = new Mock<IAggregateSession>(MockBehavior.Strict);
 
         await Before(namens: null, aggregateSession.Object);
+    }
+
+    /// <summary>A registration from the KBO gets the same check: only the historiek keeps vr-namens.</summary>
+    [Fact]
+    public async ValueTask From_The_Kbo_With_An_Unknown_Vereniging_Then_It_Throws_NamensIsNietGemachtigdVoorVereniging()
+    {
+        var aggregateSession = new Mock<IAggregateSession>();
+        aggregateSession
+            .Setup(x => x.Load<VerenigingOfAnyKind>(KoepelA, It.IsAny<CommandMetadata>(), false, false))
+            .ThrowsAsync(new AggregateNotFoundException(KoepelA, typeof(VerenigingOfAnyKind)));
+
+        await Assert.ThrowsAsync<NamensIsNietGemachtigdVoorVereniging>(() =>
+            GeregistreerdNamensMiddleware.BeforeAsync(
+                new CommandEnvelope<RegistreerVerenigingUitKboCommand>(
+                    _fixture.Create<RegistreerVerenigingUitKboCommand>(),
+                    _fixture.Create<CommandMetadata>() with
+                    {
+                        Namens = KoepelA,
+                    }
+                ),
+                aggregateSession.Object
+            )
+        );
     }
 
     private Task Before(VCode? namens, IAggregateSession aggregateSession) =>
