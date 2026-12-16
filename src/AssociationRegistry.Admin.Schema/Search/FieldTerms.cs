@@ -10,4 +10,9 @@ public class FieldTerms
     public const string Naam = "naam.naam";
     public const string NaamExact = "naam.naamexact";
     public const string VCode = "vCode";
+    public const string Status = "status";
+    public const string Lidmaatschappen = "lidmaatschappen";
+    public const string LidmaatschapAndereVereniging = "lidmaatschappen.andereVereniging.keyword";
+    public const string LidmaatschapStatus = "lidmaatschappen.status";
+    public const string SubverenigingVanAndereVereniging = "subverenigingVan.andereVereniging.keyword";
 }

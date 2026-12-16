@@ -164,6 +164,21 @@ public static class VerenigingZoekDocumentMapping
                         },
                     },
                 },
+                // Searched with vr-namens (FieldTerms.SubverenigingVanAndereVereniging). Indices from before this
+                // mapping got the same field names from dynamic mapping (text with a keyword sub-field).
+                ["subverenigingVan"] = new ObjectProperty
+                {
+                    Properties = new Properties
+                    {
+                        ["andereVereniging"] = new TextProperty
+                        {
+                            Fields = new Properties
+                            {
+                                ["keyword"] = new KeywordProperty { Normalizer = BeheerZoekenNormalizer },
+                            },
+                        },
+                    },
+                },
             },
         };
 }

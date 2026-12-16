@@ -101,9 +101,9 @@ public class SearchVerenigingenController : ApiController
     ///
     ///     ### Namens een vereniging
     ///
-    ///     Met de `vr-namens` header zoekt een vereniging zelf. Ze vindt dan enkel wat ze mag lezen: zichzelf, en als
-    ///     koepel haar actieve leden en subverenigingen, als ze de privacyverklaring aanvaard heeft. Dat zijn dezelfde
-    ///     regels als bij het wijzigen.
+    ///     Met de `vr-namens` header zoekt een vereniging zelf. Ze vindt dan zichzelf, en als koepel haar leden met een
+    ///     actief lidmaatschap en haar subverenigingen, als ze de privacyverklaring aanvaard heeft. Gestopte leden en
+    ///     subverenigingen worden niet gevonden.
     /// </remarks>
     /// <param name="q">De querystring.</param>
     /// <param name="sort">De velden om op te sorteren.</param>
@@ -146,14 +146,14 @@ public class SearchVerenigingenController : ApiController
 
         var namensVCode = VrNamensHeader.Optioneel(namens);
 
-        var zichtbareVCodes = namensVCode is null
+        var namensZoekfilter = namensVCode is null
             ? null
-            : await leesmachtiging.ZichtbareVCodes(namensVCode, cancellationToken);
+            : await leesmachtiging.Zoekfilter(namensVCode, cancellationToken);
 
         try
         {
             var searchResponse = await query.ExecuteAsync(
-                new BeheerVerenigingenZoekFilter(q, sort, paginationQueryParams) { ZichtbareVCodes = zichtbareVCodes },
+                new BeheerVerenigingenZoekFilter(q, sort, paginationQueryParams) { Namens = namensZoekfilter },
                 cancellationToken
             );
 

@@ -103,7 +103,7 @@ public class VerenigingenHistoriekController : ApiController
         if (maybeHistoriekVereniging is not { } historiek)
             return await Response.WriteNotFoundProblemDetailsAsync(problemDetailsHelper);
 
-        await leesmachtiging.ThrowIfNietGemachtigd(namensVCode, historiek.VCode, expectedSequence, cancellationToken);
+        await leesmachtiging.ThrowIfNietGemachtigd(namensVCode, historiek.VCode, cancellationToken);
 
         return Ok(_mapper.Map(vCode, historiek));
     }

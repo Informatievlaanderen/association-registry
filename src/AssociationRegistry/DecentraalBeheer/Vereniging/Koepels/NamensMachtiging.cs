@@ -30,12 +30,15 @@ public sealed class NamensMachtiging
         if (namens.VCode == vereniging.VCode)
             return new NamensMachtiging(namens.VCode, vereniging.VCode);
 
-        Throw<NamensIsNietGemachtigdVoorVereniging>.IfNot(namens.Koepelgegevens.Koepelstatus.IsKoepel);
-        Throw<NamensIsNietGemachtigdVoorVereniging>.IfNot(namens.Koepelgegevens.PrivacyVerklaringGeaccepteerd);
+        Throw<NamensIsNietGemachtigdVoorVereniging>.IfNot(KanHandelenAlsKoepel(namens));
         Throw<NamensIsNietGemachtigdVoorVereniging>.IfNot(IsLidOfSubverenigingVan(vereniging, namens.VCode, vandaag));
 
         return new NamensMachtiging(namens.VCode, vereniging.VCode);
     }
+
+    /// <summary>The vereniging from vr-namens can act for its leden and subverenigingen: identified as koepel, with an accepted privacyverklaring.</summary>
+    public static bool KanHandelenAlsKoepel(VerenigingState namens) =>
+        namens.Koepelgegevens.Koepelstatus.IsKoepel && namens.Koepelgegevens.PrivacyVerklaringGeaccepteerd;
 
     private static bool IsLidOfSubverenigingVan(VerenigingState vereniging, VCode koepel, DateOnly vandaag) =>
         vereniging.Verenigingssubtype?.IsSubverenigingVan(koepel) == true
