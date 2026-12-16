@@ -63,19 +63,10 @@ public class BeheerVerenigingenZoekQuery : IBeheerVerenigingenZoekQuery
         return await _client.SearchAsync<VerenigingZoekDocument>(searchRequest, cancellationToken);
     }
 
-    private static Query BuildQuery(BeheerVerenigingenZoekFilter filter) =>
+    internal static Query BuildQuery(BeheerVerenigingenZoekFilter filter) =>
         new BoolQuery
         {
-            Filter = filter.ZichtbareVCodes is { } zichtbareVCodes
-                ? new List<Query>
-                {
-                    new TermsQuery
-                    {
-                        Field = FieldTerms.VCode,
-                        Terms = new TermsQueryField(zichtbareVCodes.Select(FieldValue.String).ToList()),
-                    },
-                }
-                : null,
+            Filter = filter.Namens is { } namens ? new List<Query> { ZichtbaarVoor(namens) } : null,
             Must = new List<Query> { new QueryStringQuery { Query = filter.Query } },
             MustNot = new List<Query>
             {
@@ -83,7 +74,65 @@ public class BeheerVerenigingenZoekQuery : IBeheerVerenigingenZoekQuery
                 new TermQuery { Field = FieldTerms.IsDubbel, Value = true },
             },
         };
+
+    /// <summary>
+    ///     What vr-namens finds: itself, and as koepel its leden with an actief lidmaatschap and its subverenigingen,
+    ///     except gestopte. Checked on the document itself, not on a list of vCodes from another projection: the relatie
+    ///     and the data come from the same moment, so a koepel never finds data from after its relatie ended.
+    /// </summary>
+    private static Query ZichtbaarVoor(NamensZoekfilter namens)
+    {
+        var zichtbaar = new List<Query>
+        {
+            new TermQuery { Field = FieldTerms.VCode, Value = namens.VCode },
+        };
+
+        if (namens.AlsKoepel)
+            zichtbaar.Add(LidOfSubverenigingVan(namens.VCode));
+
+        return new BoolQuery { Should = zichtbaar, MinimumShouldMatch = 1 };
+    }
+
+    // The status of the lidmaatschap, not its datums: the job of the scheduled host keeps it up to date.
+    private static Query LidOfSubverenigingVan(string koepel) =>
+        new BoolQuery
+        {
+            Should = new List<Query>
+            {
+                new NestedQuery
+                {
+                    Path = FieldTerms.Lidmaatschappen,
+                    Query = new BoolQuery
+                    {
+                        Filter = new List<Query>
+                        {
+                            new TermQuery { Field = FieldTerms.LidmaatschapAndereVereniging, Value = koepel },
+                            new TermQuery
+                            {
+                                Field = FieldTerms.LidmaatschapStatus,
+                                Value = LidmaatschapStatus.Actief.Value,
+                            },
+                        },
+                    },
+                },
+                new TermQuery { Field = FieldTerms.SubverenigingVanAndereVereniging, Value = koepel },
+            },
+            MinimumShouldMatch = 1,
+            // Verwijderd and dubbel: never found, see BuildQuery. Gestopt only here: without vr-namens it is found.
+            MustNot = new List<Query>
+            {
+                new TermQuery { Field = FieldTerms.Status, Value = Schema.Constants.VerenigingStatus.Gestopt },
+            },
+        };
 }
+
+/// <summary>Who searches with vr-namens.</summary>
+/// <param name="VCode">The vereniging from vr-namens.</param>
+/// <param name="AlsKoepel">
+///     It can act as koepel (<see cref="DecentraalBeheer.Vereniging.Koepels.NamensMachtiging.KanHandelenAlsKoepel" />):
+///     it also finds its leden and subverenigingen.
+/// </param>
+public record NamensZoekfilter(string VCode, bool AlsKoepel);
 
 public record BeheerVerenigingenZoekFilter
 {
@@ -93,8 +142,8 @@ public record BeheerVerenigingenZoekFilter
     public string? Sort { get; }
     public PaginationQueryParams PaginationQueryParams { get; }
 
-    /// <summary>Only these vCodes, e.g. what vr-namens may read. <c>null</c>: every vereniging.</summary>
-    public string[]? ZichtbareVCodes { get; init; }
+    /// <summary>Only what vr-namens may find. <c>null</c>: every vereniging (a beheerder).</summary>
+    public NamensZoekfilter? Namens { get; init; }
 
     public BeheerVerenigingenZoekFilter(string query, string? sort, PaginationQueryParams paginationQueryParams)
     {

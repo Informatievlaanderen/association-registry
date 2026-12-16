@@ -45371,7 +45371,7 @@
               ]
             },
             {
-              "name": "NM161 - Zoek namens de koepel van een gestopt lid -> gevonden",
+              "name": "NM161 - Zoek namens de koepel van een gestopt lid -> niet gevonden",
               "item": [
                 {
                   "name": "NM161 - Registreer vereniging A",
@@ -45699,7 +45699,461 @@
                   }
                 },
                 {
-                  "name": "NM161 - Zoek A zonder vr-namens: gevonden",
+                  "name": "NM161 - Zoek A zonder vr-namens: gestopt",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                          "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                          "function retryIf(condition) {",
+                          "    if (condition && loopCounter < maxLoopCounter) {",
+                          "        loopCounter++;",
+                          "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                          "        pm.execution.setNextRequest(pm.info.requestName);",
+                          "        return true;",
+                          "    }",
+                          "    loopCounter = 0;",
+                          "    return false;",
+                          "}",
+                          "const isEmpty = (v) => v === null || v === undefined || v === '';",
+                          "// case-insensitive property access (iban vs IBAN); '' is the value itself (a response that is a list); a dotted path",
+                          "// ('koepelgegevens.leden') reads a nested property",
+                          "const getCI = (o, k) => {",
+                          "    if (!o || typeof o !== 'object') return undefined;",
+                          "    if (k === '') return o;",
+                          "    if (k.includes('.')) return k.split('.').reduce((x, deel) => getCI(x, deel), o);",
+                          "    if (k in o) return o[k];",
+                          "    const f = Object.keys(o).find(x => x.toLowerCase() === k.toLowerCase());",
+                          "    return f === undefined ? undefined : o[f];",
+                          "};",
+                          "// iban / insz are compared without spaces, dots and dashes",
+                          "const norm = (k, v) => typeof v === 'string' && /^(iban|insz)$/i.test(k) ? v.replace(/[^0-9A-Za-z]/g, '').toUpperCase() : v;",
+                          "// subset match: every expected property matches (null = empty; array of values: exact; array of objects: same",
+                          "// length and every expected object matches one of the actual ones)",
+                          "const matches = (actual, subset) => Object.keys(subset).every(k => {",
+                          "    const e = subset[k];",
+                          "    const a = getCI(actual, k);",
+                          "    if (Array.isArray(e)) {",
+                          "        if (!e.some(x => x !== null && typeof x === 'object')) return JSON.stringify(a) === JSON.stringify(e);",
+                          "        return Array.isArray(a) && a.length === e.length && e.every(x => a.some(y => matches(y, x)));",
+                          "    }",
+                          "    if (e !== null && typeof e === 'object') return matches(a, e);",
+                          "    if (e === null) return isEmpty(a);",
+                          "    // a {{variable}} always resolves to a string: '7' matches the number 7",
+                          "    if (typeof a === 'number' && typeof e === 'string') return String(a) === e;",
+                          "    return norm(k, a) === norm(k, e);",
+                          "});",
+                          "// fills in {{variables}} set earlier in the scenario",
+                          "const resolve = (o) => JSON.parse(pm.variables.replaceIn(JSON.stringify(o)));",
+                          "// the vereniging satisfies the spec (used to wait for eventually consistent endpoints); lijst / bevat can be one",
+                          "// { veld, items } or an array of them",
+                          "const voldoet = (v, spec) => {",
+                          "    if (spec.props && !matches(v, spec.props)) return false;",
+                          "    const lijsten = [].concat(spec.lijst || []);",
+                          "    if (!lijsten.every(s => { const l = getCI(v, s.veld) || []; return l.length === s.items.length && s.items.every(i => l.some(x => matches(x, i))); })) return false;",
+                          "    const bevat = [].concat(spec.bevat || []);",
+                          "    if (!bevat.every(s => { const l = getCI(v, s.veld) || []; return s.items.every(i => l.some(x => matches(x, i))); })) return false;",
+                          "    // zonder: also waited for (a removed item disappears from an eventually consistent endpoint)",
+                          "    const zonder = [].concat(spec.zonder || []);",
+                          "    if (!zonder.every(s => { const l = getCI(v, s.veld) || []; return !s.items.some(i => l.some(x => matches(x, i))); })) return false;",
+                          "    // minstens: every value of veld (an object or a list) is a number >= waarde (e.g. the progress of every projection)",
+                          "    const minstens = [].concat(spec.minstens || []);",
+                          "    if (!minstens.every(s => { const w = getCI(v, s.veld); const waarden = Array.isArray(w) ? w : Object.values(w || {}); return waarden.length > 0 && waarden.every(x => Number(x) >= Number(s.waarde)); })) return false;",
+                          "    return true;",
+                          "};",
+                          "// the forms in which a value may appear in a response (an IBAN with and without spaces or dots)",
+                          "const vormen = (v) => {",
+                          "    const s = String(v).replace(/[\\s.]/g, '');",
+                          "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
+                          "};",
+                          "const vereniging = pm.response.code === 200 ? pm.response.json() : {}; // the JSON root, checked like a vereniging",
+                          "const klaar = pm.response.code === 200 && voldoet(vereniging, resolve({\"bevat\":{\"veld\":\"verenigingen\",\"items\":[{\"vCode\":\"{{vCodeA}}\",\"status\":\"Gestopt\"}]}}));",
+                          "if (!retryIf(!klaar)) {",
+                          "    pm.test('NM161 Zoek A zonder vr-namens: gestopt: 200', () => pm.response.to.have.status(200));",
+                          "    const spec = resolve({\"bevat\":{\"veld\":\"verenigingen\",\"items\":[{\"vCode\":\"{{vCodeA}}\",\"status\":\"Gestopt\"}]}});",
+                          "    pm.test('NM161 Zoek A zonder vr-namens: gestopt: verenigingen bevat {\"vCode\":\"vCodeA\",\"status\":\"Gestopt\"}', () => pm.expect((getCI(vereniging, 'verenigingen') || []).some(x => matches(x, spec.bevat.items[0])), JSON.stringify(getCI(vereniging, 'verenigingen'))).to.be.true);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{beheer_url}}/v1/verenigingen/zoeken?q=vCode:{{vCodeA}}"
+                  }
+                },
+                {
+                  "name": "NM161 - Zoek A namens K: niet gevonden",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.request.headers.upsert({ key: \"vr-namens\", value: pm.variables.replaceIn(\"{{vCodeK}}\") });"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                          "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                          "function retryIf(condition) {",
+                          "    if (condition && loopCounter < maxLoopCounter) {",
+                          "        loopCounter++;",
+                          "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                          "        pm.execution.setNextRequest(pm.info.requestName);",
+                          "        return true;",
+                          "    }",
+                          "    loopCounter = 0;",
+                          "    return false;",
+                          "}",
+                          "const isEmpty = (v) => v === null || v === undefined || v === '';",
+                          "// case-insensitive property access (iban vs IBAN); '' is the value itself (a response that is a list); a dotted path",
+                          "// ('koepelgegevens.leden') reads a nested property",
+                          "const getCI = (o, k) => {",
+                          "    if (!o || typeof o !== 'object') return undefined;",
+                          "    if (k === '') return o;",
+                          "    if (k.includes('.')) return k.split('.').reduce((x, deel) => getCI(x, deel), o);",
+                          "    if (k in o) return o[k];",
+                          "    const f = Object.keys(o).find(x => x.toLowerCase() === k.toLowerCase());",
+                          "    return f === undefined ? undefined : o[f];",
+                          "};",
+                          "// iban / insz are compared without spaces, dots and dashes",
+                          "const norm = (k, v) => typeof v === 'string' && /^(iban|insz)$/i.test(k) ? v.replace(/[^0-9A-Za-z]/g, '').toUpperCase() : v;",
+                          "// subset match: every expected property matches (null = empty; array of values: exact; array of objects: same",
+                          "// length and every expected object matches one of the actual ones)",
+                          "const matches = (actual, subset) => Object.keys(subset).every(k => {",
+                          "    const e = subset[k];",
+                          "    const a = getCI(actual, k);",
+                          "    if (Array.isArray(e)) {",
+                          "        if (!e.some(x => x !== null && typeof x === 'object')) return JSON.stringify(a) === JSON.stringify(e);",
+                          "        return Array.isArray(a) && a.length === e.length && e.every(x => a.some(y => matches(y, x)));",
+                          "    }",
+                          "    if (e !== null && typeof e === 'object') return matches(a, e);",
+                          "    if (e === null) return isEmpty(a);",
+                          "    // a {{variable}} always resolves to a string: '7' matches the number 7",
+                          "    if (typeof a === 'number' && typeof e === 'string') return String(a) === e;",
+                          "    return norm(k, a) === norm(k, e);",
+                          "});",
+                          "// fills in {{variables}} set earlier in the scenario",
+                          "const resolve = (o) => JSON.parse(pm.variables.replaceIn(JSON.stringify(o)));",
+                          "// the vereniging satisfies the spec (used to wait for eventually consistent endpoints); lijst / bevat can be one",
+                          "// { veld, items } or an array of them",
+                          "const voldoet = (v, spec) => {",
+                          "    if (spec.props && !matches(v, spec.props)) return false;",
+                          "    const lijsten = [].concat(spec.lijst || []);",
+                          "    if (!lijsten.every(s => { const l = getCI(v, s.veld) || []; return l.length === s.items.length && s.items.every(i => l.some(x => matches(x, i))); })) return false;",
+                          "    const bevat = [].concat(spec.bevat || []);",
+                          "    if (!bevat.every(s => { const l = getCI(v, s.veld) || []; return s.items.every(i => l.some(x => matches(x, i))); })) return false;",
+                          "    // zonder: also waited for (a removed item disappears from an eventually consistent endpoint)",
+                          "    const zonder = [].concat(spec.zonder || []);",
+                          "    if (!zonder.every(s => { const l = getCI(v, s.veld) || []; return !s.items.some(i => l.some(x => matches(x, i))); })) return false;",
+                          "    // minstens: every value of veld (an object or a list) is a number >= waarde (e.g. the progress of every projection)",
+                          "    const minstens = [].concat(spec.minstens || []);",
+                          "    if (!minstens.every(s => { const w = getCI(v, s.veld); const waarden = Array.isArray(w) ? w : Object.values(w || {}); return waarden.length > 0 && waarden.every(x => Number(x) >= Number(s.waarde)); })) return false;",
+                          "    return true;",
+                          "};",
+                          "// the forms in which a value may appear in a response (an IBAN with and without spaces or dots)",
+                          "const vormen = (v) => {",
+                          "    const s = String(v).replace(/[\\s.]/g, '');",
+                          "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
+                          "};",
+                          "const vereniging = pm.response.code === 200 ? pm.response.json() : {}; // the JSON root, checked like a vereniging",
+                          "const klaar = pm.response.code === 200 && voldoet(vereniging, resolve({\"zonder\":{\"veld\":\"verenigingen\",\"items\":[{\"vCode\":\"{{vCodeA}}\"}]}}));",
+                          "if (!retryIf(!klaar)) {",
+                          "    pm.test('NM161 Zoek A namens K: niet gevonden: 200', () => pm.response.to.have.status(200));",
+                          "    const spec = resolve({\"zonder\":{\"veld\":\"verenigingen\",\"items\":[{\"vCode\":\"{{vCodeA}}\"}]}});",
+                          "    pm.test('NM161 Zoek A namens K: niet gevonden: verenigingen zonder {\"vCode\":\"vCodeA\"}', () => pm.expect((getCI(vereniging, 'verenigingen') || []).some(x => matches(x, spec.zonder.items[0])), JSON.stringify(getCI(vereniging, 'verenigingen'))).to.be.false);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": "{{beheer_url}}/v1/verenigingen/zoeken?q=vCode:{{vCodeA}}"
+                  }
+                }
+              ],
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.info.requestName === \"NM161 - Registreer vereniging A\") {",
+                      "    pm.collectionVariables.unset('stop_NM161');",
+                      "    pm.collectionVariables.unset('stop_NM161_gemeld');",
+                      "    pm.collectionVariables.unset('kboGebruikt_NM161');",
+                      "} else if (pm.collectionVariables.get('stop_NM161')) {",
+                      "    if (!pm.collectionVariables.get('stop_NM161_gemeld')) {",
+                      "        pm.collectionVariables.set('stop_NM161_gemeld', 'ja');",
+                      "        pm.test(\"NM161 overgeslagen: \" + pm.collectionVariables.get('stop_NM161'), () => {});",
+                      "    }",
+                      "    console.log('⏭️ ' + pm.info.requestName + ' overgeslagen: ' + pm.collectionVariables.get('stop_NM161'));",
+                      "    pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "NM169 - Zoek namens de koepel van een subvereniging -> gevonden",
+              "item": [
+                {
+                  "name": "NM169 - Registreer vereniging A",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const token = pm.collectionVariables.get('bevestigingsToken_NM169_A');",
+                          "if (token && pm.collectionVariables.get('naam_NM169_A')) {",
+                          "    // retry na dubbeldetectie: zelfde body, met het bevestigingstoken",
+                          "    pm.request.headers.upsert({ key: 'VR-BevestigingsToken', value: token });",
+                          "} else {",
+                          "    pm.collectionVariables.unset('bevestigingsToken_NM169_A');",
+                          "    pm.collectionVariables.unset('vCodeA'); // never the vereniging of a previous scenario",
+                          "    const dag = (n) => { const d = new Date(); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };",
+                          "    pm.collectionVariables.set('gisteren', dag(-1));",
+                          "    pm.collectionVariables.set('vandaag', dag(0));",
+                          "    pm.collectionVariables.set('morgen', dag(1));",
+                          "    // een geldige Belgische IBAN",
+                          "    const basis = String(Math.floor(Math.random() * 1e10)).padStart(10, '0');",
+                          "    let controle = Number(BigInt(basis) % 97n);",
+                          "    if (controle === 0) controle = 97;",
+                          "    const bban = basis + String(controle).padStart(2, '0');",
+                          "    pm.collectionVariables.set('ibanA', 'BE' + String(98n - (BigInt(bban + '111400') % 97n)).padStart(2, '0') + bban);",
+                          "    // geldige INSZ's (geboren in de jaren 90): de Magda-mock kent elk geldig INSZ",
+                          "    const twee = (n) => String(n).padStart(2, '0');",
+                          "    const insz = () => {",
+                          "        const negen = '9' + Math.floor(Math.random() * 10) + twee(1 + Math.floor(Math.random() * 12)) + twee(1 + Math.floor(Math.random() * 28))",
+                          "            + String(1 + Math.floor(Math.random() * 997)).padStart(3, '0');",
+                          "        return negen + twee(97 - (Number(negen) % 97));",
+                          "    };",
+                          "    pm.collectionVariables.set('insz1', insz());",
+                          "    pm.collectionVariables.set('insz2', insz());",
+                          "    pm.collectionVariables.set('naam_NM169_A', 'Regressie NM169 A ' + pm.variables.replaceIn('{{$randomUUID}}'));",
+                          "}"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (pm.response.code === 409) {",
+                          "    // dubbeldetectie: opnieuw met bevestigingstoken",
+                          "    pm.collectionVariables.set('bevestigingsToken_NM169_A', pm.response.json().bevestigingsToken);",
+                          "    pm.execution.setNextRequest(pm.info.requestName);",
+                          "} else {",
+                          "    // the naam stays available as naamA for the assertions of the scenario",
+                          "    if (pm.response.code === 202) pm.collectionVariables.set('naamA', pm.collectionVariables.get('naam_NM169_A'));",
+                          "    pm.collectionVariables.unset('bevestigingsToken_NM169_A');",
+                          "    pm.collectionVariables.unset('naam_NM169_A');",
+                          "    pm.test('NM169: registratie A geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
+                          "    if (pm.response.code === 202) {",
+                          "        pm.collectionVariables.set('vCodeA', (pm.response.headers.get('Location') || '').split('/').pop());",
+                          "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                          "        if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceA', pm.response.headers.get('VR-Sequence'));",
+                          "        else pm.collectionVariables.unset('sequenceA');",
+                          "    } else {",
+                          "        pm.collectionVariables.set('stop_NM169', 'registratie A gaf ' + pm.response.code);",
+                          "    }",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"naam\": \"{{naam_NM169_A}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{beheer_url}}/v1/verenigingen/{{registreerVereniging}}"
+                  }
+                },
+                {
+                  "name": "NM169 - Registreer vereniging met rechtspersoonlijkheid K",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "",
+                          "pm.collectionVariables.unset('vCodeK'); // never the vereniging of a previous scenario",
+                          "const gebruikt = String(pm.collectionVariables.get('kboGebruikt_NM169') || '').split(',').filter(Boolean);",
+                          "pm.collectionVariables.set('kboNummer', funcs.kboNummer(gebruikt) || '');",
+                          "pm.collectionVariables.set('kboGebruikt_NM169', gebruikt.concat(pm.collectionVariables.get('kboNummer') || []).join(','));",
+                          "// the same number in the notation 0123.456.789",
+                          "const cijfers = String(pm.collectionVariables.get('kboNummer') || '').replace(/\\D/g, '');",
+                          "pm.collectionVariables.set('kboNummer_punten', cijfers.slice(0, 4) + '.' + cijfers.slice(4, 7) + '.' + cijfers.slice(7));"
+                        ]
+                      }
+                    },
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "pm.test('NM169: registratie uit KBO geeft 202 (nieuw) of 200 (bestaand)', () => {",
+                          "    pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200, 202]);",
+                          "});",
+                          "if (pm.response.code === 200 || pm.response.code === 202) {",
+                          "    pm.collectionVariables.set('vCodeK', (pm.response.headers.get('Location') || '').split('/').pop());",
+                          "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                          "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequenceK', pm.response.headers.get('VR-Sequence'));",
+                          "    else pm.collectionVariables.unset('sequenceK');",
+                          "} else {",
+                          "    pm.collectionVariables.set('stop_NM169', 'registratie uit KBO gaf ' + pm.response.code);",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"kboNummer\": \"{{kboNummer}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{beheer_url}}/v1/verenigingen/kbo"
+                  }
+                },
+                {
+                  "name": "NM169 - Identificeer K als koepel met privacyverklaring",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                          "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                          "function retryIf(condition) {",
+                          "    if (condition && loopCounter < maxLoopCounter) {",
+                          "        loopCounter++;",
+                          "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                          "        pm.execution.setNextRequest(pm.info.requestName);",
+                          "        return true;",
+                          "    }",
+                          "    loopCounter = 0;",
+                          "    return false;",
+                          "}",
+                          "if (!retryIf(pm.response.code === 412)) {",
+                          "    pm.test('NM169 Identificeer K als koepel met privacyverklaring geeft 200 of 202', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200,202]));",
+                          "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PATCH",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": "{{beheer_url}}/v1/verenigingen/{{vCodeK}}/koepelgegevens",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"koepelstatus\": \"Koepel\",\n  \"privacyVerklaringGeaccepteerd\": true\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "NM169 - Maak A subvereniging van K",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "if (typeof loopCounter === 'undefined') { loopCounter = 0; }",
+                          "if (typeof maxLoopCounter === 'undefined') { maxLoopCounter = 10; }",
+                          "function retryIf(condition) {",
+                          "    if (condition && loopCounter < maxLoopCounter) {",
+                          "        loopCounter++;",
+                          "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + loopCounter + '/' + maxLoopCounter + ')');",
+                          "        pm.execution.setNextRequest(pm.info.requestName);",
+                          "        return true;",
+                          "    }",
+                          "    loopCounter = 0;",
+                          "    return false;",
+                          "}",
+                          "if (!retryIf(pm.response.code === 412)) {",
+                          "    pm.test('NM169 Maak A subvereniging van K geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.eql(202));",
+                          "    if (pm.response.headers.get('VR-Sequence')) pm.collectionVariables.set('sequence', pm.response.headers.get('VR-Sequence'));",
+                          "}"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "PATCH",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": "{{beheer_url}}/v1/verenigingen/{{vCodeA}}/subtype",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"subtype\": \"SUB\",\n  \"andereVereniging\": \"{{vCodeK}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "NM169 - Zoek A zonder vr-namens: gevonden",
                   "event": [
                     {
                       "listen": "test",
@@ -45772,9 +46226,9 @@
                           "const vereniging = pm.response.code === 200 ? pm.response.json() : {}; // the JSON root, checked like a vereniging",
                           "const klaar = pm.response.code === 200 && voldoet(vereniging, resolve({\"bevat\":{\"veld\":\"verenigingen\",\"items\":[{\"vCode\":\"{{vCodeA}}\"}]}}));",
                           "if (!retryIf(!klaar)) {",
-                          "    pm.test('NM161 Zoek A zonder vr-namens: gevonden: 200', () => pm.response.to.have.status(200));",
+                          "    pm.test('NM169 Zoek A zonder vr-namens: gevonden: 200', () => pm.response.to.have.status(200));",
                           "    const spec = resolve({\"bevat\":{\"veld\":\"verenigingen\",\"items\":[{\"vCode\":\"{{vCodeA}}\"}]}});",
-                          "    pm.test('NM161 Zoek A zonder vr-namens: gevonden: verenigingen bevat {\"vCode\":\"vCodeA\"}', () => pm.expect((getCI(vereniging, 'verenigingen') || []).some(x => matches(x, spec.bevat.items[0])), JSON.stringify(getCI(vereniging, 'verenigingen'))).to.be.true);",
+                          "    pm.test('NM169 Zoek A zonder vr-namens: gevonden: verenigingen bevat {\"vCode\":\"vCodeA\"}', () => pm.expect((getCI(vereniging, 'verenigingen') || []).some(x => matches(x, spec.bevat.items[0])), JSON.stringify(getCI(vereniging, 'verenigingen'))).to.be.true);",
                           "}"
                         ]
                       }
@@ -45787,7 +46241,7 @@
                   }
                 },
                 {
-                  "name": "NM161 - Zoek A namens K: gevonden",
+                  "name": "NM169 - Zoek A namens K: gevonden",
                   "event": [
                     {
                       "listen": "prerequest",
@@ -45869,9 +46323,9 @@
                           "const vereniging = pm.response.code === 200 ? pm.response.json() : {}; // the JSON root, checked like a vereniging",
                           "const klaar = pm.response.code === 200 && voldoet(vereniging, resolve({\"bevat\":{\"veld\":\"verenigingen\",\"items\":[{\"vCode\":\"{{vCodeA}}\"}]}}));",
                           "if (!retryIf(!klaar)) {",
-                          "    pm.test('NM161 Zoek A namens K: gevonden: 200', () => pm.response.to.have.status(200));",
+                          "    pm.test('NM169 Zoek A namens K: gevonden: 200', () => pm.response.to.have.status(200));",
                           "    const spec = resolve({\"bevat\":{\"veld\":\"verenigingen\",\"items\":[{\"vCode\":\"{{vCodeA}}\"}]}});",
-                          "    pm.test('NM161 Zoek A namens K: gevonden: verenigingen bevat {\"vCode\":\"vCodeA\"}', () => pm.expect((getCI(vereniging, 'verenigingen') || []).some(x => matches(x, spec.bevat.items[0])), JSON.stringify(getCI(vereniging, 'verenigingen'))).to.be.true);",
+                          "    pm.test('NM169 Zoek A namens K: gevonden: verenigingen bevat {\"vCode\":\"vCodeA\"}', () => pm.expect((getCI(vereniging, 'verenigingen') || []).some(x => matches(x, spec.bevat.items[0])), JSON.stringify(getCI(vereniging, 'verenigingen'))).to.be.true);",
                           "}"
                         ]
                       }
@@ -45890,16 +46344,16 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "if (pm.info.requestName === \"NM161 - Registreer vereniging A\") {",
-                      "    pm.collectionVariables.unset('stop_NM161');",
-                      "    pm.collectionVariables.unset('stop_NM161_gemeld');",
-                      "    pm.collectionVariables.unset('kboGebruikt_NM161');",
-                      "} else if (pm.collectionVariables.get('stop_NM161')) {",
-                      "    if (!pm.collectionVariables.get('stop_NM161_gemeld')) {",
-                      "        pm.collectionVariables.set('stop_NM161_gemeld', 'ja');",
-                      "        pm.test(\"NM161 overgeslagen: \" + pm.collectionVariables.get('stop_NM161'), () => {});",
+                      "if (pm.info.requestName === \"NM169 - Registreer vereniging A\") {",
+                      "    pm.collectionVariables.unset('stop_NM169');",
+                      "    pm.collectionVariables.unset('stop_NM169_gemeld');",
+                      "    pm.collectionVariables.unset('kboGebruikt_NM169');",
+                      "} else if (pm.collectionVariables.get('stop_NM169')) {",
+                      "    if (!pm.collectionVariables.get('stop_NM169_gemeld')) {",
+                      "        pm.collectionVariables.set('stop_NM169_gemeld', 'ja');",
+                      "        pm.test(\"NM169 overgeslagen: \" + pm.collectionVariables.get('stop_NM169'), () => {});",
                       "    }",
-                      "    console.log('⏭️ ' + pm.info.requestName + ' overgeslagen: ' + pm.collectionVariables.get('stop_NM161'));",
+                      "    console.log('⏭️ ' + pm.info.requestName + ' overgeslagen: ' + pm.collectionVariables.get('stop_NM169'));",
                       "    pm.execution.skipRequest();",
                       "}"
                     ]

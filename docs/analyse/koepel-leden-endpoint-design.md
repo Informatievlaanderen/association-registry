@@ -152,19 +152,24 @@ subverenigingen = rijen subvereniging
 
 ## 5. Puntje 2: lezen met `vr-namens` (gebouwd 2026-12-09)
 
-`INamensLeesmachtiging` (`Admin.Api/Queries/NamensLeesmachtiging.cs`) leest uit deze projectie. Zonder `vr-namens` controleert ze niets: dan leest een beheerder. Een ongeldige `vr-namens` geeft `400`, zoals op elk endpoint.
+`INamensLeesmachtiging` (`Admin.Api/Queries/NamensLeesmachtiging.cs`) controleert wat `vr-namens` mag lezen. Zonder `vr-namens` controleert ze niets: dan leest een beheerder. Een ongeldige `vr-namens` geeft `400`, zoals op elk endpoint.
 
-**Detail en historiek.** Eerst `404` als de vereniging niet bestaat, zoals aan de schrijfkant, die eerst de vereniging laadt. Daarna `ThrowIfNietGemachtigd(namens, vCode, expectedSequence)`:
+**Detail en historiek** (op de event store sinds 2026-12-16). Eerst `404` als de vereniging niet bestaat, zoals aan de schrijfkant, die eerst de vereniging laadt. Daarna `ThrowIfNietGemachtigd(namens, vCode)`:
 
 1. `namens == vCode` → ok.
-2. Anders `Load<KoepelgegevensDocument>(namens)`. `KanHandelenAlsKoepel` eist: het document bestaat (niet onbekend of verwijderd), de status is niet `Dubbel`, de koepelstatus is `Koepel` en de privacyverklaring is aanvaard. Dat is wat `NamensMachtigingMiddleware.LoadNamens` en `NamensMachtiging` samen eisen.
-3. Anders `Query<KoepelrelatieDocument>().AnyAsync(x => x.KoepelVCode == namens && x.VCode == vCode).Where(IsActiefOp(vandaag))`.
+2. Anders de `VerenigingState` van namens uit de event store. `KanHandelen` eist: ze bestaat, is niet verwijderd en niet `Dubbel`, zoals `NamensMachtigingMiddleware.LoadNamens`.
+3. Dan de `VerenigingState` van de vereniging, en `NamensMachtiging.Create(namens, vereniging, vandaag)`: koepelstatus `Koepel`, privacyverklaring aanvaard, en de vereniging is subvereniging of actief lid van namens. Het lidmaatschap en de subvereniging staan in de stream van de vereniging, niet in die van de koepel.
 
-Lukt het niet, dan volgt `NamensIsNietGemachtigdVoorVereniging`, een `403` via de bestaande `ForbiddenExceptionHandler`. Met `expectedSequence` wacht de check ook op de shard van deze projectie, zodat een relatie die net bevestigd werd meetelt.
+Lukt het niet, dan volgt `NamensIsNietGemachtigdVoorVereniging`, een `403` via de bestaande `ForbiddenExceptionHandler`. Lezen en schrijven gebruiken zo letterlijk dezelfde regel. Vroeger las de check de koepelrelatie-projectie; die kan achterlopen, en dan las een koepel nog een vereniging waarvan de relatie net beëindigd was. Een `412` voor de relaties is er niet meer: de event store loopt niet achter. Kost: twee streams laden per lezing met `vr-namens` van een andere vereniging, net als bij elk command.
 
 **Niet beperkt** (beslist 2026-12-09): `GET /koepelgegevens` en de GET-endpoints van relatieaanvragen. Ze bevatten geen persoonsgegevens, dus iedereen mag ze lezen, ook met `vr-namens`. Enkel detail, historiek en zoeken zijn beperkt.
 
-**Zoeken.** `ZichtbareVCodes(namens)` geeft namens zelf terug, plus, als die als koepel kan handelen, de vCodes van de rijen met `KoepelVCode == namens && Actief`. Die gaan als `terms`-filter op `vCode` naar Elasticsearch. Er wordt enkel op `Actief` gefilterd, niet op `VerenigingIsActief`: gestopte leden blijven vindbaar met hun status, net als zonder `vr-namens`. 2000 termen is ruim onder de limiet van ES (65 536). Paginering en sortering blijven in ES.
+**Zoeken** (herzien 2026-12-16). `Zoekfilter(namens)` laadt namens uit de event store: kan ze handelen (niet onbekend, verwijderd of dubbel) en als koepel (`NamensMachtiging.KanHandelenAlsKoepel`: koepelstatus `Koepel`, privacyverklaring aanvaard)? Het filter zelf zit op het zoekdocument, in de ES-query (`BeheerVerenigingenZoekQuery.ZichtbaarVoor`), niet meer als lijst vCodes uit de koepelrelatie-projectie:
+
+- `vCode == namens` (zichzelf);
+- als koepel ook: een `nested` lidmaatschap met `andereVereniging == namens` en status `Actief`, of `subverenigingVan.andereVereniging == namens`; en dan niet `Gestopt`.
+
+Dubbele en verwijderde verenigingen worden nooit gevonden (bestaand filter). Beslist 2026-12-16: op de status van het lidmaatschap, niet op de datums (`datumVan`/`datumTot` zijn tekst in de index, een range-query kan er niet op); gestopte leden en subverenigingen worden niet meer gevonden. De relatie en de gegevens komen zo uit hetzelfde document: een koepel vindt nooit gegevens van na het einde van de relatie, ook als de index achterloopt. Paginering en sortering blijven correct, want het filter zit in de query. `subverenigingVan` kreeg een expliciete mapping; oudere indexen hebben dezelfde velden via dynamic mapping, dus een reindex is niet nodig.
 
 **Schrijven en lezen volgen dezelfde regels** (beslist 2026-12-09). De regel is de huidige `NamensMachtiging`, ongewijzigd. Het lezen krijgt er een kopie van op de projectie:
 
@@ -202,7 +207,7 @@ Beslist 2026-12-09:
 3. Gestopte en als dubbel gemarkeerde verenigingen gaan uit de lijsten, maar de koepel leest hun detail en historiek wel. Met de status op de rij is terugdraaien goedkoop: het filter aanpassen volstaat, zonder rebuild.
 4. Het veld heet `koepelstatus`. `isKoepelvereniging` kwam uit oude docs.
 5. Een gestopte of dubbele koepel: `200` op `/koepelgegevens`, met haar verenigingsstatus in het antwoord, zoals in de detail. Met `vr-namens` kan een dubbele koepel niet handelen (`403`), zoals aan de schrijfkant; een gestopte wel.
-7. `expectedSequence` is de sequentie van de event store, dezelfde voor elke projectie. Met `vr-namens` wacht de check ook op de koepelrelatie-projectie, met een eigen `412`-melding (`Status412NamensLeesmachtiging`).
+7. `expectedSequence` is de sequentie van de event store, dezelfde voor elke projectie. Sinds 2026-12-16 leest de check van detail en historiek de event store, dus wacht ze niet meer op de koepelrelatie-projectie (de `412` `Status412NamensLeesmachtiging` is weg). Zoeken filtert op het zoekdocument zelf (sectie 5).
 6. Schrijven en lezen volgen dezelfde regels, en dat is de huidige `NamensMachtiging`. De verenigingsstatus speelt niet mee in de rechten, niet die van het lid en niet die van de koepel: met `vr-namens` gaat het zoals zonder. Enkel de lijst filtert op status (sectie 5).
 
 ## 8. Stappen

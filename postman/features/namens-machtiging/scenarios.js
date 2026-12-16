@@ -10,10 +10,10 @@
 // - Een lidmaatschap loopt vandaag als het de status Actief heeft en vandaag binnen van/tot valt: een beëindigd of
 //   toekomstig lidmaatschap geeft geen rechten.
 // - Anders 403, met één bericht voor elke reden. Een ongeldige vCode in vr-namens geeft 400, op elk endpoint.
-// - Lezen (NamensLeesmachtiging) volgt dezelfde regels: beheer detail en historiek geven 403, zoeken vindt enkel wat
-//   vr-namens mag lezen (zichzelf, en als koepel haar actieve leden en subverenigingen). De status van de vereniging
-//   speelt geen rol: een koepel leest en vindt ook haar gestopte lid. GET koepelgegevens en de relatieaanvragen zijn
-//   niet beperkt (geen persoonsgegevens).
+// - Lezen (NamensLeesmachtiging) volgt dezelfde regels: beheer detail en historiek geven 403. De status van de
+//   vereniging speelt daar geen rol: een koepel leest ook haar gestopte lid. Zoeken vindt zichzelf, en als koepel haar
+//   leden met een actief lidmaatschap (op status) en haar subverenigingen, maar geen gestopte. GET koepelgegevens en de
+//   relatieaanvragen zijn niet beperkt (geen persoonsgegevens).
 // - Eigen regels, zonder deze controle: relatieaanvragen en verfijnen naar subvereniging. Met vr-namens kan een koepel
 //   een vereniging enkel tot haar subvereniging maken als die namens haar geregistreerd werd; een subvereniging die al
 //   de hare is, kan ze altijd wijzigen. andereVereniging moet dan vr-namens zijn (zonder andereVereniging: de huidige
@@ -786,7 +786,7 @@ const relatieaanvragen = [
 // dezelfde regels als wijzigen): 200 en 403 (zoeken: gevonden en niet gevonden). Koepelgegevens en de relatieaanvragen
 // zijn niet beperkt (geen persoonsgegevens, beslist op 2026-12-09): 200 namens een partij en 200 namens een vereniging
 // zonder band.
-// Een geslaagde lezing is een controle (herhaald tot 200: de koepelrelaties kunnen achterlopen, 412); een geweigerde
+// Een geslaagde lezing is een controle (herhaald tot 200: de detail en historiek kunnen achterlopen, 412); een geweigerde
 // een GET die herhaald wordt tot 403. Zoeken heeft geen sequence: eerst wachten tot A zonder vr-namens gevonden wordt,
 // pas dan betekent 'niet gevonden' met vr-namens iets.
 const DETAIL = 'v1/verenigingen/{{vCodeA}}?expectedSequence={{sequence}}';
@@ -822,6 +822,14 @@ const zoekA = (namens, gevonden) => ({
   headers: namensHeader(namens),
   spec: (gevonden ? bevatOp : zonderOp)('verenigingen', [{ vCode: '{{vCodeA}}' }]),
 });
+// Pas als de zoekindex A als gestopt kent, is ook het lidmaatschap verwerkt (een eerder event): dan betekent 'niet
+// gevonden' met vr-namens dat de gestopte uitgefilterd werd.
+const zoekAGestopt = {
+  naam: 'Zoek A zonder vr-namens: gestopt',
+  pad: ZOEK_A,
+  headers: namensHeader(null),
+  spec: bevatOp('verenigingen', [{ vCode: '{{vCodeA}}', status: 'Gestopt' }]),
+};
 const stopA = { naam: 'Stop A', actie: 'POST', pad: 'stop', body: { einddatum: '{{vandaag}}' } };
 const ACTIEF_LID = [koepelMetPrivacy(), wachtOp('K'), lidmaatschap('K')];
 
@@ -920,7 +928,8 @@ const regelsLezen = [
     stappen: [...ACTIEF_LID, stopA],
     controles: [{ ...leesDetail('K'), spec: { props: { vereniging: { vCode: '{{vCodeA}}', status: 'Gestopt' } } } }, leesHistoriek('K')],
   },
-  { id: 'NM161', name: 'Zoek namens de koepel van een gestopt lid -> gevonden', verenigingen: KOEPEL, stappen: [...ACTIEF_LID, stopA], controles: [zoekA(null, true), zoekA('K', true)] },
+  { id: 'NM161', name: 'Zoek namens de koepel van een gestopt lid -> niet gevonden', verenigingen: KOEPEL, stappen: [...ACTIEF_LID, stopA], controles: [zoekAGestopt, zoekA('K', false)] },
+  { id: 'NM169', name: 'Zoek namens de koepel van een subvereniging -> gevonden', verenigingen: KOEPEL, stappen: [koepelMetPrivacy(), subverenigingVan('K')], controles: [zoekA(null, true), zoekA('K', true)] },
   {
     id: 'NM162',
     name: 'Zoek namens de vereniging zelf -> gevonden, namens een andere vereniging niet',

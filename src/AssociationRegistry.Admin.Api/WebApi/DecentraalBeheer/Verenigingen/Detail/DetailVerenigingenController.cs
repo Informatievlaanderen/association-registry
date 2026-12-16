@@ -102,7 +102,7 @@ public class DetailVerenigingenController : ApiController
         if (maybeVereniging.Deleted)
             return await responseWriter.WriteNotFoundProblemDetailsAsync(Response, ValidationMessages.Status404Deleted);
 
-        await leesmachtiging.ThrowIfNietGemachtigd(namensVCode, vereniging.VCode, expectedSequence, cancellationToken);
+        await leesmachtiging.ThrowIfNietGemachtigd(namensVCode, vereniging.VCode, cancellationToken);
 
         responseWriter.AddETagHeader(Response, vereniging.Metadata.Version);
 
