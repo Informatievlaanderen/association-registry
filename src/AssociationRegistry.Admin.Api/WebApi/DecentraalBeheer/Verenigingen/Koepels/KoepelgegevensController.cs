@@ -107,7 +107,6 @@ public class KoepelgegevensController : ApiController
                 Koepelgegevens = new KoepelgegevensMetRelaties
                 {
                     Koepelstatus = koepel.Koepelstatus,
-                    PrivacyVerklaringGeaccepteerd = koepel.PrivacyVerklaringGeaccepteerd,
                     Leden = Map(relaties, RelatieType.Lidmaatschap),
                     Subverenigingen = Map(relaties, RelatieType.Subvereniging),
                 },

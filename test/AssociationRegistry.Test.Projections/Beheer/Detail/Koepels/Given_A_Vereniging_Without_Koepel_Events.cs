@@ -13,11 +13,5 @@ public class Given_A_Vereniging_Without_Koepel_Events(
     public void Koepelgegevens_Are_NietBepaald_And_Not_Accepted() =>
         fixture
             .Result.Koepelgegevens.Should()
-            .BeEquivalentTo(
-                new Koepelgegevens
-                {
-                    Koepelstatus = Koepelstatus.NietBepaald.Value,
-                    PrivacyVerklaringGeaccepteerd = false,
-                }
-            );
+            .BeEquivalentTo(new Koepelgegevens { Koepelstatus = Koepelstatus.NietBepaald.Value });
 }

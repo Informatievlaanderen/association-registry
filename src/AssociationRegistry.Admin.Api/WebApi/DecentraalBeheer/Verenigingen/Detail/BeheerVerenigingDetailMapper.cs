@@ -120,11 +120,7 @@ public class BeheerVerenigingDetailMapper
             Bankrekeningnummers = vereniging.Bankrekeningnummers.Select(Map).ToArray(),
             Erkenningen = vereniging.Erkenningen.Select(Map).ToArray(),
             InStopzetting = vereniging.InStopzetting,
-            Koepelgegevens = new Koepelgegevens
-            {
-                Koepelstatus = vereniging.Koepelgegevens.Koepelstatus,
-                PrivacyVerklaringGeaccepteerd = vereniging.Koepelgegevens.PrivacyVerklaringGeaccepteerd,
-            },
+            Koepelgegevens = new Koepelgegevens { Koepelstatus = vereniging.Koepelgegevens.Koepelstatus },
         };
     }
 

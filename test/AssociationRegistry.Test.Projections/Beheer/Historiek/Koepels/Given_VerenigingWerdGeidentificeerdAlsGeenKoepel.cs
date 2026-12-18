@@ -10,12 +10,12 @@ public class Given_VerenigingWerdGeidentificeerdAlsGeenKoepel(
 ) : BeheerHistoriekScenarioClassFixture<VerenigingWerdGeidentificeerdAlsGeenKoepelScenario>
 {
     [Fact]
-    public void Metadata_Is_Updated() => fixture.Result.Metadata.Version.Should().Be(5);
+    public void Metadata_Is_Updated() => fixture.Result.Metadata.Version.Should().Be(3);
 
     [Fact]
     public void Document_Is_Updated() =>
         fixture
-            .Result.Gebeurtenissen.TakeLast(2)
+            .Result.Gebeurtenissen.TakeLast(1)
             .Should()
             .BeEquivalentTo(
                 new[]
@@ -24,13 +24,6 @@ public class Given_VerenigingWerdGeidentificeerdAlsGeenKoepel(
                         Beschrijving: "Vereniging werd geïdentificeerd als niet-koepel.",
                         nameof(VerenigingWerdGeidentificeerdAlsGeenKoepel),
                         fixture.Scenario.VerenigingWerdGeidentificeerdAlsGeenKoepel,
-                        fixture.MetadataInitiator,
-                        fixture.MetadataTijdstip
-                    ),
-                    new BeheerVerenigingHistoriekGebeurtenis(
-                        Beschrijving: "Privacyverklaring voor koepels werd ingetrokken.",
-                        nameof(KoepelPrivacyverklaringWerdIngetrokken),
-                        fixture.Scenario.KoepelPrivacyverklaringWerdIngetrokken,
                         fixture.MetadataInitiator,
                         fixture.MetadataTijdstip
                     ),

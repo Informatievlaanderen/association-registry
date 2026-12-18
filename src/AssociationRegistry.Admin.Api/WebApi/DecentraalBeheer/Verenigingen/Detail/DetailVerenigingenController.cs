@@ -36,8 +36,7 @@ public class DetailVerenigingenController : ApiController
     /// </summary>
     /// <remarks>
     ///     Met de `vr-namens` header leest een vereniging zelf. Ze mag dan haar eigen detail lezen, en als koepel dat van
-    ///     haar actieve leden en subverenigingen, als ze de privacyverklaring aanvaard heeft en niet gestopt is. Dat zijn
-    ///     dezelfde regels als bij het wijzigen.
+    ///     haar actieve leden en subverenigingen, als ze niet gestopt is. Dat zijn dezelfde regels als bij het wijzigen.
     /// </remarks>
     /// <param name="sequenceGuarder"></param>
     /// <param name="problemDetailsHelper"></param>

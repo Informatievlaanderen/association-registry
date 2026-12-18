@@ -19,7 +19,6 @@ public class KoepelgegevensDocument : IMetadata
     public string Status { get; set; } = VerenigingStatus.Actief;
 
     public string Koepelstatus { get; set; } = DomainKoepelstatus.NietBepaald.Value;
-    public bool PrivacyVerklaringGeaccepteerd { get; set; }
 
     /// <summary>The last event that changed this document.</summary>
     public Metadata Metadata { get; set; } = null!;

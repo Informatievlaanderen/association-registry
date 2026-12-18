@@ -16,11 +16,5 @@ public class Given_KoepelstatusWerdTerugGezetNaarNietBepaald(
     public void Document_Is_Updated() =>
         fixture
             .Result.Koepelgegevens.Should()
-            .BeEquivalentTo(
-                new Koepelgegevens
-                {
-                    Koepelstatus = Koepelstatus.NietBepaald.Value,
-                    PrivacyVerklaringGeaccepteerd = false,
-                }
-            );
+            .BeEquivalentTo(new Koepelgegevens { Koepelstatus = Koepelstatus.NietBepaald.Value });
 }

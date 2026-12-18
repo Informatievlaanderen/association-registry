@@ -2,6 +2,7 @@ namespace AssociationRegistry.Test.Admin.Api.DecentraalBeheer.Verenigingen.Koepe
 
 using AssociationRegistry.Admin.Api.WebApi.Verenigingen.Koepels.RequestModels;
 using FluentValidation.TestHelper;
+using Framework;
 using Xunit;
 using ValidatorTest = Framework.ValidatorTest;
 
@@ -10,11 +11,13 @@ public class A_Invalid_Request : ValidatorTest
     private readonly WijzigKoepelgegevensRequestValidator _validator = new();
 
     [Fact]
-    public void Has_validation_error_when_request_is_empty()
+    public void Has_validation_error_when_koepelstatus_is_missing()
     {
         var result = _validator.TestValidate(new WijzigKoepelgegevensRequest());
 
-        result.ShouldHaveValidationErrorFor("request").WithErrorMessage("Een request mag niet leeg zijn.");
+        result
+            .ShouldHaveValidationErrorFor(request => request.Koepelstatus)
+            .WithVeldIsVerplichtErrorMessage(nameof(WijzigKoepelgegevensRequest.Koepelstatus));
     }
 
     [Theory]

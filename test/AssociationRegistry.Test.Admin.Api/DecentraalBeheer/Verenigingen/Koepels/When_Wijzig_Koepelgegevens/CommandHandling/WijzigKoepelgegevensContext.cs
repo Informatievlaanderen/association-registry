@@ -29,12 +29,9 @@ public class WijzigKoepelgegevensContext
 
     public static WijzigKoepelgegevensContext Given(CommandhandlerScenarioBase scenario) => new(scenario);
 
-    public async ValueTask<WijzigKoepelgegevensContext> When(
-        Koepelstatus? koepelstatus = null,
-        bool? privacyVerklaringGeaccepteerd = null
-    )
+    public async ValueTask<WijzigKoepelgegevensContext> When(Koepelstatus koepelstatus)
     {
-        var command = new WijzigKoepelgegevensCommand(Scenario.VCode, koepelstatus, privacyVerklaringGeaccepteerd);
+        var command = new WijzigKoepelgegevensCommand(Scenario.VCode, koepelstatus);
 
         await _commandHandler.Handle(new CommandEnvelope<WijzigKoepelgegevensCommand>(command, _metadata));
 

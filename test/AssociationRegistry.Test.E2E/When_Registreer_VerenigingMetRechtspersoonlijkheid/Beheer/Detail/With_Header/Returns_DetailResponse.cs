@@ -225,11 +225,7 @@ public class Returns_Vereniging : End2EndTest<DetailVerenigingResponse>
                     IsDubbelVan = string.Empty,
                     Bankrekeningnummers = [],
                     Erkenningen = [],
-                    Koepelgegevens = new Koepelgegevens
-                    {
-                        Koepelstatus = "NietBepaald",
-                        PrivacyVerklaringGeaccepteerd = false,
-                    },
+                    Koepelgegevens = new Koepelgegevens { Koepelstatus = "NietBepaald" },
                 }
             );
     }

@@ -30,7 +30,6 @@ public class Given_KoepelMetLidEnSubvereniging(
         var koepel = fixture.Result.Koepelgegevens(Scenario.Koepel.VCode)!;
 
         koepel.Koepelstatus.Should().Be(Koepelstatus.Koepel.Value);
-        koepel.PrivacyVerklaringGeaccepteerd.Should().BeTrue();
     }
 
     [Fact]

@@ -31,12 +31,6 @@ public class Returns_Detail : End2EndTest<DetailVerenigingResponse>
     {
         Response
             .Vereniging.Koepelgegevens.Should()
-            .BeEquivalentTo(
-                new Koepelgegevens
-                {
-                    Koepelstatus = DomainKoepelstatus.Koepel.Value,
-                    PrivacyVerklaringGeaccepteerd = true,
-                }
-            );
+            .BeEquivalentTo(new Koepelgegevens { Koepelstatus = DomainKoepelstatus.Koepel.Value });
     }
 }

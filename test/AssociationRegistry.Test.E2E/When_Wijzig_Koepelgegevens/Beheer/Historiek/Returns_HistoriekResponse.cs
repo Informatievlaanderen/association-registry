@@ -46,17 +46,4 @@ public class Returns_HistoriekResponse : End2EndTest<HistoriekResponse>
             compareConfig: HistoriekComparisonConfig.Instance
         );
     }
-
-    [Fact]
-    public void With_KoepelPrivacyverklaringWerdGeaccepteerd_Gebeurtenis()
-    {
-        var gebeurtenisResponse = Response.Gebeurtenissen.SingleOrDefault(x =>
-            x.Gebeurtenis == nameof(KoepelPrivacyverklaringWerdGeaccepteerd)
-        );
-
-        gebeurtenisResponse.ShouldCompare(
-            HistoriekGebeurtenisMapper.KoepelPrivacyverklaringWerdGeaccepteerd(_testContext.VCode.Value),
-            compareConfig: HistoriekComparisonConfig.Instance
-        );
-    }
 }

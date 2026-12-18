@@ -102,8 +102,8 @@ public class SearchVerenigingenController : ApiController
     ///     ### Namens een vereniging
     ///
     ///     Met de `vr-namens` header zoekt een vereniging zelf. Ze vindt dan zichzelf, en als koepel haar leden met een
-    ///     actief lidmaatschap en haar subverenigingen, als ze de privacyverklaring aanvaard heeft en niet gestopt is.
-    ///     Gestopte leden en subverenigingen worden niet gevonden.
+    ///     actief lidmaatschap en haar subverenigingen, als ze niet gestopt is. Gestopte leden en subverenigingen
+    ///     worden niet gevonden.
     /// </remarks>
     /// <param name="q">De querystring.</param>
     /// <param name="sort">De velden om op te sorteren.</param>

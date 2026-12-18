@@ -2003,12 +2003,6 @@ public partial class PowerBiExportProjection : SingleStreamProjection<PowerBiExp
     public void Apply(IEvent<KoepelstatusWerdTerugGezetNaarOnbekend> @event, PowerBiExportDocument document) =>
         UpdateDatumLaatsteAanpassingEnHistoriek(document, @event);
 
-    public void Apply(IEvent<KoepelPrivacyverklaringWerdGeaccepteerd> @event, PowerBiExportDocument document) =>
-        UpdateDatumLaatsteAanpassingEnHistoriek(document, @event);
-
-    public void Apply(IEvent<KoepelPrivacyverklaringWerdIngetrokken> @event, PowerBiExportDocument document) =>
-        UpdateDatumLaatsteAanpassingEnHistoriek(document, @event);
-
     private static void UpdateDatumLaatsteAanpassingEnHistoriek(PowerBiExportDocument document, IEvent @event)
     {
         document.DatumLaatsteAanpassing = @event

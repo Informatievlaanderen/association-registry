@@ -34,10 +34,6 @@ public class KoepelgegevensMetRelaties
     [DataMember(Name = "koepelstatus")]
     public string Koepelstatus { get; init; } = null!;
 
-    /// <summary>Geeft aan of de koepel de privacyverklaring en de toelatingsvoorwaarden heeft geaccepteerd.</summary>
-    [DataMember(Name = "privacyVerklaringGeaccepteerd")]
-    public bool PrivacyVerklaringGeaccepteerd { get; init; }
-
     /// <summary>
     ///     De actieve verenigingen met een actief lidmaatschap bij de koepel. Een gestopte of als dubbel gemarkeerde
     ///     vereniging staat er niet in.

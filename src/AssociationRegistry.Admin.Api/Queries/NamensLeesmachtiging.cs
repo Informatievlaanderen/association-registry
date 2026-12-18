@@ -9,8 +9,7 @@ using Marten;
 
 /// <summary>
 ///     What the vereniging from vr-namens may read: the same rules as for writing. vr-namens may read a vereniging when
-///     it is that vereniging, or its koepel: identified as koepel, with an accepted privacyverklaring, not gestopt, and
-///     the vereniging is its actief lid or its subvereniging. Without vr-namens nothing is checked: a beheerder reads.
+///     it is that vereniging, or its koepel: identified as koepel, not gestopt, and the vereniging is its actief lid or its subvereniging. Without vr-namens nothing is checked: a beheerder reads.
 /// </summary>
 public interface INamensLeesmachtiging
 {
@@ -74,7 +73,7 @@ public class NamensLeesmachtiging : INamensLeesmachtiging
     /// <summary>
     ///     Like <c>NamensMachtigingMiddleware.LoadNamens</c> on the write side, which cannot load it: an unknown,
     ///     verwijderde or dubbele vereniging cannot act. A gestopte can act for itself. <see cref="NamensMachtiging" />
-    ///     checks the koepelstatus, the privacyverklaring and that a koepel is not gestopt.
+    ///     checks the koepelstatus and that a koepel is not gestopt.
     /// </summary>
     public static bool KanHandelen([NotNullWhen(true)] VerenigingState? namens) =>
         namens is not null && !namens.IsVerwijderd && namens.VerenigingStatus is not VerenigingStatus.StatusDubbel;
