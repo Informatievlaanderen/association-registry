@@ -10,27 +10,17 @@ public class A_Valid_Request : ValidatorTest
     private readonly WijzigKoepelgegevensRequestValidator _validator = new();
 
     [Theory]
-    [InlineData("Koepel", true)]
-    [InlineData("Koepel", false)]
-    [InlineData("GeenKoepel", false)]
-    [InlineData("NietBepaald", false)]
-    [InlineData("Onbekend", false)]
-    [InlineData("onbekend", null)]
-    [InlineData("Koepel", null)]
-    [InlineData("koepel", true)]
-    [InlineData("GEENKOEPEL", null)]
-    [InlineData("nietBepaald", false)]
-    [InlineData(null, true)]
-    [InlineData(null, false)]
-    public void Has_no_validation_errors(string? koepelstatus, bool? privacyVerklaringGeaccepteerd)
+    [InlineData("Koepel")]
+    [InlineData("GeenKoepel")]
+    [InlineData("NietBepaald")]
+    [InlineData("Onbekend")]
+    [InlineData("onbekend")]
+    [InlineData("koepel")]
+    [InlineData("GEENKOEPEL")]
+    [InlineData("nietBepaald")]
+    public void Has_no_validation_errors(string koepelstatus)
     {
-        var result = _validator.TestValidate(
-            new WijzigKoepelgegevensRequest
-            {
-                Koepelstatus = koepelstatus,
-                PrivacyVerklaringGeaccepteerd = privacyVerklaringGeaccepteerd,
-            }
-        );
+        var result = _validator.TestValidate(new WijzigKoepelgegevensRequest { Koepelstatus = koepelstatus });
 
         result.ShouldNotHaveAnyValidationErrors();
     }

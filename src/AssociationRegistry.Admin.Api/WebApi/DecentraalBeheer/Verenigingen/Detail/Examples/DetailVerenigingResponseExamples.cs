@@ -95,11 +95,7 @@ public class DetailVerenigingResponseExamples : IMultipleExamplesProvider<Detail
             Bankrekeningnummers = new[] { LidgeldBankrekening() },
             IsDubbelVan = "",
             Bron = Bron.Initiator.Waarde,
-            Koepelgegevens = new Koepelgegevens
-            {
-                Koepelstatus = DomainKoepelstatus.NietBepaald.Value,
-                PrivacyVerklaringGeaccepteerd = false,
-            },
+            Koepelgegevens = new Koepelgegevens { Koepelstatus = DomainKoepelstatus.NietBepaald.Value },
         };
 
     private static VerenigingDetail VissenAchterHetNet() =>
@@ -131,11 +127,7 @@ public class DetailVerenigingResponseExamples : IMultipleExamplesProvider<Detail
             Bankrekeningnummers = new[] { LidgeldBankrekening() },
             IsDubbelVan = "",
             Bron = Bron.KBO.Waarde,
-            Koepelgegevens = new Koepelgegevens
-            {
-                Koepelstatus = DomainKoepelstatus.Koepel.Value,
-                PrivacyVerklaringGeaccepteerd = true,
-            },
+            Koepelgegevens = new Koepelgegevens { Koepelstatus = DomainKoepelstatus.Koepel.Value },
         };
 
     private static DoelgroepResponse DoelgroepMetId(int min, int max) =>

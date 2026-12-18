@@ -19,11 +19,7 @@ public class WijzigKoepelgegevensRequestFactory : ITestRequestFactory<WijzigKoep
 
     public async Task<CommandResult<WijzigKoepelgegevensRequest>> ExecuteRequest(IApiSetup apiSetup)
     {
-        var request = new WijzigKoepelgegevensRequest
-        {
-            Koepelstatus = DomainKoepelstatus.Koepel.Value,
-            PrivacyVerklaringGeaccepteerd = true,
-        };
+        var request = new WijzigKoepelgegevensRequest { Koepelstatus = DomainKoepelstatus.Koepel.Value };
 
         var response = (
             await apiSetup.AdminApiHost.Scenario(s =>

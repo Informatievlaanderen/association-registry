@@ -9,8 +9,8 @@ using Resources;
 using Xunit;
 
 /// <summary>
-///     vr-namens may read a vereniging when it is that vereniging, or its koepel with an accepted privacyverklaring and
-///     the vereniging is its actief lid or its subvereniging: the rules for writing.
+///     vr-namens may read a vereniging when it is that vereniging, or its koepel (not gestopt) and the vereniging is its
+///     actief lid or its subvereniging: the rules for writing.
 /// </summary>
 [Collection(nameof(ReadingWithVrNamensCollection))]
 public class Returns_Detail_And_Historiek

@@ -1036,42 +1036,20 @@ public class VerenigingOfAnyKind : VerenigingsBase, IHydrate<VerenigingState>
     }
 
     /// <summary>
-    /// Wijzigt de koepelstatus en/of de acceptatie van de privacyverklaring.
-    /// Een veld dat <c>null</c> is, blijft ongewijzigd.
-    /// Enkel een vereniging met rechtspersoonlijkheid kan koepel zijn, en enkel een koepel kan de privacyverklaring accepteren.
-    /// Wie geen koepel (meer) is, verliest automatisch de acceptatie van de privacyverklaring.
+    /// Wijzigt de koepelstatus. Dezelfde status opnieuw geeft geen event.
+    /// Enkel een vereniging met rechtspersoonlijkheid kan koepel zijn.
     /// NietBepaald is enkel de beginwaarde: terugzetten kan enkel naar Onbekend.
     /// </summary>
-    public void WijzigKoepelgegevens(Koepelstatus? koepelstatus, bool? privacyVerklaringGeaccepteerd)
+    public void WijzigKoepelgegevens(Koepelstatus koepelstatus)
     {
-        Throw<KoepelstatusKanNietNaarNietBepaaldGewijzigdWorden>.If(koepelstatus is { IsNietBepaald: true });
-
-        var huidigeKoepelgegevens = State.Koepelgegevens;
-        var nieuweKoepelstatus = koepelstatus ?? huidigeKoepelgegevens.Koepelstatus;
+        Throw<KoepelstatusKanNietNaarNietBepaaldGewijzigdWorden>.If(koepelstatus.IsNietBepaald);
 
         Throw<EnkelVerenigingMetRechtspersoonlijkheidKanKoepelZijn>.If(
-            nieuweKoepelstatus.IsKoepel && !Verenigingstype.IsKboVereniging(State.Verenigingstype.Code)
+            koepelstatus.IsKoepel && !Verenigingstype.IsKboVereniging(State.Verenigingstype.Code)
         );
 
-        Throw<PrivacyverklaringKanEnkelDoorKoepelGeaccepteerdWorden>.If(
-            privacyVerklaringGeaccepteerd == true && !nieuweKoepelstatus.IsKoepel
-        );
-
-        var nieuwePrivacyVerklaringGeaccepteerd =
-            nieuweKoepelstatus.IsKoepel
-            && (privacyVerklaringGeaccepteerd ?? huidigeKoepelgegevens.PrivacyVerklaringGeaccepteerd);
-
-        if (nieuweKoepelstatus != huidigeKoepelgegevens.Koepelstatus)
-            AddEvent(KoepelstatusEvent(nieuweKoepelstatus));
-
-        if (nieuwePrivacyVerklaringGeaccepteerd == huidigeKoepelgegevens.PrivacyVerklaringGeaccepteerd)
-            return;
-
-        AddEvent(
-            nieuwePrivacyVerklaringGeaccepteerd
-                ? EventFactory.KoepelPrivacyverklaringWerdGeaccepteerd(VCode)
-                : EventFactory.KoepelPrivacyverklaringWerdIngetrokken(VCode)
-        );
+        if (koepelstatus != State.Koepelgegevens.Koepelstatus)
+            AddEvent(KoepelstatusEvent(koepelstatus));
     }
 
     private IEvent KoepelstatusEvent(Koepelstatus nieuweKoepelstatus)

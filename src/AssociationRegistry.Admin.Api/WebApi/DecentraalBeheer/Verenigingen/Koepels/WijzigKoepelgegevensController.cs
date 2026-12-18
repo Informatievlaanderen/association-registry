@@ -39,12 +39,10 @@ public class WijzigKoepelgegevensController : ApiController
     /// Wijzig de koepelgegevens van een vereniging.
     /// </summary>
     /// <remarks>
-    /// Hiermee identificeert een vereniging zich als koepel (of expliciet niet als koepel)
-    /// en legt een koepel de acceptatie van de privacyverklaring en de toelatingsvoorwaarden vast.
-    /// Enkel de meegegeven velden worden gewijzigd.
+    /// Hiermee identificeert een vereniging zich als koepel (of expliciet niet als koepel). De koepelstatus is
+    /// verplicht.
     ///
-    /// Enkel een vereniging met rechtspersoonlijkheid kan koepel zijn, en enkel een koepel kan de privacyverklaring accepteren.
-    /// Wanneer de koepelstatus wijzigt naar `GeenKoepel` of `Onbekend`, vervalt de acceptatie van de privacyverklaring.
+    /// Enkel een vereniging met rechtspersoonlijkheid kan koepel zijn.
     ///
     /// `NietBepaald` is de beginwaarde van elke vereniging en kan niet gekozen worden: een koepelstatus terugzetten
     /// kan enkel naar `Onbekend`.

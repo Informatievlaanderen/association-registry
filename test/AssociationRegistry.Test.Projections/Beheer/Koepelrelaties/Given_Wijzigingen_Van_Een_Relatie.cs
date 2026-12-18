@@ -142,7 +142,6 @@ public class Given_KoepelWerdOnbekend(KoepelrelatieScenarioFixture<KoepelWerdOnb
         var koepel = fixture.Result.Koepelgegevens(fixture.Scenario.Basis.Koepel.VCode)!;
 
         koepel.Koepelstatus.Should().Be(Koepelstatus.Onbekend.Value);
-        koepel.PrivacyVerklaringGeaccepteerd.Should().BeFalse();
     }
 
     [Fact]

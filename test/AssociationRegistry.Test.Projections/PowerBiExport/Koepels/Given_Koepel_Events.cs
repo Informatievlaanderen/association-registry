@@ -15,12 +15,7 @@ public class Given_VerenigingWerdGeidentificeerdAlsGeenKoepel(
             .Result.Historiek.Skip(1)
             .Select(gebeurtenis => gebeurtenis.EventType)
             .Should()
-            .Equal(
-                nameof(VerenigingWerdGeidentificeerdAlsKoepel),
-                nameof(KoepelPrivacyverklaringWerdGeaccepteerd),
-                nameof(VerenigingWerdGeidentificeerdAlsGeenKoepel),
-                nameof(KoepelPrivacyverklaringWerdIngetrokken)
-            );
+            .Equal(nameof(VerenigingWerdGeidentificeerdAlsKoepel), nameof(VerenigingWerdGeidentificeerdAlsGeenKoepel));
     }
 }
 

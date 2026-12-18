@@ -5,7 +5,7 @@ using Framework;
 
 /// <summary>
 ///     The vereniging from vr-namens may act on a vereniging when it is that vereniging, or when it is its koepel:
-///     identified as koepel, with an accepted privacyverklaring, not gestopt, and the vereniging is its subvereniging or has an
+///     identified as koepel, not gestopt, and the vereniging is its subvereniging or has an
 ///     actief lidmaatschap with it: status Actief and the geldigheidsperiode runs today. Both: the nightly job sets the
 ///     status, so on the day a lidmaatschap ends it can still be Actief, and on the day it starts still Gepland.
 /// </summary>
@@ -37,13 +37,11 @@ public sealed class NamensMachtiging
     }
 
     /// <summary>
-    ///     The vereniging from vr-namens can act for its leden and subverenigingen: identified as koepel, with an
-    ///     accepted privacyverklaring, and not gestopt. A gestopte vereniging can still act for itself.
+    ///     The vereniging from vr-namens can act for its leden and subverenigingen: identified as koepel and not
+    ///     gestopt. A gestopte vereniging can still act for itself.
     /// </summary>
     public static bool KanHandelenAlsKoepel(VerenigingState namens) =>
-        namens.Koepelgegevens.Koepelstatus.IsKoepel
-        && namens.Koepelgegevens.PrivacyVerklaringGeaccepteerd
-        && !namens.IsGestopt;
+        namens.Koepelgegevens.Koepelstatus.IsKoepel && !namens.IsGestopt;
 
     private static bool IsLidOfSubverenigingVan(VerenigingState vereniging, VCode koepel, DateOnly vandaag) =>
         vereniging.Verenigingssubtype?.IsSubverenigingVan(koepel) == true
