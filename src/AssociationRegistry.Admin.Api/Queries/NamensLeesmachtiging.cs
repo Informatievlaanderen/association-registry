@@ -1,129 +1,89 @@
 namespace AssociationRegistry.Admin.Api.Queries;
 
+using System.Diagnostics.CodeAnalysis;
 using DecentraalBeheer.Vereniging;
 using DecentraalBeheer.Vereniging.Koepels;
 using DecentraalBeheer.Vereniging.Koepels.Exceptions;
 using Framework;
 using Marten;
-using ProjectionHost.Projections.Koepelrelaties;
-using Schema.Koepelrelaties;
-using WebApi.Verenigingen.SequenceGuarding;
-using VerenigingStatus = Schema.Constants.VerenigingStatus;
 
 /// <summary>
-///     What the vereniging from vr-namens may read: the same rules as <see cref="NamensMachtiging" /> for writing, on
-///     the koepelrelatie projection instead of the aggregates. vr-namens may read a vereniging when it is that
-///     vereniging, or its koepel: identified as koepel, with an accepted privacyverklaring, and the vereniging is its
-///     actief lid or its subvereniging (<see cref="KoepelrelatieDocument.IsActiefOp" />). The status of the vereniging
-///     does not matter: a koepel still reads its gestopte or dubbele lid. Without vr-namens nothing is checked: a
-///     beheerder reads.
+///     What the vereniging from vr-namens may read: the same rules as for writing. vr-namens may read a vereniging when
+///     it is that vereniging, or its koepel: identified as koepel, not gestopt, and the vereniging is its actief lid or its subvereniging. Without vr-namens nothing is checked: a beheerder reads.
 /// </summary>
 public interface INamensLeesmachtiging
 {
-    /// <summary>Throws <see cref="NamensIsNietGemachtigdVoorVereniging" /> (a 403) when namens may not read the vereniging.</summary>
+    /// <summary>
+    ///     Throws <see cref="NamensIsNietGemachtigdVoorVereniging" /> (a 403) when namens may not read the vereniging.
+    ///     Checked on the event store, like <see cref="NamensMachtiging" /> for writing, not on a projection: a relatie
+    ///     that just ended no longer gives access, even when the projections lag behind. The status of the vereniging
+    ///     does not matter: a koepel still reads its gestopte or dubbele lid.
+    /// </summary>
     /// <param name="vCode">The vCode as the document of the vereniging has it.</param>
-    /// <param name="expectedSequence">
-    ///     The sequence of the event store, the same for every projection: also waited for on the koepelrelatie
-    ///     projection, so a relatie that was just added or ended counts.
-    /// </param>
-    Task ThrowIfNietGemachtigd(
-        VCode? namens,
-        string vCode,
-        long? expectedSequence,
-        CancellationToken cancellationToken
-    );
+    Task ThrowIfNietGemachtigd(VCode? namens, string vCode, CancellationToken cancellationToken);
 
-    /// <summary>The vCodes namens may read: itself, and as koepel its actieve leden and its subverenigingen.</summary>
-    Task<string[]> ZichtbareVCodes(VCode namens, CancellationToken cancellationToken);
+    /// <summary>
+    ///     What namens finds with zoeken. Whether it can act as koepel comes from the event store; which verenigingen are
+    ///     its leden and subverenigingen is checked on the search documents themselves (see
+    ///     <see cref="BeheerVerenigingenZoekQuery" />).
+    /// </summary>
+    Task<NamensZoekfilter> Zoekfilter(VCode namens, CancellationToken cancellationToken);
 }
 
 public class NamensLeesmachtiging : INamensLeesmachtiging
 {
     private readonly IDocumentStore _documentStore;
-    private readonly NamensLeesmachtigingSequenceGuarder _sequenceGuarder;
     private readonly IClock _clock;
 
-    public NamensLeesmachtiging(
-        IDocumentStore documentStore,
-        NamensLeesmachtigingSequenceGuarder sequenceGuarder,
-        IClock clock
-    )
+    public NamensLeesmachtiging(IDocumentStore documentStore, IClock clock)
     {
         _documentStore = documentStore;
-        _sequenceGuarder = sequenceGuarder;
         _clock = clock;
     }
 
-    public async Task ThrowIfNietGemachtigd(
-        VCode? namens,
-        string vCode,
-        long? expectedSequence,
-        CancellationToken cancellationToken
-    )
+    public async Task ThrowIfNietGemachtigd(VCode? namens, string vCode, CancellationToken cancellationToken)
     {
         if (namens is null || IsDezelfdeVereniging(namens, vCode))
             return;
 
-        await _sequenceGuarder.ThrowIfSequenceNotReached(expectedSequence);
-
         await using var session = _documentStore.QuerySession();
 
-        var koepel = await session.LoadAsync<KoepelgegevensDocument>(namens.Value, cancellationToken);
+        var koepel = await LoadNamens(session, namens, cancellationToken);
 
-        if (!KanHandelenAlsKoepel(koepel))
+        if (!KanHandelen(koepel))
             throw new NamensIsNietGemachtigdVoorVereniging();
 
-        var heeftActiefLidOfSub = await session
-            .Query<KoepelrelatieDocument>()
-            .Where(x => x.KoepelVCode == namens.Value && x.VCode == vCode)
-            .Where(KoepelrelatieDocument.IsActiefOp(_clock.Today))
-            .AnyAsync(cancellationToken);
+        // The lidmaatschappen and the subvereniging are kept by the vereniging, not by its koepel.
+        var vereniging =
+            await session.Events.AggregateStreamAsync<VerenigingState>(vCode, token: cancellationToken)
+            ?? throw new NamensIsNietGemachtigdVoorVereniging();
 
-        if (!heeftActiefLidOfSub)
-            throw new NamensIsNietGemachtigdVoorVereniging();
+        NamensMachtiging.Create(koepel, vereniging, _clock.Today);
     }
 
-    public async Task<string[]> ZichtbareVCodes(VCode namens, CancellationToken cancellationToken)
+    public async Task<NamensZoekfilter> Zoekfilter(VCode namens, CancellationToken cancellationToken)
     {
         await using var session = _documentStore.QuerySession();
 
-        var koepel = await session.LoadAsync<KoepelgegevensDocument>(namens.Value, cancellationToken);
+        var koepel = await LoadNamens(session, namens, cancellationToken);
 
-        if (!KanHandelenAlsKoepel(koepel))
-            return [namens.Value];
-
-        var ledenEnSubs = await session
-            .Query<KoepelrelatieDocument>()
-            .Where(x => x.KoepelVCode == namens.Value)
-            .Where(KoepelrelatieDocument.IsActiefOp(_clock.Today))
-            .Select(x => x.VCode)
-            .ToListAsync(cancellationToken);
-
-        // The domain does not let a vereniging be both lid and subvereniging of a koepel.
-        return ledenEnSubs.Prepend(namens.Value).ToArray();
+        return new NamensZoekfilter(namens.Value, KanHandelen(koepel) && NamensMachtiging.KanHandelenAlsKoepel(koepel));
     }
 
     /// <summary>
-    ///     Like <see cref="NamensMachtiging" />: identified as koepel, with an accepted privacyverklaring. And like the
-    ///     write side, which cannot load it, an unknown, verwijderde (no document) or dubbele koepel cannot act. A
-    ///     gestopte koepel can.
+    ///     Like <c>NamensMachtigingMiddleware.LoadNamens</c> on the write side, which cannot load it: an unknown,
+    ///     verwijderde or dubbele vereniging cannot act. A gestopte can act for itself. <see cref="NamensMachtiging" />
+    ///     checks the koepelstatus and that a koepel is not gestopt.
     /// </summary>
-    public static bool KanHandelenAlsKoepel(KoepelgegevensDocument? koepel) =>
-        koepel is not null
-        && koepel.Status != VerenigingStatus.Dubbel
-        && Koepelstatus.Parse(koepel.Koepelstatus).IsKoepel
-        && koepel.PrivacyVerklaringGeaccepteerd;
+    public static bool KanHandelen([NotNullWhen(true)] VerenigingState? namens) =>
+        namens is not null && !namens.IsVerwijderd && namens.VerenigingStatus is not VerenigingStatus.StatusDubbel;
+
+    private static Task<VerenigingState?> LoadNamens(
+        IQuerySession session,
+        VCode namens,
+        CancellationToken cancellationToken
+    ) => session.Events.AggregateStreamAsync<VerenigingState>(namens.Value, token: cancellationToken);
 
     private static bool IsDezelfdeVereniging(VCode namens, string vCode) =>
         string.Equals(namens.Value, vCode, StringComparison.InvariantCultureIgnoreCase);
-}
-
-/// <summary>
-///     Waits for the koepelrelatie projection before checking vr-namens. Its own message: the detail or historiek did
-///     reach the sequence, the relaties of vr-namens did not yet.
-/// </summary>
-public class NamensLeesmachtigingSequenceGuarder : SequenceGuarder<KoepelgegevensDocument>
-{
-    public NamensLeesmachtigingSequenceGuarder(IDocumentStore documentStore)
-        : base(documentStore, ValidationMessages.Status412NamensLeesmachtiging, KoepelrelatieProjection.ShardName) { }
 }

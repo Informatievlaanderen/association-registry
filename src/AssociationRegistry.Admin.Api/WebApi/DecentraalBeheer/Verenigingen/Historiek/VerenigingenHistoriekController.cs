@@ -45,8 +45,7 @@ public class VerenigingenHistoriekController : ApiController
     /// Wijzigingen op deze data genereren gebeurtenissen met de namen “VertegenwoordigerWerdToegevoegd”, “VertegenwoordigerWerdGewijzigd” en “VertegenwoordigerWerdVerwijderd”.
     ///
     /// Met de `vr-namens` header leest een vereniging zelf. Ze mag dan haar eigen historiek lezen, en als koepel die van
-    /// haar actieve leden en subverenigingen, als ze de privacyverklaring aanvaard heeft. Dat zijn dezelfde regels als
-    /// bij het wijzigen.
+    /// haar actieve leden en subverenigingen, als ze niet gestopt is. Dat zijn dezelfde regels als bij het wijzigen.
     /// </remarks>
     /// <param name="documentStore"></param>
     /// <param name="problemDetailsHelper"></param>
@@ -103,7 +102,7 @@ public class VerenigingenHistoriekController : ApiController
         if (maybeHistoriekVereniging is not { } historiek)
             return await Response.WriteNotFoundProblemDetailsAsync(problemDetailsHelper);
 
-        await leesmachtiging.ThrowIfNietGemachtigd(namensVCode, historiek.VCode, expectedSequence, cancellationToken);
+        await leesmachtiging.ThrowIfNietGemachtigd(namensVCode, historiek.VCode, cancellationToken);
 
         return Ok(_mapper.Map(vCode, historiek));
     }

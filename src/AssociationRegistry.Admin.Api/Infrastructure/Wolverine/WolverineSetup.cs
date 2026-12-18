@@ -43,6 +43,7 @@ public static class WolverineSetup
                         TimeSpan.FromSeconds(5)
                     );
 
+                GeregistreerdNamensPipeline.Setup(options);
                 RegistreerVzerPipeline.Setup(options);
                 RegistreerErkenningPipeline.Setup(options);
                 ValideerBankrekeningnummerPipeline.Setup(options);

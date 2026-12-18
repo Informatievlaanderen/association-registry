@@ -1,6 +1,6 @@
 namespace AssociationRegistry.DecentraalBeheer.Vereniging.Koepels;
 
-public record Koepelgegevens(Koepelstatus Koepelstatus, bool PrivacyVerklaringGeaccepteerd)
+public record Koepelgegevens(Koepelstatus Koepelstatus)
 {
-    public static readonly Koepelgegevens Default = new(Koepelstatus.NietBepaald, PrivacyVerklaringGeaccepteerd: false);
+    public static readonly Koepelgegevens Default = new(Koepelstatus.NietBepaald);
 }

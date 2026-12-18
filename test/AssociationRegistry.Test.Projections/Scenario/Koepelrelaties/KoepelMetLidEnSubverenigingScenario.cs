@@ -51,12 +51,7 @@ public class KoepelMetLidEnSubverenigingScenario : ScenarioBase
 
     public override EventsPerVCode[] Events =>
         [
-            new(
-                Koepel.VCode,
-                Koepel,
-                new VerenigingWerdGeidentificeerdAlsKoepel(Koepel.VCode),
-                new KoepelPrivacyverklaringWerdGeaccepteerd(Koepel.VCode)
-            ),
+            new(Koepel.VCode, Koepel, new VerenigingWerdGeidentificeerdAlsKoepel(Koepel.VCode)),
             new(Lid.VCode, Lid, LidmaatschapWerdToegevoegd),
             new(Subvereniging.VCode, Subvereniging, SubverenigingWerdVerfijnd),
         ];

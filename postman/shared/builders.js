@@ -301,6 +301,8 @@ if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !gevonden)
 // bewaarVeld: { bevestigingsToken: 'token_X' } stores properties of the JSON response root (any status, e.g. a 409).
 // initiator: VR-Initiator (OVO code) for this request; the root script sets the default, so it is set in a prerequest.
 // alleenAls: the request is skipped when this collection variable is empty (set by an optional lees step).
+// setup: a prerequest snippet that sets the collection variables of this request (e.g. a new KBO number with
+// funcs.kboNummer()).
 function stapRequest(id, stap) {
   if (stap.lees) return leesRequest(id, stap);
   if (stap.wachtOp) return wachtOpRequest(id, stap);
@@ -350,6 +352,7 @@ function stapRequest(id, stap) {
     console.log('⏭️ ' + pm.info.requestName + ' overgeslagen: ${stap.alleenAls} is leeg');
     pm.execution.skipRequest();
 }`);
+  if (stap.setup) pre.push(stap.setup.trimEnd());
   if (stap.initiator)
     pre.push(`pm.request.headers.upsert({ key: 'VR-Initiator', value: pm.variables.replaceIn(${q(stap.initiator)}) });`);
   // headers: { <header>: null } removes a header the root script sets (VR-Initiator, X-Correlation-Id)
@@ -769,10 +772,28 @@ function omgevingsOverzicht(feature) {
   return Object.entries(perVoorwaarde).map(([voorwaarde, ids]) => `- ${voorwaarde[0].toUpperCase()}${voorwaarde.slice(1)}: ${ids.join(', ')}`);
 }
 
-function maakCollectie(feature) {
+// The collections that change the koepelstatus of a KBO vereniging. On Test (kboModus 'bestaand') every collection
+// reuses the verenigingen of testdata_kboNummers; run at the same time, these would change each other's koepelstatus.
+// Each group gets its own share of the list (collection variable kboSchijf, read by root-prerequest.js). The other
+// collections keep the whole list: they don't change the koepelstatus and send no vr-namens.
+// lidmaatschappen, subverenigingen and dubbel-merge only ever identify their koepels as Koepel, so they can share one. They have
+// no scenarios.js (maintained in the Postman workspace): their kboSchijf is set in the collection itself, keep it in
+// step with this list.
+// A scenario needs at most 4 KBO verenigingen (LM3), so testdata_kboNummers needs at least 4 x this many numbers.
+const KBO_SCHIJVEN = [
+  ['koepels'],
+  ['relatieaanvragen'],
+  ['relatieaanvragen-demo'],
+  ['namens-machtiging'],
+  ['lidmaatschappen', 'subverenigingen', 'dubbel-merge'],
+];
+
+// sleutel: the folder of the feature under postman/features (e.g. 'koepels')
+function maakCollectie(feature, sleutel) {
   controleerIds(feature);
   const rootScript = fs.readFileSync(path.join(__dirname, 'root-prerequest.js'), 'utf8').replace(/\r\n/g, '\n');
   const overzicht = omgevingsOverzicht(feature);
+  const schijf = KBO_SCHIJVEN.findIndex((groep) => groep.includes(sleutel));
   return {
     info: {
       name: feature.name,
@@ -787,6 +808,7 @@ function maakCollectie(feature) {
     },
     auth: { type: 'bearer', bearer: [{ key: 'token', value: '{{token}}', type: 'string' }] },
     event: [script('prerequest', rootScript)],
+    ...(schijf >= 0 ? { variable: [{ key: 'kboSchijf', value: `${schijf + 1}/${KBO_SCHIJVEN.length}`, type: 'string' }] } : {}),
     item: feature.groepen.map((g) => groepFolder(feature, g)),
   };
 }
@@ -800,6 +822,22 @@ function groepFolder(feature, g) {
   return folder;
 }
 
+// A collection with its own requests instead of scenarios (a feature with items instead of groepen, e.g. kbo-opruimen):
+// the root script and the auth of maakCollectie, the requests as given.
+function maakVrijeCollectie(feature) {
+  const rootScript = fs.readFileSync(path.join(__dirname, 'root-prerequest.js'), 'utf8').replace(/\r\n/g, '\n');
+  return {
+    info: {
+      name: feature.name,
+      description: `${feature.description || ''}\n\nGegenereerd met postman/generate.js uit postman/features.`,
+      schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
+    },
+    auth: { type: 'bearer', bearer: [{ key: 'token', value: '{{token}}', type: 'string' }] },
+    event: [script('prerequest', rootScript)],
+    item: feature.items,
+  };
+}
+
 // every groep has exactly one of scenarios and groepen
 function groepenControle(groepen) {
   groepen.forEach((g) => {
@@ -808,4 +846,18 @@ function groepenControle(groepen) {
   });
 }
 
-module.exports = { maakCollectie, omgevingsOverzicht, alleScenarios, lijstOp, bevatOp, zonderOp, zonderVelden };
+module.exports = {
+  maakCollectie,
+  maakVrijeCollectie,
+  omgevingsOverzicht,
+  alleScenarios,
+  lijstOp,
+  bevatOp,
+  zonderOp,
+  zonderVelden,
+  script,
+  test,
+  jsonBody,
+  BEHEER,
+  JSON_HEADERS,
+};

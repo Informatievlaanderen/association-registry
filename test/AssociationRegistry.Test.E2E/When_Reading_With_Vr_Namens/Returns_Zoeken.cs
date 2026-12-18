@@ -19,7 +19,9 @@ public class Returns_Zoeken
     }
 
     /// <summary>
-    ///     A gestopt lid too, with its status, like without vr-namens. A dubbele vereniging is never found by zoeken.
+    ///     On the status of the lidmaatschap, not its datums: a lid whose lidmaatschap ended is found until the nightly
+    ///     job sets it to Verlopen (its detail is not readable: 403). Gestopte leden are not found, a dubbele or
+    ///     verwijderde vereniging never.
     /// </summary>
     [Fact]
     public async ValueTask For_The_Koepel_Then_Itself_And_Its_Actieve_Leden_And_Subverenigingen()
@@ -32,7 +34,7 @@ public class Returns_Zoeken
                 scenario.Koepel.VCode,
                 scenario.Lid.VCode,
                 scenario.Subvereniging.VCode,
-                scenario.GestoptLid.VCode
+                scenario.VerlopenLidZonderJob.VCode
             );
     }
 

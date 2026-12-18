@@ -399,12 +399,6 @@ public partial class BeheerVerenigingDetailProjection : EventProjection
     public async Task Project(IEvent<KoepelstatusWerdTerugGezetNaarOnbekend> @event, IDocumentOperations ops) =>
         await Update(@event, ops, BeheerVerenigingDetailProjector.Apply);
 
-    public async Task Project(IEvent<KoepelPrivacyverklaringWerdGeaccepteerd> @event, IDocumentOperations ops) =>
-        await Update(@event, ops, BeheerVerenigingDetailProjector.Apply);
-
-    public async Task Project(IEvent<KoepelPrivacyverklaringWerdIngetrokken> @event, IDocumentOperations ops) =>
-        await Update(@event, ops, BeheerVerenigingDetailProjector.Apply);
-
     public async Task Project(IEvent<GeotagsWerdenBepaald> @event, IDocumentOperations ops) =>
         await UpdateMetadataOnly(@event, ops);
 

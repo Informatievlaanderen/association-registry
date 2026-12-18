@@ -15,7 +15,6 @@ public class KoepelgegevensResponseExamples : IExamplesProvider<KoepelgegevensRe
             Koepelgegevens = new KoepelgegevensMetRelaties
             {
                 Koepelstatus = Koepelstatus.Koepel.Value,
-                PrivacyVerklaringGeaccepteerd = true,
                 Leden =
                 [
                     new KoepelrelatieResponse { VCode = "V0001002", Naam = "Sportclub Vooruit" },

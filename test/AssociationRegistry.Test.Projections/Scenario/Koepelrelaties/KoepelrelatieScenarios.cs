@@ -23,6 +23,36 @@ public class NaamVanLidWerdGewijzigdScenario : KoepelrelatieScenarioBase
     protected override EventsPerVCode[] ExtraEvents => [new(Basis.Lid.VCode, NaamWerdGewijzigd)];
 }
 
+/// <summary>A vereniging met rechtspersoonlijkheid is lid of the koepel and gets a new naam in the KBO.</summary>
+public class NaamVanLidWerdGewijzigdInKboScenario : KoepelrelatieScenarioBase
+{
+    public VerenigingMetRechtspersoonlijkheidWerdGeregistreerd LidUitKbo { get; }
+    public NaamWerdGewijzigdInKbo NaamWerdGewijzigdInKbo => new("De Groene Draak");
+
+    public NaamVanLidWerdGewijzigdInKboScenario()
+    {
+        LidUitKbo = AutoFixture.Create<VerenigingMetRechtspersoonlijkheidWerdGeregistreerd>();
+    }
+
+    protected override EventsPerVCode[] ExtraEvents =>
+        [
+            new(
+                LidUitKbo.VCode,
+                LidUitKbo,
+                new LidmaatschapWerdToegevoegd(LidUitKbo.VCode, Basis.LidmaatschapWerdToegevoegd.Lidmaatschap),
+                NaamWerdGewijzigdInKbo
+            ),
+        ];
+}
+
+/// <summary>The koepel gets a new naam in the KBO.</summary>
+public class NaamVanKoepelWerdGewijzigdInKboScenario : KoepelrelatieScenarioBase
+{
+    public NaamWerdGewijzigdInKbo NaamWerdGewijzigdInKbo => new("Raad van Gondor");
+
+    protected override EventsPerVCode[] ExtraEvents => [new(Basis.Koepel.VCode, NaamWerdGewijzigdInKbo)];
+}
+
 /// <summary>The tot-datum is put in the past: the lidmaatschap is verlopen.</summary>
 public class LidmaatschapWerdGewijzigdScenario : KoepelrelatieScenarioBase
 {
@@ -158,13 +188,7 @@ public class LidWerdVerwijderdScenario : KoepelrelatieScenarioBase
 public class KoepelWerdOnbekendScenario : KoepelrelatieScenarioBase
 {
     protected override EventsPerVCode[] ExtraEvents =>
-        [
-            new(
-                Basis.Koepel.VCode,
-                new KoepelPrivacyverklaringWerdIngetrokken(Basis.Koepel.VCode),
-                new KoepelstatusWerdTerugGezetNaarOnbekend(Basis.Koepel.VCode)
-            ),
-        ];
+        [new(Basis.Koepel.VCode, new KoepelstatusWerdTerugGezetNaarOnbekend(Basis.Koepel.VCode))];
 }
 
 /// <summary>

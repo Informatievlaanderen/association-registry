@@ -1,0 +1,403 @@
+{
+  "info": {
+    "name": "KBO-verenigingen opruimen",
+    "description": "Ruimt op Test (kboModus bestaand) de KBO-verenigingen uit testdata_kboNummers en testdata_kboNummersMetEmail op: alle lidmaatschappen en erkenningen, en de contactgegevens, locaties en bankrekeningnummers die niet uit de KBO komen. Draait wekelijks via .github/workflows/postman-opruimen.yml, nooit tegelijk met een regressierun. Met kboModus random (lokaal) wordt niets aangeraakt.\n\nGegenereerd met postman/generate.js uit postman/features.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Root pre-request script of every regression collection (copied into each collection by postman/generate.js).",
+          "// Configuration comes from the environment (Local / Test in the Postman workspace): this script never looks at the environment name.",
+          "// Runtime state lives in collection variables (token, vCode*, sequence, ...), never in the environment.",
+          "const uuid = require('uuid');",
+          "",
+          "pm.request.headers.upsert({ key: 'VR-Initiator', value: pm.variables.get('initiator') || 'Postman' });",
+          "pm.request.headers.upsert({ key: 'VR-Api-Version', value: 'v2' });",
+          "pm.request.headers.upsert({ key: 'X-Correlation-Id', value: uuid.v4() });",
+          "// registration of a vereniging zonder eigen rechtspersoonlijkheid (VZER); not the old feitelijkeverenigingen",
+          "pm.variables.set('registreerVereniging', 'vzer');",
+          "",
+          "// One-time initialisation per run",
+          "if (typeof regressieInit === 'undefined') {",
+          "    regressieInit = true;",
+          "    console.log('🚀 Regressie: ' + pm.info.requestName);",
+          "",
+          "    // retry state, used by retryIf() in the test scripts",
+          "    loopCounter = 0;",
+          "    maxLoopCounter = Number(pm.variables.get('maxRetries') || 10);",
+          "",
+          "    funcs = {",
+          "        pickOne: (arr) => arr[Math.floor(Math.random() * arr.length)],",
+          "        // valid (random) KBO number: the Magda mock accepts any valid number",
+          "        randomKBO: () => {",
+          "            const start = Math.floor(Math.random() * 99999998) + 1;",
+          "            return String(start).padStart(8, '0') + String(97 - (start % 97)).padStart(2, '0');",
+          "        },",
+          "        // kboModus 'random' (local) or 'bestaand' (Test: one of testdata_kboNummers, an existing vereniging is reused)",
+          "        // uitgezonderd: numbers already used in this scenario, so several KBO verenigingen of one scenario differ",
+          "        kboNummer: (uitgezonderd = []) =>",
+          "            (pm.variables.get('kboModus') || 'random') === 'random'",
+          "                ? funcs.randomKBO()",
+          "                : funcs.pickOne(funcs.kboNummers().filter((x) => !uitgezonderd.includes(x))),",
+          "        // testdata_kboNummers, or only this collection's share of it: the collections that change the koepelstatus",
+          "        // (koepels, relatieaanvragen, ...) each get their own numbers through the collection variable kboSchijf",
+          "        // ('<nummer>/<aantal>', set by postman/generate.js), so they can run at the same time on Test without",
+          "        // changing each other's verenigingen. Without kboSchijf: the whole list.",
+          "        kboNummers: () => {",
+          "            const lijst = String(pm.variables.get('testdata_kboNummers') || '').split(',').map((x) => x.trim()).filter(Boolean);",
+          "            const schijf = /^(\\d+)\\/(\\d+)$/.exec(String(pm.collectionVariables.get('kboSchijf') || ''));",
+          "            // schijf n of m: every m-th number, starting at the n-th (n counts from 1)",
+          "            return schijf ? lijst.filter((_, i) => i % Number(schijf[2]) === Number(schijf[1]) - 1) : lijst;",
+          "        },",
+          "    };",
+          "    if ((pm.variables.get('kboModus') || 'random') !== 'random' && pm.collectionVariables.get('kboSchijf'))",
+          "        console.log('🏢 KBO-nummers: schijf ' + pm.collectionVariables.get('kboSchijf') + ' van testdata_kboNummers, ' + funcs.kboNummers().length + ' nummers');",
+          "",
+          "    // Token: the secrets are a plain value (Local, --env-var in GitHub) or a {{vault:...}} reference (Test in the app).",
+          "    // Reading the vault from a script requires \"vault in scripts\" to be enabled in Postman; without it pm.vault.get",
+          "    // never answers, so it gets a timeout and a clear message instead of hanging the run.",
+          "    const metTimeout = (promise, ms, wat) =>",
+          "        Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(wat + ': geen antwoord na ' + ms + ' ms')), ms))]);",
+          "    // pm.vault.get is awaited at the top level of the script, as in Postman's documentation, one secret at a time.",
+          "    const geheim = async (naam) => {",
+          "        const waarde = pm.variables.get(naam) || '';",
+          "        const vault = /^\\{\\{vault:(.+)\\}\\}$/.exec(waarde);",
+          "        if (!vault) return waarde;",
+          "        const uitVault = await metTimeout(pm.vault.get(vault[1]), 5000, 'vault ' + vault[1]);",
+          "        if (!uitVault) throw new Error('vault ' + vault[1] + ' is leeg of bestaat niet');",
+          "        return uitVault;",
+          "    };",
+          "",
+          "    // stop at once on missing configuration, instead of running every request without a token",
+          "    const stop = (bericht) => {",
+          "        console.log('❌ ' + bericht + ' De run wordt gestopt.');",
+          "        pm.execution.setNextRequest(null);",
+          "        pm.execution.skipRequest();",
+          "    };",
+          "    const ontbrekend = ['beheer_url', 'publiek_url', 'token_url', 'clientId', 'clientSecret'].filter((k) => !pm.variables.get(k));",
+          "    if (ontbrekend.length) stop('Ontbrekende variabelen in de environment: ' + ontbrekend.join(', ') + '.');",
+          "",
+          "    let clientId, clientSecret;",
+          "    if (!ontbrekend.length) try {",
+          "        clientId = await geheim('clientId');",
+          "        clientSecret = await geheim('clientSecret');",
+          "        // vr-api-key header of the publiek requests (see builders.js): the vault secret vr-api-key,",
+          "        // or a variable vr-api-key when there is no vault (--env-var in GitHub)",
+          "        const apiKey = pm.variables.get('vr-api-key') || (await metTimeout(pm.vault.get('vr-api-key'), 5000, 'vault vr-api-key'));",
+          "        if (!apiKey) throw new Error('vault vr-api-key is leeg of bestaat niet');",
+          "        pm.collectionVariables.set('publiekApiKey', apiKey);",
+          "    } catch (error) {",
+          "        stop('Geheimen niet gelezen: ' + error.message +",
+          "            '. Zet in Postman \"vault in scripts\" aan (Settings > Vault), of vul clientId/clientSecret/vr-api-key als current value in de environment.');",
+          "    }",
+          "",
+          "    if (clientId && clientSecret) {",
+          "        console.log('🔐 Geheimen gelezen, token aanvragen bij ' + pm.variables.get('token_url'));",
+          "        try {",
+          "            const response = await new Promise((resolve, reject) =>",
+          "                pm.sendRequest(",
+          "                    {",
+          "                        url: pm.variables.get('token_url'),",
+          "                        method: 'POST',",
+          "                        header: { Authorization: 'Basic ' + Buffer.from(clientId + ':' + clientSecret).toString('base64') },",
+          "                        body: {",
+          "                            mode: 'urlencoded',",
+          "                            urlencoded: [",
+          "                                { key: 'grant_type', value: 'client_credentials' },",
+          "                                { key: 'scope', value: 'dv_verenigingsregister_beheer dv_verenigingsregister_hoofdvertegenwoordigers' },",
+          "                            ],",
+          "                        },",
+          "                    },",
+          "                    (error, response) => (error ? reject(error) : resolve(response))",
+          "                )",
+          "            );",
+          "            if (response.code !== 200) throw new Error(response.code + ' ' + response.text());",
+          "            pm.collectionVariables.set('token', response.json().access_token);",
+          "            console.log('🔑 Token ontvangen');",
+          "        } catch (error) {",
+          "            stop('Token aanvragen mislukt: ' + error.message + '.');",
+          "        }",
+          "    }",
+          "}",
+          "",
+          "// a retried request (retryIf) waits first",
+          "if (loopCounter > 0) {",
+          "    setTimeout(() => {}, Number(pm.variables.get('retryDelayMs') || 800));",
+          "}",
+          ""
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Registreer volgende KBO-vereniging",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.variables.get('kboModus') || 'random') !== 'bestaand') {",
+              "    console.log('🧹 kboModus is niet bestaand: er wordt niets opgeruimd');",
+              "    pm.collectionVariables.set('opruimenStop', 'kboModus');",
+              "    pm.execution.skipRequest();",
+              "} else {",
+              "    pm.collectionVariables.unset('opruimenStop');",
+              "    // bij de start (of na een afgebroken run: verder waar die stopte)",
+              "    if (pm.collectionVariables.get('opruimenWachtrij') === undefined) {",
+              "        const nummers = ['testdata_kboNummers', 'testdata_kboNummersMetEmail']",
+              "            .flatMap(k => String(pm.variables.get(k) || '').split(','))",
+              "            .map(x => x.trim())",
+              "            .filter(Boolean);",
+              "        pm.collectionVariables.set('opruimenWachtrij', JSON.stringify([...new Set(nummers)]));",
+              "        console.log('🧹 ' + new Set(nummers).size + ' KBO-nummers op te ruimen');",
+              "    }",
+              "    const wachtrij = JSON.parse(pm.collectionVariables.get('opruimenWachtrij') || '[]');",
+              "    const nummer = wachtrij.shift();",
+              "    pm.collectionVariables.set('opruimenWachtrij', JSON.stringify(wachtrij));",
+              "    if (!nummer) {",
+              "        console.log('🧹 geen KBO-nummers in de environment');",
+              "        pm.collectionVariables.unset('opruimenWachtrij');",
+              "        pm.collectionVariables.set('opruimenStop', 'geen nummers');",
+              "        pm.execution.skipRequest();",
+              "    } else {",
+              "        pm.collectionVariables.set('opruimenKboNummer', nummer);",
+              "        pm.collectionVariables.unset('opruimenVCode');",
+              "    }",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const volgende = () => {",
+              "    if (JSON.parse(pm.collectionVariables.get('opruimenWachtrij') || '[]').length) {",
+              "        pm.execution.setNextRequest('Registreer volgende KBO-vereniging');",
+              "    } else {",
+              "        pm.collectionVariables.unset('opruimenWachtrij');",
+              "        console.log('🧹 klaar');",
+              "        pm.execution.setNextRequest(null);",
+              "    }",
+              "};",
+              "const nummer = pm.collectionVariables.get('opruimenKboNummer');",
+              "// herhaalt dit request bij een tijdelijke fout (404 nog niet geprojecteerd, 412 gelijktijdige schrijfactie)",
+              "const opnieuw = (voorwaarde) => {",
+              "    const poging = Number(pm.collectionVariables.get('opruimenPoging') || 0);",
+              "    if (voorwaarde && poging < 10) {",
+              "        pm.collectionVariables.set('opruimenPoging', poging + 1);",
+              "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + (poging + 1) + '/10)');",
+              "        pm.execution.setNextRequest(pm.info.requestName);",
+              "        return true;",
+              "    }",
+              "    pm.collectionVariables.unset('opruimenPoging');",
+              "    return false;",
+              "};",
+              "pm.test(nummer + ': registratie uit KBO geeft 200 of 202', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200, 202]));",
+              "if (pm.response.code === 200 || pm.response.code === 202) {",
+              "    pm.collectionVariables.set('opruimenVCode', (pm.response.headers.get('Location') || '').split('/').pop());",
+              "} else {",
+              "    volgende();",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kboNummer\": \"{{opruimenKboNummer}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{beheer_url}}/v1/verenigingen/kbo"
+      }
+    },
+    {
+      "name": "Lees vereniging",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.collectionVariables.get('opruimenStop')) pm.execution.skipRequest();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const volgende = () => {",
+              "    if (JSON.parse(pm.collectionVariables.get('opruimenWachtrij') || '[]').length) {",
+              "        pm.execution.setNextRequest('Registreer volgende KBO-vereniging');",
+              "    } else {",
+              "        pm.collectionVariables.unset('opruimenWachtrij');",
+              "        console.log('🧹 klaar');",
+              "        pm.execution.setNextRequest(null);",
+              "    }",
+              "};",
+              "const nummer = pm.collectionVariables.get('opruimenKboNummer');",
+              "// herhaalt dit request bij een tijdelijke fout (404 nog niet geprojecteerd, 412 gelijktijdige schrijfactie)",
+              "const opnieuw = (voorwaarde) => {",
+              "    const poging = Number(pm.collectionVariables.get('opruimenPoging') || 0);",
+              "    if (voorwaarde && poging < 10) {",
+              "        pm.collectionVariables.set('opruimenPoging', poging + 1);",
+              "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + (poging + 1) + '/10)');",
+              "        pm.execution.setNextRequest(pm.info.requestName);",
+              "        return true;",
+              "    }",
+              "    pm.collectionVariables.unset('opruimenPoging');",
+              "    return false;",
+              "};",
+              "if (!opnieuw(pm.response.code === 404 || pm.response.code === 412)) {",
+              "    pm.test(nummer + ': detail geeft 200', () => pm.expect(pm.response.code, pm.response.text()).to.eql(200));",
+              "    if (pm.response.code !== 200) {",
+              "        volgende();",
+              "    } else {",
+              "        const v = pm.response.json().vereniging || {};",
+              "        const vanInitiator = (x) => String(x.bron || '').toUpperCase() !== 'KBO';",
+              "        // een erkenning: enkel de OVO-code die ze registreerde mag eraan komen (VR-Initiator),",
+              "        // en een geschorste erkenning kan pas weg na het opheffen van de schorsing",
+              "        const erkenning = (x) => {",
+              "            const initiator = (x.geregistreerdDoor || {}).ovoCode;",
+              "            const pad = 'erkenningen/' + x.erkenningId;",
+              "            return [",
+              "                ...(String(x.status || '').toLowerCase() === 'geschorst' ? [{ pad: pad + '/schorsingen', initiator }] : []),",
+              "                { pad, initiator },",
+              "            ];",
+              "        };",
+              "        const paden = [",
+              "            ...(v.lidmaatschappen || []).map(x => ({ pad: 'lidmaatschappen/' + x.lidmaatschapId })),",
+              "            ...(v.erkenningen || []).flatMap(erkenning),",
+              "            ...(v.contactgegevens || []).filter(vanInitiator).map(x => ({ pad: 'contactgegevens/' + x.contactgegevenId })),",
+              "            ...(v.locaties || []).filter(vanInitiator).map(x => ({ pad: 'locaties/' + x.locatieId })),",
+              "            ...(v.bankrekeningnummers || []).filter(vanInitiator).map(x => ({ pad: 'bankrekeningnummers/' + x.bankrekeningnummerId })),",
+              "        ];",
+              "        console.log('🧹 ' + nummer + ' (' + pm.collectionVariables.get('opruimenVCode') + '): ' + paden.length + ' op te ruimen');",
+              "        pm.test(nummer + ' (' + pm.collectionVariables.get('opruimenVCode') + '): ' + paden.length + ' op te ruimen', () => {});",
+              "        pm.collectionVariables.set('opruimenPaden', JSON.stringify(paden));",
+              "        if (!paden.length) volgende();",
+              "    }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{beheer_url}}/v1/verenigingen/{{opruimenVCode}}"
+      }
+    },
+    {
+      "name": "Verwijder",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.collectionVariables.get('opruimenStop')) {",
+              "    pm.execution.skipRequest();",
+              "} else {",
+              "    const paden = JSON.parse(pm.collectionVariables.get('opruimenPaden') || '[]');",
+              "    const item = paden.shift() || { pad: '' };",
+              "    pm.collectionVariables.set('opruimenItem', JSON.stringify(item));",
+              "    pm.collectionVariables.set('opruimenPad', item.pad);",
+              "    pm.collectionVariables.set('opruimenPaden', JSON.stringify(paden));",
+              "    // overschrijft de standaard VR-Initiator van het root-script",
+              "    if (item.initiator) pm.request.headers.upsert({ key: 'VR-Initiator', value: item.initiator });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const volgende = () => {",
+              "    if (JSON.parse(pm.collectionVariables.get('opruimenWachtrij') || '[]').length) {",
+              "        pm.execution.setNextRequest('Registreer volgende KBO-vereniging');",
+              "    } else {",
+              "        pm.collectionVariables.unset('opruimenWachtrij');",
+              "        console.log('🧹 klaar');",
+              "        pm.execution.setNextRequest(null);",
+              "    }",
+              "};",
+              "const nummer = pm.collectionVariables.get('opruimenKboNummer');",
+              "// herhaalt dit request bij een tijdelijke fout (404 nog niet geprojecteerd, 412 gelijktijdige schrijfactie)",
+              "const opnieuw = (voorwaarde) => {",
+              "    const poging = Number(pm.collectionVariables.get('opruimenPoging') || 0);",
+              "    if (voorwaarde && poging < 10) {",
+              "        pm.collectionVariables.set('opruimenPoging', poging + 1);",
+              "        console.log('🔁 ' + pm.info.requestName + ' opnieuw (' + (poging + 1) + '/10)');",
+              "        pm.execution.setNextRequest(pm.info.requestName);",
+              "        return true;",
+              "    }",
+              "    pm.collectionVariables.unset('opruimenPoging');",
+              "    return false;",
+              "};",
+              "const pad = pm.collectionVariables.get('opruimenPad');",
+              "// Na een 412 kan het item toch al weg zijn: de 412 betekent dat er net iets anders naar de stream schreef, en dat kan",
+              "// dezelfde verwijdering zijn (een tweede run tegelijk, of een request dat onderweg herhaald werd). De nieuwe poging",
+              "// geeft dan een 400 'niet gekend' (of 'niet geschorst' bij het opheffen van een schorsing): dat telt als verwijderd.",
+              "const naEen412 = Number(pm.collectionVariables.get('opruimenPoging') || 0) > 0;",
+              "const alWeg = naEen412 && pm.response.code === 400",
+              "    && /niet gekend|niet geschorst/i.test((pm.response.json() || {}).detail || '');",
+              "if (alWeg) {",
+              "    pm.collectionVariables.unset('opruimenPoging');",
+              "    console.log('🧹 ' + nummer + ': ' + pad + ' was al weg na een 412');",
+              "    pm.test(nummer + ': ' + pad + ' al verwijderd (na 412)', () => {});",
+              "    if (JSON.parse(pm.collectionVariables.get('opruimenPaden') || '[]').length) pm.execution.setNextRequest(pm.info.requestName);",
+              "    else volgende();",
+              "} else if (opnieuw(pm.response.code === 412)) {",
+              "    // hetzelfde item opnieuw: terug vooraan in de lijst",
+              "    pm.collectionVariables.set('opruimenPaden', JSON.stringify([JSON.parse(pm.collectionVariables.get('opruimenItem'))].concat(JSON.parse(pm.collectionVariables.get('opruimenPaden') || '[]'))));",
+              "} else {",
+              "    pm.test(nummer + ': verwijder ' + pad + ' geeft 202', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200, 202]));",
+              "    if (JSON.parse(pm.collectionVariables.get('opruimenPaden') || '[]').length) pm.execution.setNextRequest(pm.info.requestName);",
+              "    else volgende();",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{beheer_url}}/v1/verenigingen/{{opruimenVCode}}/{{opruimenPad}}"
+      }
+    }
+  ]
+}

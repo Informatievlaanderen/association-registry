@@ -157,6 +157,8 @@ Building blocks (`shared/builders.js`):
   - `initiator: 'OVO000001'` sets `VR-Initiator` for that request (default from the root script / environment).
     Valid OVO codes: OVO000001, OVO002949, OVO002956, OVO003168. VLO (OVO000067) is refused for some actions.
   - `url: 'kbo'` replaces `{vCode}/{pad}` (path after `/v1/verenigingen/`), e.g. a refused registration as a step.
+  - `setup: "pm.collectionVariables.set('kboNummerNieuw', funcs.kboNummer());"` runs before that request, for values
+    it needs fresh, e.g. a KBO registration as a step (with `vr-namens`, after the koepel).
   - `headers: { 'If-Match': '{{etag1}}' }` adds request headers (`null` removes a header the root script sets, e.g.
     `{ 'X-Correlation-Id': null }`); `bewaarHeader: { ETag: 'etag1' }` stores response
     headers of a successful write; `bewaarVeld: { bevestigingsToken: 'token_DD1' }` stores a property of the JSON
@@ -247,6 +249,7 @@ The `Local` and `Test` environments live in the Postman workspace. Settings that
 | `testdata_kboNummerOnbekend`, `...GeenVereniging`, `...Vestiging`, `...Stopgezet` | not needed (scenario skipped) | `0000000196`, `0462925669`, `2289324120`, `0476660176` |
 | `testdata_inszOverleden` (KSZ: overleden) | `03010112343,99010112390` (wiremock `GeefPersoon.01234567890.json`) | `21030941172,04071007648,12071022468,20030708054,99040713120,09031929128,48080805986` |
 | `testdata_inszNietGekend` (KSZ: niet gekend) | not needed (the Magda mock knows every valid INSZ; scenario skipped with `vereist: { kboModus: 'bestaand' }`) | `62110181549,78090770807,37082540962,05111699268,08012047075,56041985273,81092483218` |
+| `testdata_kboNummers` (kboModus `bestaand`) | not needed | existing verenigingen in the KBO. The collections that change the koepelstatus (`KBO_SCHIJVEN` in `builders.js`) each use only their own share of the list (collection variable `kboSchijf`, e.g. `2/5`: every 5th number from the 2nd), so they can run at the same time without changing each other's verenigingen: koepels, relatieaanvragen, relatieaanvragen-demo, namens-machtiging, and lidmaatschappen, subverenigingen and dubbel merge together (they only identify their koepels as Koepel). These three have no scenarios.js: their `kboSchijf` is set in the collection in the workspace, keep it in step with `KBO_SCHIJVEN`. A scenario needs at most 4 KBO verenigingen (LM3): keep at least 4 numbers per share. A new collection that changes the koepelstatus goes into `KBO_SCHIJVEN` |
 | `superAdmin` | `true` | depends on the token; scenarios that need it are skipped when `false` |
 | `maxRetries` / `retryDelayMs` | `10` / `800` | higher, because of parallel load |
 
@@ -308,6 +311,13 @@ Arguments reach curl in the Windows codepage, so `België` arrives as invalid UT
      projection caught up with the last write): with other features writing in parallel the projections lag behind.
   4. A final job collects the junit files, publishes them (`dorny/test-reporter`), and sends one Slack message with the
      result per feature (`secrets.SLACK_WEBHOOK_URL`).
+- `postman-opruimen.yml` (scheduled Sunday 02:00 UTC, and `workflow_dispatch`; same `concurrency` group as
+  `regressie-all.yml`, so never during a full run): runs the collection `kbo-opruimen`
+  (`postman/features/kbo-opruimen`, a feature with its own requests instead of scenarios). It cleans the reused KBO
+  verenigingen of `testdata_kboNummers` and `testdata_kboNummersMetEmail`: all lidmaatschappen and erkenningen, and
+  the contactgegevens, locaties and bankrekeningnummers with bron Initiator. Only with `kboModus` `bestaand`. Its
+  collection UID is `COLLECTION_UID` in the workflow, not a key of `COLLECTIONS`: `regressie-all.yml` must not run it
+  next to the regression tests.
 - GitHub only runs on Test.
 
 ## 9. New feature: checklist

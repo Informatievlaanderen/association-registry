@@ -1,0 +1,81 @@
+name: "[POSTMAN] KBO-verenigingen opruimen"
+
+# The regression collections reuse existing KBO verenigingen on Test (testdata_kboNummers), so what they add piles up.
+# This runs the collection kbo-opruimen (postman/features/kbo-opruimen): per KBO number it removes the lidmaatschappen,
+# erkenningen, and the contactgegevens, locaties and bankrekeningnummers that do not come from the KBO.
+# Trigger: gh workflow run postman-opruimen.yml; scheduled on Sunday at 02:00 UTC.
+# Not a key of COLLECTIONS in postman-feature.yml: regressie-all.yml must not run it next to the regression tests.
+# Same concurrency group as regressie-all.yml: never at the same time as a full regression run.
+# See .opencode/skills/postman-regressie/SKILL.md.
+#
+# Required repository configuration: the configuration of postman-feature.yml.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * 0'
+
+concurrency:
+  group: postman-regressie-all
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # the collection kbo-opruimen in the Postman workspace (Postman: collection > Info > Collection ID)
+  COLLECTION_UID: ""
+
+jobs:
+  opruimen:
+    name: Opruimen
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the collection UID
+        run: |
+          if [ -z "$COLLECTION_UID" ]; then
+            echo "Fill in COLLECTION_UID in .github/workflows/postman-opruimen.yml (the collection kbo-opruimen in the Postman workspace)"
+            exit 1
+          fi
+
+      # Node in the tool cache, so a global npm install needs no root (the runner's /usr/local is root-owned)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # --ignore-scripts: the postinstall only writes agent instruction files; the binary comes from an optional dependency
+      - name: Install Postman CLI
+        run: npm install --global --ignore-scripts postman-cli@1.87.0
+
+      - name: Login to Postman CLI
+        run: postman login --with-api-key "${{ secrets.POSTMAN_API_KEY }}"
+
+      - name: Run collection
+        env:
+          ENVIRONMENT_UID: ${{ vars.POSTMAN_TEST_ENVIRONMENT_UID }}
+          BEHEER_URL: ${{ vars.POSTMAN_TEST_BEHEER_URL }}
+          PUBLIEK_URL: ${{ vars.POSTMAN_TEST_PUBLIEK_URL }}
+          TOKEN_URL: ${{ secrets.POSTMAN_TEST_TOKEN_URL }}
+          CLIENT_ID: ${{ secrets.POSTMAN_TEST_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.POSTMAN_TEST_CLIENT_SECRET }}
+          VR_API_KEY: ${{ secrets.POSTMAN_TEST_VR_API_KEY }}
+        run: |
+          postman collection run "${COLLECTION_UID}" \
+            -e "${ENVIRONMENT_UID}" \
+            --env-var "beheer_url=${BEHEER_URL}" \
+            --env-var "publiek_url=${PUBLIEK_URL}" \
+            --env-var "token_url=${TOKEN_URL}" \
+            --env-var "clientId=${CLIENT_ID}" \
+            --env-var "clientSecret=${CLIENT_SECRET}" \
+            --env-var "vr-api-key=${VR_API_KEY}" \
+            -r cli,junit,html \
+            --reporter-junit-export "postman-reports/kbo-opruimen.xml" \
+            --reporter-html-export "postman-reports/kbo-opruimen.html"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postman-kbo-opruimen
+          path: postman-reports/
+          retention-days: 30

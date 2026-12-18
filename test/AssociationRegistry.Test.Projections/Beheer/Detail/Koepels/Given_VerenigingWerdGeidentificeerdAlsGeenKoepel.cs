@@ -10,17 +10,11 @@ public class Given_VerenigingWerdGeidentificeerdAlsGeenKoepel(
 ) : BeheerDetailScenarioClassFixture<VerenigingWerdGeidentificeerdAlsGeenKoepelScenario>
 {
     [Fact]
-    public void Metadata_Is_Updated() => fixture.Result.Metadata.Version.Should().Be(5);
+    public void Metadata_Is_Updated() => fixture.Result.Metadata.Version.Should().Be(3);
 
     [Fact]
     public void Document_Is_Updated() =>
         fixture
             .Result.Koepelgegevens.Should()
-            .BeEquivalentTo(
-                new Koepelgegevens
-                {
-                    Koepelstatus = Koepelstatus.GeenKoepel.Value,
-                    PrivacyVerklaringGeaccepteerd = false,
-                }
-            );
+            .BeEquivalentTo(new Koepelgegevens { Koepelstatus = Koepelstatus.GeenKoepel.Value });
 }

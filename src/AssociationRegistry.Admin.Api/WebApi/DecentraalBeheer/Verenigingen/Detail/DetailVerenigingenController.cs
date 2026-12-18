@@ -36,8 +36,7 @@ public class DetailVerenigingenController : ApiController
     /// </summary>
     /// <remarks>
     ///     Met de `vr-namens` header leest een vereniging zelf. Ze mag dan haar eigen detail lezen, en als koepel dat van
-    ///     haar actieve leden en subverenigingen, als ze de privacyverklaring aanvaard heeft. Dat zijn dezelfde regels als
-    ///     bij het wijzigen.
+    ///     haar actieve leden en subverenigingen, als ze niet gestopt is. Dat zijn dezelfde regels als bij het wijzigen.
     /// </remarks>
     /// <param name="sequenceGuarder"></param>
     /// <param name="problemDetailsHelper"></param>
@@ -102,7 +101,7 @@ public class DetailVerenigingenController : ApiController
         if (maybeVereniging.Deleted)
             return await responseWriter.WriteNotFoundProblemDetailsAsync(Response, ValidationMessages.Status404Deleted);
 
-        await leesmachtiging.ThrowIfNietGemachtigd(namensVCode, vereniging.VCode, expectedSequence, cancellationToken);
+        await leesmachtiging.ThrowIfNietGemachtigd(namensVCode, vereniging.VCode, cancellationToken);
 
         responseWriter.AddETagHeader(Response, vereniging.Metadata.Version);
 

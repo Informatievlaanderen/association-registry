@@ -20,7 +20,7 @@ public class WijzigKoepelgegevensCommandHandler
     {
         var vereniging = await _aggregateSession.Load<VerenigingOfAnyKind>(envelope.Command.VCode, envelope.Metadata);
 
-        vereniging.WijzigKoepelgegevens(envelope.Command.Koepelstatus, envelope.Command.PrivacyVerklaringGeaccepteerd);
+        vereniging.WijzigKoepelgegevens(envelope.Command.Koepelstatus);
 
         var result = await _aggregateSession.Save(vereniging, envelope.Metadata, cancellationToken);
 

@@ -416,9 +416,6 @@
   <data name="EnkelVerenigingMetRechtspersoonlijkheidKanKoepelZijn">
     <value>Enkel een vereniging met rechtspersoonlijkheid kan als koepel geïdentificeerd worden.</value>
   </data>
-  <data name="PrivacyverklaringKanEnkelDoorKoepelGeaccepteerdWorden">
-    <value>De privacyverklaring kan enkel door een koepelvereniging geaccepteerd worden.</value>
-  </data>
   <data name="VerenigingIsGeenKoepel">
     <value>De vereniging is niet als koepel geïdentificeerd en heeft dus geen leden of subverenigingen.</value>
   </data>

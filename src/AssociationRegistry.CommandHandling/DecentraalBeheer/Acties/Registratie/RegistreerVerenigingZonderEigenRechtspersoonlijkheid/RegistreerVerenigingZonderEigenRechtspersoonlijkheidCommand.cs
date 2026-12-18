@@ -4,6 +4,7 @@ using System.Text;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Bankrekeningen;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Erkenningen;
+using Middleware;
 
 public record RegistreerVerenigingZonderEigenRechtspersoonlijkheidCommand(
     object OriginalRequest,
@@ -20,7 +21,7 @@ public record RegistreerVerenigingZonderEigenRechtspersoonlijkheidCommand(
     Werkingsgebied[] Werkingsgebieden,
     ToeTevoegenBankrekeningnummer[] Bankrekeningnummers,
     string Bevestigingstoken = ""
-)
+) : IRegistreertVereniging
 {
     public bool HeeftBevestigingstoken => !string.IsNullOrWhiteSpace(Bevestigingstoken);
 

@@ -52,18 +52,21 @@ env:
       "basisgegevens": "34061079-42918bc6-61a6-4bcb-aad8-ab1744c1b7ba",
       "contactgegevens": "34061079-00b3a89b-7037-492e-8d75-40e460f5ff84",
       "dubbeldetectie": "34061079-166c64ae-b7df-4168-a33c-ac552e024a7e",
-      "dubbelmerge": "34061079-b788cbfd-05d9-4cc6-b573-bb239977f7dd",
+      "dubbelmerge": "34061079-ebefd1ee-0fee-4ccd-bc69-4ac5ac276790",
       "erkenningen": "34061079-fdb169bf-368a-4597-ab3e-9c8d68dbdd97",
       "geotags": "34061079-d8c4f540-98d4-446d-9c85-1081e5fa38e4",
       "hoofdactiviteiten": "34061079-e497482a-9a5d-4be2-bd08-791aeb7d4eb9",
-      "lidmaatschappen": "34061079-72ce5be7-4025-48d1-bc20-8b5e6f238d2e",
+      "lidmaatschappen": "34061079-3d188fff-fc6c-4b1e-9677-6c8d321d42d5",
       "locaties": "34061079-8b12be31-8aaa-4f98-8aa2-63e4242150bb",
       "projecties": "34061079-d278a0ff-b978-4ff7-8b7f-12a00d69fab8",
       "stopzetting": "34061079-e555749a-b4f1-4634-af73-f7274c7febd9",
-      "subverenigingen": "34061079-947b38db-494b-4ee6-afda-c10517429879",
+      "subverenigingen": "34061079-10f92726-3c5d-4625-9554-ef0af5370e88",
       "vertegenwoordigers": "34061079-797ebc98-32bc-4bf4-b5b0-80b00c8a4590",
       "verwijderen": "34061079-db1748ce-1035-46a0-9a89-c09af5cb3a8f",
       "werkingsgebieden": "34061079-d4719dc6-c377-43e5-b279-4a4b31855a21",
+      "koepels": "34061079-fc55f19e-7943-4945-81c0-46c52bb7a86c",
+      "namens-machtigingen": "34061079-8c7ce00e-2f5d-44db-822a-a2367afd21df",
+      "relatieaanvragen": "34061079-8d9a9e52-173e-4d62-bbba-dde9a9d1c48c",
       "zoeken": "34061079-2d24c2d6-9500-45e0-a418-9d3bc88b53f5"
     }
 
@@ -77,8 +80,9 @@ jobs:
         with:
           node-version: 22
 
+      # --ignore-scripts: the postinstall only writes agent instruction files; the binary comes from an optional dependency
       - name: Install Postman CLI
-        run: npm install --global postman-cli@1.87.0
+        run: npm install --global --ignore-scripts postman-cli@1.87.0
 
       - name: Login to Postman CLI
         run: postman login --with-api-key "${{ secrets.POSTMAN_API_KEY }}"
