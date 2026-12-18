@@ -2,14 +2,13 @@
 //
 // Startversie: de collectie wordt verder onderhouden in de Postman workspace (de bron van waarheid).
 // Opnieuw genereren overschrijft wat er sindsdien in Postman is aangepast. Herzien op 2026-12-10 (koepelstatus
-// Onbekend, GET koepelgegevens met leden en subverenigingen, de koepelregels op de rechtstreekse endpoints).
+// Onbekend, GET koepelgegevens met leden en subverenigingen, de koepelregels op de rechtstreekse endpoints) en op
+// 2026-12-17 (de privacyverklaring is weg, de koepelstatus is verplicht).
 //
 // Rules:
-// - WijzigKoepelgegevensRequestValidator: request niet leeg, geldige koepelstatus (Koepelstatus.All,
-//   hoofdletterongevoelig).
+// - WijzigKoepelgegevensRequestValidator: koepelstatus verplicht en geldig (Koepelstatus.All, hoofdletterongevoelig).
 // - VerenigingOfAnyKind.WijzigKoepelgegevens: NietBepaald is de beginwaarde en kan niet gekozen worden (400, terugzetten
-//   kan enkel naar Onbekend). Enkel een vereniging met rechtspersoonlijkheid kan koepel zijn, enkel een koepel kan de
-//   privacyverklaring accepteren, GeenKoepel of Onbekend trekt een geaccepteerde privacyverklaring in, zelfde waarden ->
+//   kan enkel naar Onbekend). Enkel een vereniging met rechtspersoonlijkheid kan koepel zijn, zelfde koepelstatus ->
 //   200 zonder gebeurtenis. Onbekend op een nieuwe vereniging (NietBepaald) is een wijziging.
 // - GET /v1/verenigingen/{vCode}/koepelgegevens (KoepelgegevensController): enkel voor een koepel (anders 400), met de
 //   leden (actieve verenigingen met een lidmaatschap dat vandaag loopt) en de subverenigingen (actieve verenigingen
@@ -36,9 +35,8 @@ const ONBEKENDE_VCODE = 'V9999999';
 
 const BERICHT = {
   enkelRechtspersoonlijkheid: 'Enkel een vereniging met rechtspersoonlijkheid kan als koepel geïdentificeerd worden.',
-  privacyEnkelKoepel: 'De privacyverklaring kan enkel door een koepelvereniging geaccepteerd worden.',
   nietNaarNietBepaald: `De koepelstatus kan niet naar '${NIET_BEPAALD}' gewijzigd worden. Gebruik '${ONBEKEND}' om de koepelstatus terug te zetten.`,
-  leegRequest: 'Een request mag niet leeg zijn.',
+  koepelstatusVerplicht: "'Koepelstatus' is verplicht.",
   ongeldigeKoepelstatus: 'De koepelstatus moet een geldige waarde hebben.',
   verenigingNietGevonden: `De resource met id '${ONBEKENDE_VCODE}' werd niet gevonden.`,
   geenKoepelGeenLeden: 'De vereniging is niet als koepel geïdentificeerd en heeft dus geen leden of subverenigingen.',
@@ -67,32 +65,24 @@ const ALS_KOEPEL = { koepelstatus: KOEPEL };
 const ALS_GEEN_KOEPEL = { koepelstatus: GEEN_KOEPEL };
 const ALS_ONBEKEND = { koepelstatus: ONBEKEND };
 const ALS_NIET_BEPAALD = { koepelstatus: NIET_BEPAALD };
-const KOEPEL_MET_PRIVACY = { koepelstatus: KOEPEL, privacyVerklaringGeaccepteerd: true };
-const PRIVACY_ACCEPTEREN = { privacyVerklaringGeaccepteerd: true };
-const PRIVACY_INTREKKEN = { privacyVerklaringGeaccepteerd: false };
 
 // Op Test is de vereniging met rechtspersoonlijkheid hergebruikt: eerst naar een gekende begintoestand. Onbekend, want
 // NietBepaald kan niet gekozen worden.
 const beginToestand = () => wijzig('Begintoestand: koepelstatus Onbekend (hergebruikte vereniging op Test)', ALS_ONBEKEND, { status: [200, 202] });
-const koepelMetPrivacy = () => wijzig('Identificeer als koepel en accepteer privacyverklaring', KOEPEL_MET_PRIVACY);
 // K als koepel (op Test hergebruikt: 200 of 202)
 const alsKoepel = (rol = 'K', status = KOEPEL) =>
   wijzig(`Zet koepelstatus van ${rol} op ${status}`, { koepelstatus: status }, { status: [200, 202] }, { op: rol });
 
 // beheer detail
-const detail = (koepelstatus, privacyVerklaringGeaccepteerd) => ({
-  beheerDetail: { props: { koepelgegevens: { koepelstatus, privacyVerklaringGeaccepteerd } } },
-});
-const NIET_GEWIJZIGD = detail(NIET_BEPAALD, false);
+const detail = (koepelstatus) => ({ beheerDetail: { props: { koepelgegevens: { koepelstatus } } } });
+const NIET_GEWIJZIGD = detail(NIET_BEPAALD);
 
 // historiek (aantal: exact aantal; zonder aantal: minstens één)
 const gebeurtenis = (naam, beschrijving) => (aantal) => ({ gebeurtenis: naam, beschrijving, ...(aantal === undefined ? {} : { aantal }) });
 const alsKoepelGebeurtenis = gebeurtenis('VerenigingWerdGeidentificeerdAlsKoepel', 'Vereniging werd geïdentificeerd als koepel.');
 const alsGeenKoepel = gebeurtenis('VerenigingWerdGeidentificeerdAlsGeenKoepel', 'Vereniging werd geïdentificeerd als niet-koepel.');
 const teruggezet = gebeurtenis('KoepelstatusWerdTerugGezetNaarOnbekend', 'Koepelstatus werd teruggezet naar onbekend.');
-const privacyGeaccepteerd = gebeurtenis('KoepelPrivacyverklaringWerdGeaccepteerd', 'Privacyverklaring voor koepels werd geaccepteerd.');
-const privacyIngetrokken = gebeurtenis('KoepelPrivacyverklaringWerdIngetrokken', 'Privacyverklaring voor koepels werd ingetrokken.');
-const GEEN_KOEPELGEBEURTENISSEN = { geen: ['VerenigingWerdGeidentificeerdAls', 'KoepelstatusWerd', 'KoepelPrivacyverklaring'] };
+const GEEN_KOEPELGEBEURTENISSEN = { geen: ['VerenigingWerdGeidentificeerdAls', 'KoepelstatusWerd'] };
 
 // relaties met de koepel, rechtstreeks (door een beheerder)
 const wachtOp = (rol) => ({ wachtOp: rol });
@@ -140,7 +130,7 @@ const leesKoepelgegevens = (naam, vCode, verwacht) => ({
 const nieuweVereniging = [
   {
     id: 'KP1',
-    name: 'Nieuwe vereniging -> koepelstatus NietBepaald, privacyverklaring niet geaccepteerd',
+    name: 'Nieuwe vereniging -> koepelstatus NietBepaald',
     final: NIET_GEWIJZIGD,
     historiek: GEEN_KOEPELGEBEURTENISSEN,
   },
@@ -149,72 +139,42 @@ const nieuweVereniging = [
 const metRechtspersoonlijkheid = [
   {
     id: 'KP10',
-    name: 'Koepel -> geïdentificeerd als koepel, privacyverklaring nog niet geaccepteerd',
+    name: 'Koepel -> geïdentificeerd als koepel',
     kbo: true,
     stappen: [beginToestand(), wijzig('Identificeer als koepel', ALS_KOEPEL)],
-    final: detail(KOEPEL, false),
+    final: detail(KOEPEL),
     historiek: { bevat: [alsKoepelGebeurtenis()] },
   },
   {
-    id: 'KP11',
-    name: 'Koepel en privacyverklaring in één request -> beide vastgelegd',
-    kbo: true,
-    stappen: [beginToestand(), koepelMetPrivacy()],
-    final: detail(KOEPEL, true),
-    historiek: { bevat: [alsKoepelGebeurtenis(), privacyGeaccepteerd()] },
-  },
-  {
-    id: 'KP12',
-    name: 'Koepel accepteert privacyverklaring later -> geaccepteerd, blijft koepel',
-    kbo: true,
-    stappen: [beginToestand(), wijzig('Identificeer als koepel', ALS_KOEPEL), wijzig('Accepteer privacyverklaring', PRIVACY_ACCEPTEREN)],
-    final: detail(KOEPEL, true),
-    historiek: { bevat: [alsKoepelGebeurtenis(), privacyGeaccepteerd()] },
-  },
-  {
-    id: 'KP13',
-    name: 'Koepel trekt privacyverklaring in -> ingetrokken, blijft koepel',
-    kbo: true,
-    stappen: [beginToestand(), koepelMetPrivacy(), wijzig('Trek privacyverklaring in', PRIVACY_INTREKKEN)],
-    final: detail(KOEPEL, false),
-    historiek: { bevat: [privacyGeaccepteerd(), privacyIngetrokken()] },
-  },
-  {
     id: 'KP14',
-    name: 'Koepel met privacyverklaring wordt GeenKoepel -> privacyverklaring ingetrokken',
+    name: 'Koepel wordt GeenKoepel -> geïdentificeerd als niet-koepel',
     kbo: true,
-    stappen: [beginToestand(), koepelMetPrivacy(), wijzig('Identificeer als geen koepel', ALS_GEEN_KOEPEL)],
-    final: detail(GEEN_KOEPEL, false),
-    historiek: { bevat: [alsGeenKoepel(), privacyIngetrokken()] },
+    stappen: [beginToestand(), wijzig('Identificeer als koepel', ALS_KOEPEL), wijzig('Identificeer als geen koepel', ALS_GEEN_KOEPEL)],
+    final: detail(GEEN_KOEPEL),
+    historiek: { bevat: [alsKoepelGebeurtenis(), alsGeenKoepel()] },
   },
   {
     id: 'KP15',
-    name: 'Koepel met privacyverklaring terug naar Onbekend -> teruggezet, privacyverklaring ingetrokken',
+    name: 'Koepel terug naar Onbekend -> teruggezet naar onbekend',
     kbo: true,
-    stappen: [beginToestand(), koepelMetPrivacy(), wijzig('Zet koepelstatus terug op Onbekend', ALS_ONBEKEND)],
-    final: detail(ONBEKEND, false),
-    historiek: { bevat: [teruggezet(), privacyIngetrokken()] },
+    stappen: [beginToestand(), wijzig('Identificeer als koepel', ALS_KOEPEL), wijzig('Zet koepelstatus terug op Onbekend', ALS_ONBEKEND)],
+    final: detail(ONBEKEND),
+    historiek: { bevat: [alsKoepelGebeurtenis(), teruggezet()] },
   },
   {
     id: 'KP16',
     name: 'GeenKoepel -> geïdentificeerd als niet-koepel',
     kbo: true,
     stappen: [beginToestand(), wijzig('Identificeer als geen koepel', ALS_GEEN_KOEPEL)],
-    final: detail(GEEN_KOEPEL, false),
+    final: detail(GEEN_KOEPEL),
     historiek: { bevat: [alsGeenKoepel()] },
   },
   {
     id: 'KP17',
-    name: 'Zelfde waarden opnieuw -> 200, geen wijziging',
+    name: 'Zelfde koepelstatus opnieuw -> 200, geen wijziging',
     kbo: true,
-    stappen: [
-      beginToestand(),
-      koepelMetPrivacy(),
-      wijzig('Zelfde koepelstatus en privacyverklaring opnieuw', KOEPEL_MET_PRIVACY, ok(200)),
-      wijzig('Zelfde koepelstatus opnieuw', ALS_KOEPEL, ok(200)),
-      wijzig('Privacyverklaring opnieuw accepteren', PRIVACY_ACCEPTEREN, ok(200)),
-    ],
-    final: detail(KOEPEL, true),
+    stappen: [beginToestand(), wijzig('Identificeer als koepel', ALS_KOEPEL), wijzig('Zelfde koepelstatus opnieuw', ALS_KOEPEL, ok(200))],
+    final: detail(KOEPEL),
   },
   {
     id: 'KP18',
@@ -225,7 +185,7 @@ const metRechtspersoonlijkheid = [
       wijzig('Identificeer als koepel in kleine letters', { koepelstatus: 'koepel' }),
       wijzig('Identificeer opnieuw als KOEPEL in hoofdletters', { koepelstatus: 'KOEPEL' }, ok(200)),
     ],
-    final: detail(KOEPEL, false),
+    final: detail(KOEPEL),
     historiek: { bevat: [alsKoepelGebeurtenis()] },
   },
 ];
@@ -236,29 +196,22 @@ const zonderRechtspersoonlijkheid = [
     id: 'KP30',
     name: 'Vereniging zonder rechtspersoonlijkheid als GeenKoepel -> toegestaan, opnieuw -> 200',
     stappen: [wijzig('Identificeer als geen koepel', ALS_GEEN_KOEPEL), wijzig('Identificeer opnieuw als geen koepel', ALS_GEEN_KOEPEL, ok(200))],
-    final: detail(GEEN_KOEPEL, false),
-    historiek: { bevat: [alsGeenKoepel(1)], geen: ['VerenigingWerdGeidentificeerdAlsKoepel', 'KoepelstatusWerd', 'KoepelPrivacyverklaring'] },
+    final: detail(GEEN_KOEPEL),
+    historiek: { bevat: [alsGeenKoepel(1)], geen: ['VerenigingWerdGeidentificeerdAlsKoepel', 'KoepelstatusWerd'] },
   },
   {
     id: 'KP31',
-    name: 'GeenKoepel terug naar Onbekend -> teruggezet, geen privacyverklaring in te trekken',
+    name: 'GeenKoepel terug naar Onbekend -> teruggezet',
     stappen: [wijzig('Identificeer als geen koepel', ALS_GEEN_KOEPEL), wijzig('Zet koepelstatus terug op Onbekend', ALS_ONBEKEND)],
-    final: detail(ONBEKEND, false),
-    historiek: { bevat: [alsGeenKoepel(1), teruggezet(1)], geen: ['KoepelPrivacyverklaring'] },
-  },
-  {
-    id: 'KP32',
-    name: 'Niets te wijzigen (privacyverklaring intrekken zonder ze te hebben) -> 200, geen gebeurtenis',
-    stappen: [wijzig('Trek privacyverklaring in', PRIVACY_INTREKKEN, ok(200))],
-    final: NIET_GEWIJZIGD,
-    historiek: GEEN_KOEPELGEBEURTENISSEN,
+    final: detail(ONBEKEND),
+    historiek: { bevat: [alsGeenKoepel(1), teruggezet(1)] },
   },
   {
     id: 'KP33',
     name: 'Nieuwe vereniging (NietBepaald) naar Onbekend -> teruggezet naar onbekend, opnieuw -> 200',
     stappen: [wijzig('Zet koepelstatus op Onbekend', ALS_ONBEKEND), wijzig('Zet koepelstatus opnieuw op Onbekend', ALS_ONBEKEND, ok(200))],
-    final: detail(ONBEKEND, false),
-    historiek: { bevat: [teruggezet(1)], geen: ['VerenigingWerdGeidentificeerdAls', 'KoepelPrivacyverklaring'] },
+    final: detail(ONBEKEND),
+    historiek: { bevat: [teruggezet(1)], geen: ['VerenigingWerdGeidentificeerdAls'] },
   },
 ];
 
@@ -266,51 +219,9 @@ const weigeringen = [
   {
     id: 'KP20',
     name: 'Vereniging zonder rechtspersoonlijkheid als koepel -> 400, niets gewijzigd',
-    stappen: [
-      wijzig('Identificeer als koepel', ALS_KOEPEL, fout(BERICHT.enkelRechtspersoonlijkheid)),
-      wijzig('Identificeer als koepel en accepteer privacyverklaring', KOEPEL_MET_PRIVACY, fout(BERICHT.enkelRechtspersoonlijkheid)),
-    ],
+    stappen: [wijzig('Identificeer als koepel', ALS_KOEPEL, fout(BERICHT.enkelRechtspersoonlijkheid))],
     final: NIET_GEWIJZIGD,
     historiek: GEEN_KOEPELGEBEURTENISSEN,
-  },
-  {
-    id: 'KP21',
-    name: 'Vereniging zonder rechtspersoonlijkheid accepteert privacyverklaring -> 400, niets gewijzigd',
-    stappen: [wijzig('Accepteer privacyverklaring', PRIVACY_ACCEPTEREN, fout(BERICHT.privacyEnkelKoepel))],
-    final: NIET_GEWIJZIGD,
-    historiek: GEEN_KOEPELGEBEURTENISSEN,
-  },
-  {
-    id: 'KP22',
-    name: 'Privacyverklaring accepteren als Onbekend of GeenKoepel -> 400',
-    kbo: true,
-    stappen: [
-      beginToestand(),
-      wijzig('Accepteer privacyverklaring als Onbekend', PRIVACY_ACCEPTEREN, fout(BERICHT.privacyEnkelKoepel)),
-      wijzig('Identificeer als geen koepel', ALS_GEEN_KOEPEL),
-      wijzig('Accepteer privacyverklaring als GeenKoepel', PRIVACY_ACCEPTEREN, fout(BERICHT.privacyEnkelKoepel)),
-    ],
-    final: detail(GEEN_KOEPEL, false),
-  },
-  {
-    id: 'KP23',
-    name: 'Koepel naar GeenKoepel of Onbekend met privacyverklaring in één request -> 400, blijft koepel',
-    kbo: true,
-    stappen: [
-      beginToestand(),
-      wijzig('Identificeer als koepel', ALS_KOEPEL),
-      wijzig(
-        'Identificeer als geen koepel en accepteer privacyverklaring',
-        { koepelstatus: GEEN_KOEPEL, privacyVerklaringGeaccepteerd: true },
-        fout(BERICHT.privacyEnkelKoepel)
-      ),
-      wijzig(
-        'Zet terug op Onbekend en accepteer privacyverklaring',
-        { koepelstatus: ONBEKEND, privacyVerklaringGeaccepteerd: true },
-        fout(BERICHT.privacyEnkelKoepel)
-      ),
-    ],
-    final: detail(KOEPEL, false),
   },
   {
     id: 'KP24',
@@ -324,27 +235,28 @@ const weigeringen = [
     stappen: [
       wijzig('Zet koepelstatus op NietBepaald', ALS_NIET_BEPAALD, fout(BERICHT.nietNaarNietBepaald)),
       wijzig('Zet koepelstatus op niet bepaald in kleine letters', { koepelstatus: 'nietbepaald' }, fout(BERICHT.nietNaarNietBepaald)),
-      wijzig('Zet koepelstatus op NietBepaald en trek privacyverklaring in', { koepelstatus: NIET_BEPAALD, privacyVerklaringGeaccepteerd: false }, fout(BERICHT.nietNaarNietBepaald)),
     ],
     final: NIET_GEWIJZIGD,
     historiek: GEEN_KOEPELGEBEURTENISSEN,
   },
   {
     id: 'KP26',
-    name: 'Koepel terug naar NietBepaald -> 400, blijft koepel met privacyverklaring',
+    name: 'Koepel terug naar NietBepaald -> 400, blijft koepel',
     kbo: true,
-    stappen: [beginToestand(), koepelMetPrivacy(), wijzig('Zet koepelstatus terug op NietBepaald', ALS_NIET_BEPAALD, fout(BERICHT.nietNaarNietBepaald))],
-    final: detail(KOEPEL, true),
+    stappen: [beginToestand(), wijzig('Identificeer als koepel', ALS_KOEPEL), wijzig('Zet koepelstatus terug op NietBepaald', ALS_NIET_BEPAALD, fout(BERICHT.nietNaarNietBepaald))],
+    final: detail(KOEPEL),
   },
 ];
 
 const validatieFouten = [
   {
     id: 'KP40',
-    name: 'Request zonder waarden -> 400',
+    name: 'Request zonder koepelstatus -> 400',
     stappen: [
-      wijzig('Wijzig met lege request', {}, validatie('request', BERICHT.leegRequest)),
-      wijzig('Wijzig met enkel null-waarden', { koepelstatus: null, privacyVerklaringGeaccepteerd: null }, validatie('request', BERICHT.leegRequest)),
+      wijzig('Wijzig met lege request', {}, validatie('koepelstatus', BERICHT.koepelstatusVerplicht)),
+      wijzig('Wijzig met koepelstatus null', { koepelstatus: null }, validatie('koepelstatus', BERICHT.koepelstatusVerplicht)),
+      // the privacyverklaring was dropped (2026-12-16): an old client that only sends it gets the same 400
+      wijzig('Wijzig met enkel het oude veld privacyVerklaringGeaccepteerd', { privacyVerklaringGeaccepteerd: true }, validatie('koepelstatus', BERICHT.koepelstatusVerplicht)),
     ],
     final: NIET_GEWIJZIGD,
     historiek: GEEN_KOEPELGEBEURTENISSEN,
@@ -371,7 +283,7 @@ const ifMatch = [
       wijzig('Zet terug op Onbekend met actuele If-Match', ALS_ONBEKEND, ok(), { headers: { 'If-Match': '{{etagKP50}}' } }),
       wijzig('Identificeer als geen koepel met verouderde If-Match', ALS_GEEN_KOEPEL, { status: 412 }, { headers: { 'If-Match': '{{etagKP50}}' } }),
     ],
-    final: detail(ONBEKEND, false),
+    final: detail(ONBEKEND),
     historiek: { bevat: [alsGeenKoepel(1), teruggezet(1)] },
   },
 ];
@@ -505,7 +417,7 @@ module.exports = {
   name: 'Koepels',
   description:
     'Koepelgegevens van een vereniging: wijzigen via PATCH /v1/verenigingen/{vCode}/koepelgegevens (koepelstatus Koepel, ' +
-    'GeenKoepel of Onbekend; NietBepaald is enkel de beginwaarde) en de acceptatie van de privacyverklaring. ' +
+    'GeenKoepel of Onbekend; NietBepaald is enkel de beginwaarde). ' +
     'Opvragen met de leden en subverenigingen via GET /v1/verenigingen/{vCode}/koepelgegevens. Een lidmaatschap of ' +
     'subvereniging kan enkel bij een vereniging die als koepel geïdentificeerd is.',
   setup: SETUP_DATUMS,

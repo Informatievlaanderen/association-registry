@@ -80,8 +80,9 @@ jobs:
         with:
           node-version: 22
 
+      # --ignore-scripts: the postinstall only writes agent instruction files; the binary comes from an optional dependency
       - name: Install Postman CLI
-        run: npm install --global postman-cli@1.87.0
+        run: npm install --global --ignore-scripts postman-cli@1.87.0
 
       - name: Login to Postman CLI
         run: postman login --with-api-key "${{ secrets.POSTMAN_API_KEY }}"

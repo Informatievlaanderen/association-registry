@@ -843,15 +843,6 @@ namespace AssociationRegistry.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to De privacyverklaring kan enkel door een koepelvereniging geaccepteerd worden..
-        /// </summary>
-        public static string PrivacyverklaringKanEnkelDoorKoepelGeaccepteerdWorden {
-            get {
-                return ResourceManager.GetString("PrivacyverklaringKanEnkelDoorKoepelGeaccepteerdWorden", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to De vereniging is niet als koepel geïdentificeerd en heeft dus geen leden of subverenigingen..
         /// </summary>
         public static string VerenigingIsGeenKoepel {

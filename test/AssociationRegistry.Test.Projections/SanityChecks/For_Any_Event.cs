@@ -16,6 +16,8 @@ public class For_Any_Event
         typeof(BewaartermijnWerdVerlopen),
         typeof(BewaartermijnWerdGestart),
         typeof(AfdelingWerdGeregistreerd),
+        typeof(KoepelPrivacyverklaringWerdGeaccepteerd), // dropped 2026-12-16, kept so old streams load
+        typeof(KoepelPrivacyverklaringWerdIngetrokken),
         typeof(BankrekeningnummerValidatieWerdOngedaanGemaaktDoorWijzigingTitularis),
         typeof(BankrekeningnummerWerdGevalideerd),
         typeof(KboNummerWerdGereserveerd),

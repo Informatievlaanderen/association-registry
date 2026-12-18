@@ -37,11 +37,7 @@ public class Returns_Koepelgegevens_With_Lid : End2EndTest<KoepelgegevensRespons
                 {
                     VCode = _testContext.Scenario.KoepelVCode,
                     Status = VerenigingStatus.Actief,
-                    Koepelgegevens = new
-                    {
-                        Koepelstatus = Koepelstatus.Koepel.Value,
-                        PrivacyVerklaringGeaccepteerd = false,
-                    },
+                    Koepelgegevens = new { Koepelstatus = Koepelstatus.Koepel.Value },
                 },
                 options => options.ExcludingMissingMembers()
             );

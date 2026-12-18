@@ -104,11 +104,7 @@ public class Returns_Vereniging : End2EndTest<DetailVerenigingResponse>
                     _testContext.VCode
                 ),
                 Erkenningen = [],
-                Koepelgegevens = new Koepelgegevens
-                {
-                    Koepelstatus = "NietBepaald",
-                    PrivacyVerklaringGeaccepteerd = false,
-                },
+                Koepelgegevens = new Koepelgegevens { Koepelstatus = "NietBepaald" },
             },
             compareConfig: AdminDetailComparisonConfig.Instance
         );

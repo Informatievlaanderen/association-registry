@@ -12,25 +12,13 @@ public class To_WijzigKoepelgegevensCommand
     private const string VCodeValue = "V0001001";
 
     [Fact]
-    public void With_All_Fields_Then_The_Command_Contains_All_Fields()
+    public void Then_The_Command_Contains_The_Koepelstatus()
     {
-        var request = new WijzigKoepelgegevensRequest
-        {
-            Koepelstatus = Koepelstatus.Koepel.Value,
-            PrivacyVerklaringGeaccepteerd = true,
-        };
+        var request = new WijzigKoepelgegevensRequest { Koepelstatus = Koepelstatus.Koepel.Value };
 
         var command = request.ToCommand(VCodeValue);
 
-        command
-            .Should()
-            .BeEquivalentTo(
-                new WijzigKoepelgegevensCommand(
-                    VCode.Create(VCodeValue),
-                    Koepelstatus.Koepel,
-                    PrivacyVerklaringGeaccepteerd: true
-                )
-            );
+        command.Should().BeEquivalentTo(new WijzigKoepelgegevensCommand(VCode.Create(VCodeValue), Koepelstatus.Koepel));
     }
 
     [Theory]
@@ -46,16 +34,6 @@ public class To_WijzigKoepelgegevensCommand
     {
         var command = new WijzigKoepelgegevensRequest { Koepelstatus = koepelstatus }.ToCommand(VCodeValue);
 
-        command.Koepelstatus!.Value.Should().Be(expectedKoepelstatus);
-    }
-
-    [Fact]
-    public void Without_Fields_Then_The_Command_Contains_Nulls()
-    {
-        var command = new WijzigKoepelgegevensRequest().ToCommand(VCodeValue);
-
-        command.VCode.Should().Be(VCode.Create(VCodeValue));
-        command.Koepelstatus.Should().BeNull();
-        command.PrivacyVerklaringGeaccepteerd.Should().BeNull();
+        command.Koepelstatus.Value.Should().Be(expectedKoepelstatus);
     }
 }

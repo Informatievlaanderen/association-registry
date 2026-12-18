@@ -1086,17 +1086,10 @@ public record VerenigingState : IHasVersion
             Koepelgegevens = Koepelgegevens with { Koepelstatus = Koepelstatus.Onbekend },
         };
 
-    public VerenigingState Apply(KoepelPrivacyverklaringWerdGeaccepteerd _) =>
-        this with
-        {
-            Koepelgegevens = Koepelgegevens with { PrivacyVerklaringGeaccepteerd = true },
-        };
+    // The privacyverklaring was dropped (2026-12-16). No longer saved; kept for the streams that have it.
+    public VerenigingState Apply(KoepelPrivacyverklaringWerdGeaccepteerd _) => this;
 
-    public VerenigingState Apply(KoepelPrivacyverklaringWerdIngetrokken _) =>
-        this with
-        {
-            Koepelgegevens = Koepelgegevens with { PrivacyVerklaringGeaccepteerd = false },
-        };
+    public VerenigingState Apply(KoepelPrivacyverklaringWerdIngetrokken _) => this;
 
     public VerenigingState Apply(VerenigingWerdNietLangerErkend _) => this with { IsErkend = false };
 

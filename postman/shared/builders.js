@@ -301,6 +301,8 @@ if (!retryIf(pm.response.code === 412 || (pm.response.code === 200 && !gevonden)
 // bewaarVeld: { bevestigingsToken: 'token_X' } stores properties of the JSON response root (any status, e.g. a 409).
 // initiator: VR-Initiator (OVO code) for this request; the root script sets the default, so it is set in a prerequest.
 // alleenAls: the request is skipped when this collection variable is empty (set by an optional lees step).
+// setup: a prerequest snippet that sets the collection variables of this request (e.g. a new KBO number with
+// funcs.kboNummer()).
 function stapRequest(id, stap) {
   if (stap.lees) return leesRequest(id, stap);
   if (stap.wachtOp) return wachtOpRequest(id, stap);
@@ -350,6 +352,7 @@ function stapRequest(id, stap) {
     console.log('⏭️ ' + pm.info.requestName + ' overgeslagen: ${stap.alleenAls} is leeg');
     pm.execution.skipRequest();
 }`);
+  if (stap.setup) pre.push(stap.setup.trimEnd());
   if (stap.initiator)
     pre.push(`pm.request.headers.upsert({ key: 'VR-Initiator', value: pm.variables.replaceIn(${q(stap.initiator)}) });`);
   // headers: { <header>: null } removes a header the root script sets (VR-Initiator, X-Correlation-Id)

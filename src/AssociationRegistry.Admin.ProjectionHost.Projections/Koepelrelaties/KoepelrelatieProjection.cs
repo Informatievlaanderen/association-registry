@@ -63,12 +63,6 @@ public partial class KoepelrelatieProjection : EventProjection
     public Task Project(IEvent<KoepelstatusWerdTerugGezetNaarOnbekend> @event, IDocumentOperations ops) =>
         WijzigKoepelgegevens(@event, ops, x => x.Koepelstatus = Koepelstatus.Onbekend.Value);
 
-    public Task Project(IEvent<KoepelPrivacyverklaringWerdGeaccepteerd> @event, IDocumentOperations ops) =>
-        WijzigKoepelgegevens(@event, ops, x => x.PrivacyVerklaringGeaccepteerd = true);
-
-    public Task Project(IEvent<KoepelPrivacyverklaringWerdIngetrokken> @event, IDocumentOperations ops) =>
-        WijzigKoepelgegevens(@event, ops, x => x.PrivacyVerklaringGeaccepteerd = false);
-
     // The verenigingsstatus follows the detail (BeheerVerenigingDetailProjector).
     public Task Project(IEvent<VerenigingWerdGestopt> @event, IDocumentOperations ops) =>
         WijzigVerenigingsstatus(@event, VerenigingStatus.Gestopt, ops);

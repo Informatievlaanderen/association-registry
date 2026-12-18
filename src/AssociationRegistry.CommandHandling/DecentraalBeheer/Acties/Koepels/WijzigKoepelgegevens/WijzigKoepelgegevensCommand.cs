@@ -4,5 +4,4 @@ using AssociationRegistry.CommandHandling.DecentraalBeheer.Middleware;
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Koepels;
 
-public record WijzigKoepelgegevensCommand(VCode VCode, Koepelstatus? Koepelstatus, bool? PrivacyVerklaringGeaccepteerd)
-    : ITargetsVereniging;
+public record WijzigKoepelgegevensCommand(VCode VCode, Koepelstatus Koepelstatus) : ITargetsVereniging;

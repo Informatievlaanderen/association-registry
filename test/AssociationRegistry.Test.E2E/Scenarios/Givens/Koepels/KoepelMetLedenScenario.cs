@@ -8,7 +8,7 @@ using Events;
 using Framework.TestClasses;
 
 /// <summary>
-///     A koepel with an accepted privacyverklaring, with an actief lid, a subvereniging, a gepland lid, a gestopt and a
+///     A koepel with an actief lid, a subvereniging, a gepland lid, a gestopt and a
 ///     dubbel lid, a lid whose lidmaatschap ended but the nightly job did not run yet, and a vereniging without
 ///     a relatie with the koepel.
 /// </summary>
@@ -51,14 +51,7 @@ public class KoepelMetLedenScenario : IScenario
 
         return
         [
-            new(
-                Koepel.VCode,
-                [
-                    Koepel,
-                    new VerenigingWerdGeidentificeerdAlsKoepel(Koepel.VCode),
-                    new KoepelPrivacyverklaringWerdGeaccepteerd(Koepel.VCode),
-                ]
-            ),
+            new(Koepel.VCode, [Koepel, new VerenigingWerdGeidentificeerdAlsKoepel(Koepel.VCode)]),
             new(
                 Lid.VCode,
                 [Lid, new LidmaatschapWerdToegevoegd(Lid.VCode, Lidmaatschap(fixture, LidmaatschapStatus.Actief))]

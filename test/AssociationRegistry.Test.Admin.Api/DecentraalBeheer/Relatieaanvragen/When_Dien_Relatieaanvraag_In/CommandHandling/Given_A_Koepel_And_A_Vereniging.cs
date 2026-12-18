@@ -68,19 +68,6 @@ public class Given_A_Koepel_And_A_Vereniging
     }
 
     [Fact]
-    public async ValueTask When_The_Privacyverklaring_Is_Not_Accepted_Then_It_Is_Saved()
-    {
-        var koepelZonderPrivacyverklaring = Koepel(KoepelA);
-        koepelZonderPrivacyverklaring.Koepelgegevens.PrivacyVerklaringGeaccepteerd.Should().BeFalse();
-
-        var ctx = new DienRelatieaanvraagInContext(koepelZonderPrivacyverklaring, Vzer(VerenigingC));
-
-        await ctx.Handle(ctx.Command(RelatieType.Lidmaatschap));
-
-        ctx.ShouldHaveSaved(ctx.Ingediend(RelatieType.Lidmaatschap, aangevraagdDoor: KoepelA));
-    }
-
-    [Fact]
     public async ValueTask When_Two_Koepels_Become_Lid_Of_Each_Other_Then_It_Is_Saved()
     {
         // Koepel A is lid van koepel B; koepel B vraagt om lid van koepel A te worden: ketens tussen koepels mogen.

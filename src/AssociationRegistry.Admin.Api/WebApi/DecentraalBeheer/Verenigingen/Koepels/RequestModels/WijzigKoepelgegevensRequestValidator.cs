@@ -1,6 +1,7 @@
 namespace AssociationRegistry.Admin.Api.WebApi.Verenigingen.Koepels.RequestModels;
 
 using FluentValidation;
+using Infrastructure.WebApi.Validation;
 using DomainKoepelstatus = DecentraalBeheer.Vereniging.Koepels.Koepelstatus;
 
 public class WijzigKoepelgegevensRequestValidator : AbstractValidator<WijzigKoepelgegevensRequest>
@@ -9,17 +10,13 @@ public class WijzigKoepelgegevensRequestValidator : AbstractValidator<WijzigKoep
 
     public WijzigKoepelgegevensRequestValidator()
     {
-        RuleFor(request => request)
-            .Must(HaveAtLeastOneValue)
-            .OverridePropertyName("request")
-            .WithMessage("Een request mag niet leeg zijn.");
+        RuleFor(request => request.Koepelstatus)
+            .NotNull()
+            .WithVeldIsVerplichtMessage(nameof(WijzigKoepelgegevensRequest.Koepelstatus));
 
         RuleFor(request => request.Koepelstatus)
             .Must(DomainKoepelstatus.IsValid)
             .When(request => request.Koepelstatus is not null)
             .WithMessage(KoepelstatusMoetGeldigZijn);
     }
-
-    private static bool HaveAtLeastOneValue(WijzigKoepelgegevensRequest request) =>
-        request.Koepelstatus is not null || request.PrivacyVerklaringGeaccepteerd is not null;
 }

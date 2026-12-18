@@ -157,6 +157,8 @@ Building blocks (`shared/builders.js`):
   - `initiator: 'OVO000001'` sets `VR-Initiator` for that request (default from the root script / environment).
     Valid OVO codes: OVO000001, OVO002949, OVO002956, OVO003168. VLO (OVO000067) is refused for some actions.
   - `url: 'kbo'` replaces `{vCode}/{pad}` (path after `/v1/verenigingen/`), e.g. a refused registration as a step.
+  - `setup: "pm.collectionVariables.set('kboNummerNieuw', funcs.kboNummer());"` runs before that request, for values
+    it needs fresh, e.g. a KBO registration as a step (with `vr-namens`, after the koepel).
   - `headers: { 'If-Match': '{{etag1}}' }` adds request headers (`null` removes a header the root script sets, e.g.
     `{ 'X-Correlation-Id': null }`); `bewaarHeader: { ETag: 'etag1' }` stores response
     headers of a successful write; `bewaarVeld: { bevestigingsToken: 'token_DD1' }` stores a property of the JSON

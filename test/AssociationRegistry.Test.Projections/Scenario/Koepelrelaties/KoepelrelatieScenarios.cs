@@ -188,13 +188,7 @@ public class LidWerdVerwijderdScenario : KoepelrelatieScenarioBase
 public class KoepelWerdOnbekendScenario : KoepelrelatieScenarioBase
 {
     protected override EventsPerVCode[] ExtraEvents =>
-        [
-            new(
-                Basis.Koepel.VCode,
-                new KoepelPrivacyverklaringWerdIngetrokken(Basis.Koepel.VCode),
-                new KoepelstatusWerdTerugGezetNaarOnbekend(Basis.Koepel.VCode)
-            ),
-        ];
+        [new(Basis.Koepel.VCode, new KoepelstatusWerdTerugGezetNaarOnbekend(Basis.Koepel.VCode))];
 }
 
 /// <summary>

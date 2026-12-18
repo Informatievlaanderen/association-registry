@@ -20,17 +20,6 @@ public class WijzigKoepelgegevensRequest
     [DataMember(EmitDefaultValue = false)]
     public string? Koepelstatus { get; set; }
 
-    /// <summary>
-    /// Geeft aan of de koepel de privacyverklaring en de toelatingsvoorwaarden heeft geaccepteerd.
-    /// Enkel een vereniging met koepelstatus `Koepel` kan de privacyverklaring accepteren.
-    /// </summary>
-    [DataMember(EmitDefaultValue = false)]
-    public bool? PrivacyVerklaringGeaccepteerd { get; set; }
-
     public WijzigKoepelgegevensCommand ToCommand(string vCode) =>
-        new(
-            VCode.Create(vCode),
-            Koepelstatus is null ? null : DomainKoepelstatus.Parse(Koepelstatus),
-            PrivacyVerklaringGeaccepteerd
-        );
+        new(VCode.Create(vCode), DomainKoepelstatus.Parse(Koepelstatus!));
 }

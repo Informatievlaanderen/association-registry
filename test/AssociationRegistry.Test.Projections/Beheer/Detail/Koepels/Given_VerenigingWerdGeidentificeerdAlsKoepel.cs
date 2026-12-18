@@ -16,7 +16,5 @@ public class Given_VerenigingWerdGeidentificeerdAlsKoepel(
     public void Document_Is_Updated() =>
         fixture
             .Result.Koepelgegevens.Should()
-            .BeEquivalentTo(
-                new Koepelgegevens { Koepelstatus = Koepelstatus.Koepel.Value, PrivacyVerklaringGeaccepteerd = false }
-            );
+            .BeEquivalentTo(new Koepelgegevens { Koepelstatus = Koepelstatus.Koepel.Value });
 }
