@@ -107,10 +107,13 @@ public class BeheerVerenigingenZoekQuery : IBeheerVerenigingenZoekQuery
                         Filter = new List<Query>
                         {
                             new TermQuery { Field = FieldTerms.LidmaatschapAndereVereniging, Value = koepel },
-                            new TermQuery
+                            // Match, not term: an index created before the status got its keyword mapping
+                            // (2026-12-07) has it as text from dynamic mapping ("actief"), where a term never matches.
+                            // On a keyword field a match is the same exact comparison.
+                            new MatchQuery
                             {
                                 Field = FieldTerms.LidmaatschapStatus,
-                                Value = LidmaatschapStatus.Actief.Value,
+                                Query = LidmaatschapStatus.Actief.Value,
                             },
                         },
                     },

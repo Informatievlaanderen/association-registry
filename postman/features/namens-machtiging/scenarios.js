@@ -903,6 +903,14 @@ const zoekAGestopt = {
   headers: namensHeader(null),
   spec: bevatOp('verenigingen', [{ vCode: '{{vCodeA}}', status: 'Gestopt' }]),
 };
+// Pas als de zoekindex het actieve lidmaatschap van A bij K kent, betekent 'niet gevonden' met vr-namens dat de filter
+// faalt en niet dat de index achterloopt (op Test kan dat langer duren dan de herhalingen van één controle).
+const zoekALidVanK = {
+  naam: 'Zoek A zonder vr-namens: actief lid van K',
+  pad: ZOEK_A,
+  headers: namensHeader(null),
+  spec: bevatOp('verenigingen', [{ vCode: '{{vCodeA}}', lidmaatschappen: [{ andereVereniging: vCode('K'), status: 'Actief' }] }]),
+};
 const stopA = { naam: 'Stop A', actie: 'POST', pad: 'stop', body: { einddatum: '{{vandaag}}' } };
 const ACTIEF_LID = [alsKoepel(), wachtOp('K'), lidmaatschap('K')];
 
@@ -915,7 +923,7 @@ const leesHistoriekScenarios = [
   { id: 'NM167', name: 'Historiek namens een koepel zonder band met de vereniging -> 403', verenigingen: KOEPEL, stappen: [alsKoepel(), weigerHistoriek('K')] },
 ];
 const leesZoeken = [
-  { id: 'NM159', name: 'Zoek namens de koepel van een actief lid -> gevonden', verenigingen: KOEPEL, stappen: ACTIEF_LID, controles: [zoekA(null, true), zoekA('K', true)] },
+  { id: 'NM159', name: 'Zoek namens de koepel van een actief lid -> gevonden', verenigingen: KOEPEL, stappen: ACTIEF_LID, controles: [zoekALidVanK, zoekA('K', true)] },
   { id: 'NM160', name: 'Zoek namens een koepel zonder band met de vereniging -> niet gevonden', verenigingen: KOEPEL, stappen: [alsKoepel()], controles: [zoekA(null, true), zoekA('K', false)] },
 ];
 const koepelgegevensVanK = (namens) => ({
