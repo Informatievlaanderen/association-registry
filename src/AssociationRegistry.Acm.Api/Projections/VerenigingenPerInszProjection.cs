@@ -98,17 +98,35 @@ public partial class VerenigingenPerInszProjection : EventProjection
     public async Task Project(
         IEvent<VertegenwoordigerWerdVerwijderd> vertegenwoordigerWerdVerwijderd,
         IDocumentOperations ops
-    ) => ops.Store(await VerenigingenPerInszProjector.Apply(vertegenwoordigerWerdVerwijderd, ops));
+    ) => StoreOrDelete(await VerenigingenPerInszProjector.Apply(vertegenwoordigerWerdVerwijderd, ops), ops);
 
     public async Task Project(
         IEvent<KszSyncHeeftVertegenwoordigerAangeduidAlsNietGekend> vertegenwoordigerWerdVerwijderd,
         IDocumentOperations ops
-    ) => ops.Store(await VerenigingenPerInszProjector.Apply(vertegenwoordigerWerdVerwijderd, ops));
+    ) => StoreOrDelete(await VerenigingenPerInszProjector.Apply(vertegenwoordigerWerdVerwijderd, ops), ops);
 
     public async Task Project(
         IEvent<KszSyncHeeftVertegenwoordigerAangeduidAlsOverleden> vertegenwoordigerWerdVerwijderd,
         IDocumentOperations ops
-    ) => ops.Store(await VerenigingenPerInszProjector.Apply(vertegenwoordigerWerdVerwijderd, ops));
+    ) => StoreOrDelete(await VerenigingenPerInszProjector.Apply(vertegenwoordigerWerdVerwijderd, ops), ops);
+
+    public async Task Project(
+        IEvent<VertegenwoordigerPersoonsgegevensWerdenGeanonimiseerd> @event,
+        IDocumentOperations ops
+    )
+    {
+        foreach (var doc in await VerenigingenPerInszProjector.Apply(@event, ops))
+            StoreOrDelete(doc, ops);
+    }
+
+    // A document without verenigingen only holds the insz (its id): delete it. The query answers the same without it.
+    private static void StoreOrDelete(VerenigingenPerInszDocument doc, IDocumentOperations ops)
+    {
+        if (doc.Verenigingen.Count == 0)
+            ops.Delete<VerenigingenPerInszDocument>(doc.Insz);
+        else
+            ops.Store(doc);
+    }
 
     public async Task Project(
         IEvent<VertegenwoordigerWerdOvergenomenUitKBO> vertegenwoordigerWerdOvergenomenUitKbo,
@@ -119,7 +137,7 @@ public partial class VerenigingenPerInszProjection : EventProjection
         ops.Store(await VerenigingenPerInszProjector.Apply(@event, ops));
 
     public async Task Project(IEvent<VertegenwoordigerWerdVerwijderdUitKBO> @event, IDocumentOperations ops) =>
-        ops.Store(await VerenigingenPerInszProjector.Apply(@event, ops));
+        StoreOrDelete(await VerenigingenPerInszProjector.Apply(@event, ops), ops);
 
     public async Task Project(IEvent<VerenigingWerdGestopt> verenigingWerdGestopt, IDocumentOperations ops)
     {
@@ -133,12 +151,10 @@ public partial class VerenigingenPerInszProjection : EventProjection
 
     public async Task Project(IEvent<VerenigingWerdVerwijderd> verenigingWerdVerwijderd, IDocumentOperations ops)
     {
-        var docs = new List<object>();
+        ops.Store(await VerenigingDocumentProjector.Apply(verenigingWerdVerwijderd, ops));
 
-        docs.Add(await VerenigingDocumentProjector.Apply(verenigingWerdVerwijderd, ops));
-        docs.AddRange(await VerenigingenPerInszProjector.Apply(verenigingWerdVerwijderd, ops));
-
-        ops.StoreObjects(docs);
+        foreach (var doc in await VerenigingenPerInszProjector.Apply(verenigingWerdVerwijderd, ops))
+            StoreOrDelete(doc, ops);
     }
 
     public async Task Project(IEvent<Archived> archived, IDocumentOperations ops)

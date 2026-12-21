@@ -22,6 +22,7 @@ using SubverenigingVan = Schema.Detail.SubverenigingVan;
 using VerenigingStatus = Schema.Constants.VerenigingStatus;
 using Verenigingstype = Schema.Detail.Verenigingstype;
 using Vertegenwoordiger = Schema.Detail.Vertegenwoordiger;
+using WellKnownAnonymousFields = AssociationRegistry.Persoonsgegevens.WellKnownAnonymousFields;
 using Werkingsgebied = Schema.Detail.Werkingsgebied;
 
 public class BeheerVerenigingDetailProjector
@@ -486,6 +487,51 @@ public class BeheerVerenigingDetailProjector
             .OrderBy(v => v.VertegenwoordigerId)
             .ToArray();
     }
+
+    /// <summary>
+    ///     The bewaartermijn expired: the vertegenwoordiger stays (a gestopte or verwijderde vereniging keeps its
+    ///     vertegenwoordigers), its persoonsgegevens don't. Every filled-in field becomes Geanonimiseerd, as after a
+    ///     rebuild (the upcasters find no persoonsgegevens anymore); an empty field stays empty.
+    /// </summary>
+    public static void Apply(
+        IEvent<VertegenwoordigerPersoonsgegevensWerdenGeanonimiseerd> @event,
+        BeheerVerenigingDetailDocument document
+    )
+    {
+        document.Vertegenwoordigers = document
+            .Vertegenwoordigers.Select(v =>
+                v.VertegenwoordigerId == @event.Data.VertegenwoordigerId ? Anonimiseer(v) : v
+            )
+            .ToArray();
+    }
+
+    private static Vertegenwoordiger Anonimiseer(Vertegenwoordiger v) =>
+        v with
+        {
+            Insz = Anonimiseer(v.Insz),
+            Voornaam = Anonimiseer(v.Voornaam),
+            Achternaam = Anonimiseer(v.Achternaam),
+            Roepnaam = AnonimiseerOptioneel(v.Roepnaam),
+            Rol = AnonimiseerOptioneel(v.Rol),
+            Email = Anonimiseer(v.Email),
+            Telefoon = Anonimiseer(v.Telefoon),
+            Mobiel = Anonimiseer(v.Mobiel),
+            SocialMedia = Anonimiseer(v.SocialMedia),
+            VertegenwoordigerContactgegevens = v.VertegenwoordigerContactgegevens is { } contactgegevens
+                ? contactgegevens with
+                {
+                    Email = Anonimiseer(contactgegevens.Email),
+                    Telefoon = Anonimiseer(contactgegevens.Telefoon),
+                    Mobiel = Anonimiseer(contactgegevens.Mobiel),
+                    SocialMedia = Anonimiseer(contactgegevens.SocialMedia),
+                }
+                : v.VertegenwoordigerContactgegevens,
+        };
+
+    private static string Anonimiseer(string waarde) => AnonimiseerOptioneel(waarde)!;
+
+    private static string? AnonimiseerOptioneel(string? waarde) =>
+        string.IsNullOrEmpty(waarde) ? waarde : WellKnownAnonymousFields.Geanonimiseerd;
 
     public static void Apply(
         IEvent<KszSyncHeeftVertegenwoordigerAangeduidAlsNietGekend> vertegenwoordigerWerdVerwijderd,
