@@ -1,3 +1,18 @@
+# [8.353.0](https://github.com/informatievlaanderen/association-registry/compare/v8.352.1...v8.353.0) (2026-12-21)
+
+
+### Bug Fixes
+
+* or-3307 also check on gestopt for gets with vr namens ([3abd30b](https://github.com/informatievlaanderen/association-registry/commit/3abd30bef2aec6a8225db53ea8ccd078202fafdc))
+* or-3307 dont rely on projections for vr namens auth on gets ([1e15007](https://github.com/informatievlaanderen/association-registry/commit/1e15007ef6eec84c708c380fab89d99c82b135f4))
+
+
+### Features
+
+* or-3307 add postman tests ([d43f2d1](https://github.com/informatievlaanderen/association-registry/commit/d43f2d172bb8606a5946283f79397fbba4668345))
+* or-3307 remove privacy verklaring from koepels ([bcc57df](https://github.com/informatievlaanderen/association-registry/commit/bcc57dfb37ba0ce485be4054e7caed800d0d482c))
+* or-3307 set vr namens on registreer kbo vereniging ([04daec0](https://github.com/informatievlaanderen/association-registry/commit/04daec0f9075cbebb15b5281dfe0841f2fa8b55c))
+
 ## [8.352.1](https://github.com/informatievlaanderen/association-registry/compare/v8.352.0...v8.352.1) (2026-12-10)
 
 
