@@ -52,7 +52,18 @@ public class EventStore : IEventStore
 
         var streamAction = _session.Events.StartStream(streamKey: aggregateId, events: processedEvents);
 
-        await _session.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await _session.SaveChangesAsync(cancellationToken);
+        }
+        catch (Marten.Exceptions.ExistingStreamIdCollisionException)
+        {
+            // Otherwise the failed StartStream stays in the session and every next save on it fails as well.
+            // The caller still gets the exception, e.g. to notify.
+            _session.EjectAllPendingChanges();
+
+            throw;
+        }
 
         var maxSequence = streamAction.Events.Max(@event => @event.Sequence);
 
