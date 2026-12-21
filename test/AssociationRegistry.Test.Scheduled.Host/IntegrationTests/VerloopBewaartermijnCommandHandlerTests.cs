@@ -15,6 +15,7 @@ using Marten;
 using MartenDb.BankrekeningnummerPersoonsgegevens;
 using MartenDb.Store;
 using MartenDb.Transformers;
+using MartenDb.Upcasters.Persoonsgegevens;
 using MartenDb.VertegenwoordigerPersoonsgegevens;
 using Microsoft.Extensions.Logging.Abstractions;
 using NodaTime;
@@ -41,11 +42,17 @@ public class VerloopBewaartermijnCommandHandlerTestsClassFixture : IAsyncLifetim
     {
         var fixture = new Fixture().CustomizeAdminApi();
 
-        var handler = new VerloopBewaartermijnCommandHandler(new VertegenwoordigerPersoonsgegevensRepository(Session, new VertegenwoordigerPersoonsgegevensQuery(Session)), Session);
+        var handler = new VerloopBewaartermijnCommandHandler(
+            new VertegenwoordigerPersoonsgegevensRepository(
+                Session,
+                new VertegenwoordigerPersoonsgegevensQuery(Session)
+            ),
+            Session
+        );
 
         var commandEnvelope = fixture.Create<CommandEnvelope<VerloopBewaartermijnCommand>>() with
         {
-            Command = new VerloopBewaartermijnCommand(VCode, VertegenwoordigerId, Reden, Vervaldag),
+            Command = new VerloopBewaartermijnCommand(VCode, VertegenwoordigerId),
         };
 
         await handler.Handle(commandEnvelope);
@@ -53,7 +60,12 @@ public class VerloopBewaartermijnCommandHandlerTestsClassFixture : IAsyncLifetim
 
     private async Task SetupStore()
     {
-        var store = await TestDocumentStoreFactory.CreateAsync(nameof(VerloopBewaartermijnCommandHandlerTests));
+        // With the upcasters: the handler loads the vereniging, whose vertegenwoordigers are saved without persoonsgegevens.
+        DocumentStore store = null!;
+        store = await TestDocumentStoreFactory.CreateAsync(
+            nameof(VerloopBewaartermijnCommandHandlerTests),
+            options => options.UpcastEvents(() => store.QuerySession())
+        );
 
         Session = store.LightweightSession();
 
@@ -106,6 +118,8 @@ public class VerloopBewaartermijnCommandHandlerTestsClassFixture : IAsyncLifetim
 
         var bewaartermijnWerdGestartV2 = fixture.Create<BewaartermijnWerdGestartV2>() with
         {
+            VCode = verenigingWerdGeregistreerd.VCode,
+            PersoonsgegevensType = PersoonsgegevensType.Vertegenwoordigers.Value,
             EntityId = vertegenwoordigerWerdVerwijderd.VertegenwoordigerId,
             Vervaldag = Vervaldag,
             Reden = Reden,

@@ -6,7 +6,7 @@ using Marten;
 using Marten.Linq.SoftDeletes;
 using Scenario.VertegenwoordigerPersoonsgegevens;
 
-// VR-08: after the bewaartermijn the detail no longer holds the persoonsgegevens of the vertegenwoordiger.
+// After the bewaartermijn the detail no longer holds the persoonsgegevens of the vertegenwoordiger.
 [Collection(nameof(ProjectionContext))]
 public class Given_BewaartermijnVerlopen_Na_Stopzetting(
     BeheerDetailScenarioFixture<BewaartermijnVerlopenNaStopzettingScenario> fixture

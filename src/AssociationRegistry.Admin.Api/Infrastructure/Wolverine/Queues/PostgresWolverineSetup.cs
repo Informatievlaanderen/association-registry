@@ -1,6 +1,7 @@
 namespace AssociationRegistry.Admin.Api.Infrastructure.Wolverine.Queues;
 
 using global::Wolverine;
+using CommandHandling.Bewaartermijnen.Acties.Annuleren;
 using CommandHandling.Bewaartermijnen.Acties.Start;
 using CommandHandling.DecentraalBeheer.Acties.Dubbelbeheer.Reacties.AanvaardCorrectieDubbel;
 using CommandHandling.DecentraalBeheer.Acties.Dubbelbeheer.Reacties.AanvaardDubbel;
@@ -47,6 +48,9 @@ internal static class PostgresWolverineSetup
 
         options.Discovery.IncludeType<StartBewaartermijnenVoorVerenigingMessage>();
         options.Discovery.IncludeType<StartBewaartermijnenVoorVerenigingMessageHandler>();
+
+        options.Discovery.IncludeType<AnnuleerBewaartermijnenVoorVerenigingMessage>();
+        options.Discovery.IncludeType<AnnuleerBewaartermijnenVoorVerenigingMessageHandler>();
 
         options.ListenToPostgresqlQueue(WellknownQueueNames.StartBewaartermijnQueueName);
     }

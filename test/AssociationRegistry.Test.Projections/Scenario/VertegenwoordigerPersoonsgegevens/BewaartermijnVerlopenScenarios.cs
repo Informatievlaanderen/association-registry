@@ -5,7 +5,7 @@ using AutoFixture;
 
 /// <summary>
 ///     The bewaartermijn of a vertegenwoordiger expires after the vereniging stopped or was deleted: the read models
-///     hold the vertegenwoordiger until then (VR-08). Only the first vertegenwoordiger is anonymised.
+///     hold the vertegenwoordiger until then. Only the first vertegenwoordiger is anonymised.
 /// </summary>
 public abstract class BewaartermijnVerlopenScenarioBase : InszScenarioBase
 {

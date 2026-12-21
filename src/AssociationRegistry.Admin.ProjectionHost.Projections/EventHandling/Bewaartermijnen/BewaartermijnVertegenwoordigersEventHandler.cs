@@ -135,4 +135,10 @@ public static class BewaartermijnVertegenwoordigersEventHandler
             )
         );
     }
+
+    /// <summary>The bewaartermijnen of the stopzetting may not keep running for who is still vertegenwoordiger.</summary>
+    public static async Task Handle(IEvent<KBOStatusWerdGecorrigeerdNaarActief> @event, IMessageBus messageBus)
+    {
+        await messageBus.SendAsync(new AnnuleerBewaartermijnenVoorVerenigingMessage(@event.StreamKey!));
+    }
 }

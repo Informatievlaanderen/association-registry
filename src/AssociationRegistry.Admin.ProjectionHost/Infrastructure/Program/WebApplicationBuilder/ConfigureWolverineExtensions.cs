@@ -67,6 +67,11 @@ public static class ConfigureWolverineExtensions
         options
             .PublishMessage<StartBewaartermijnenVoorVerenigingMessage>()
             .ToPostgresqlQueue(WellknownQueueNames.StartBewaartermijnQueueName);
+
+        // Same queue as the starts: the handler decides on the vereniging as it is then, so the order does not matter.
+        options
+            .PublishMessage<AnnuleerBewaartermijnenVoorVerenigingMessage>()
+            .ToPostgresqlQueue(WellknownQueueNames.StartBewaartermijnQueueName);
     }
 
     private static void ConfigureHerberekenGeotags(WolverineOptions options)

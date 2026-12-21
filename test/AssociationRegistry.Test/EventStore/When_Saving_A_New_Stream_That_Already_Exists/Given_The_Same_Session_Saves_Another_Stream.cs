@@ -27,7 +27,7 @@ public class Given_The_Same_Session_Saves_Another_StreamFixture : IAsyncLifetime
 }
 
 /// <summary>
-///     VR-10: starting the bewaartermijnen of a vereniging saves one new stream per vertegenwoordiger on one session.
+///     Starting the bewaartermijnen of a vereniging saves one new stream per vertegenwoordiger on one session.
 ///     A stream that already exists may not make the next ones fail.
 /// </summary>
 public class Given_The_Same_Session_Saves_Another_Stream(Given_The_Same_Session_Saves_Another_StreamFixture fixture)

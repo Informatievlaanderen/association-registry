@@ -32,16 +32,32 @@ public partial class BewaartermijnProjection : SingleStreamProjection<Bewaarterm
         );
     }
 
-    public BewaartermijnDocument Apply(BewaartermijnDocument doc, IEvent<BewaartermijnWerdVerlopen> @event)
+    /// <summary>A geannuleerde bewaartermijn that starts again: Gepland, with the new vervaldag and reden.</summary>
+    public BewaartermijnDocument Apply(BewaartermijnDocument doc, IEvent<BewaartermijnWerdGestartV2> @event) =>
+        WithStatus(doc, BewaartermijnStatus.StatusGepland.Naam, @event) with
+        {
+            Reden = @event.Data.Reden,
+            Vervaldag = @event.Data.Vervaldag,
+        };
+
+    public BewaartermijnDocument Apply(BewaartermijnDocument doc, IEvent<BewaartermijnWerdVerlopen> @event) =>
+        WithStatus(doc, BewaartermijnStatus.StatusVerlopen.Naam, @event);
+
+    public BewaartermijnDocument Apply(BewaartermijnDocument doc, IEvent<BewaartermijnWerdGeannuleerd> @event) =>
+        WithStatus(doc, BewaartermijnStatus.StatusGeannuleerd.Naam, @event);
+
+    private static BewaartermijnDocument WithStatus(
+        BewaartermijnDocument doc,
+        string status,
+        JasperFx.Events.IEvent @event
+    )
     {
         var tijdstip = @event.GetHeaderInstant(MetadataHeaderNames.Tijdstip);
 
         return doc with
         {
-            Status = BewaartermijnStatus.StatusVerlopen.Naam,
-            Gebeurtenissen = doc
-                .Gebeurtenissen.Append(new BewaartermijnGebeurtenis(BewaartermijnStatus.StatusVerlopen.Naam, tijdstip))
-                .ToArray(),
+            Status = status,
+            Gebeurtenissen = doc.Gebeurtenissen.Append(new BewaartermijnGebeurtenis(status, tijdstip)).ToArray(),
         };
     }
 }

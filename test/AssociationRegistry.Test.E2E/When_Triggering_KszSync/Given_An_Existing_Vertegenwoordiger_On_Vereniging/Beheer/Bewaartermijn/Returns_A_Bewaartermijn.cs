@@ -10,6 +10,7 @@ using Framework.TestClasses;
 using Integrations.Grar.Bewaartermijnen;
 using NodaTime;
 using Xunit;
+using BewaartermijnStatus = AssociationRegistry.Admin.Schema.Bewaartermijn.BewaartermijnStatus;
 
 [Collection(nameof(ForExistingVertegenwoordigerCollection))]
 public class Returns_A_Bewaartermijn : End2EndTest<BewaartermijnResponse>

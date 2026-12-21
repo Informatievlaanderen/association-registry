@@ -4,7 +4,7 @@ using AssociationRegistry.Acm.Schema.VerenigingenPerInsz;
 using Marten;
 using Scenario.VertegenwoordigerPersoonsgegevens;
 
-// VR-08: a gestopte vereniging stays in ACM until the bewaartermijn of the vertegenwoordiger expires.
+// A gestopte vereniging stays in ACM until the bewaartermijn of the vertegenwoordiger expires.
 [Collection(nameof(ProjectionContext))]
 public class Given_BewaartermijnVerlopen_Na_Stopzetting(
     VerenigingenPerInszScenarioFixture<BewaartermijnVerlopenNaStopzettingScenario> fixture
