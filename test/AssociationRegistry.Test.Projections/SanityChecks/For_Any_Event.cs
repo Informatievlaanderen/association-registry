@@ -14,6 +14,7 @@ public class For_Any_Event
     private IEnumerable<Type> _excludedEventTypes =
     [
         typeof(BewaartermijnWerdVerlopen),
+        typeof(BewaartermijnWerdGeannuleerd), // on the stream of the bewaartermijn, like BewaartermijnWerdVerlopen
         typeof(BewaartermijnWerdGestart),
         typeof(AfdelingWerdGeregistreerd),
         typeof(KoepelPrivacyverklaringWerdGeaccepteerd), // dropped 2026-12-16, kept so old streams load

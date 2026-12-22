@@ -12,23 +12,21 @@ public class VerenigingenPerInszScenarioFixture<TScenario>(ProjectionContext con
 {
     protected override IDocumentStore DocumentStore => Context.AcmStore;
 
-    protected override async Task RefreshProjectionsAsync(IProjectionDaemon daemon)
-        => await daemon.RebuildProjectionAsync<VerenigingenPerInszProjection>(CancellationToken.None);
+    protected override async Task RefreshProjectionsAsync(IProjectionDaemon daemon) =>
+        await daemon.RebuildProjectionAsync<VerenigingenPerInszProjection>(CancellationToken.None);
 
     protected override async Task<VerenigingenPerInszDocument> GetResultAsync(
         IDocumentSession session,
-        TScenario scenario)
+        TScenario scenario
+    )
     {
-        var docs = await session
-                        .Query<VerenigingenPerInszDocument>().ToListAsync();
-        return await session
-                    .Query<VerenigingenPerInszDocument>()
-                    .SingleAsync(x => x.Insz == scenario.Insz);
+        var docs = await session.Query<VerenigingenPerInszDocument>().ToListAsync();
+        // A document without verenigingen is deleted; the ACM query then answers with an empty one, so do the same.
+        return await session.Query<VerenigingenPerInszDocument>().SingleOrDefaultAsync(x => x.Insz == scenario.Insz)
+            ?? new VerenigingenPerInszDocument { Insz = scenario.Insz };
     }
 }
 
 public class VerenigingenPerInszScenarioClassFixture<TScenario>
     : IClassFixture<VerenigingenPerInszScenarioFixture<TScenario>>
-    where TScenario : InszScenarioBase, new()
-{
-}
+    where TScenario : InszScenarioBase, new() { }

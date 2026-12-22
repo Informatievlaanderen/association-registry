@@ -50937,7 +50937,7 @@
                   }
                 },
                 {
-                  "name": "NM159 - Zoek A zonder vr-namens: gevonden",
+                  "name": "NM159 - Zoek A zonder vr-namens: actief lid van K",
                   "event": [
                     {
                       "listen": "test",
@@ -51008,11 +51008,11 @@
                           "    return /^BE\\d{14}$/.test(s) ? [s, s.replace(/(.{4})(?=.)/g, '$1 '), s.replace(/(.{4})(?=.)/g, '$1.')] : [String(v)];",
                           "};",
                           "const vereniging = pm.response.code === 200 ? pm.response.json() : {}; // the JSON root, checked like a vereniging",
-                          "const klaar = pm.response.code === 200 && voldoet(vereniging, resolve({\"bevat\":{\"veld\":\"verenigingen\",\"items\":[{\"vCode\":\"{{vCodeA}}\"}]}}));",
+                          "const klaar = pm.response.code === 200 && voldoet(vereniging, resolve({\"bevat\":{\"veld\":\"verenigingen\",\"items\":[{\"vCode\":\"{{vCodeA}}\",\"lidmaatschappen\":[{\"andereVereniging\":\"{{vCodeK}}\",\"status\":\"Actief\"}]}]}}));",
                           "if (!retryIf(!klaar)) {",
-                          "    pm.test('NM159 Zoek A zonder vr-namens: gevonden: 200', () => pm.response.to.have.status(200));",
-                          "    const spec = resolve({\"bevat\":{\"veld\":\"verenigingen\",\"items\":[{\"vCode\":\"{{vCodeA}}\"}]}});",
-                          "    pm.test('NM159 Zoek A zonder vr-namens: gevonden: verenigingen bevat {\"vCode\":\"vCodeA\"}', () => pm.expect((getCI(vereniging, 'verenigingen') || []).some(x => matches(x, spec.bevat.items[0])), JSON.stringify(getCI(vereniging, 'verenigingen'))).to.be.true);",
+                          "    pm.test('NM159 Zoek A zonder vr-namens: actief lid van K: 200', () => pm.response.to.have.status(200));",
+                          "    const spec = resolve({\"bevat\":{\"veld\":\"verenigingen\",\"items\":[{\"vCode\":\"{{vCodeA}}\",\"lidmaatschappen\":[{\"andereVereniging\":\"{{vCodeK}}\",\"status\":\"Actief\"}]}]}});",
+                          "    pm.test('NM159 Zoek A zonder vr-namens: actief lid van K: verenigingen bevat {\"vCode\":\"vCodeA\",\"lidmaatschappen\":[{\"andereVereniging\":\"vCodeK\",\"status\":\"Actief\"}]}', () => pm.expect((getCI(vereniging, 'verenigingen') || []).some(x => matches(x, spec.bevat.items[0])), JSON.stringify(getCI(vereniging, 'verenigingen'))).to.be.true);",
                           "}"
                         ]
                       }

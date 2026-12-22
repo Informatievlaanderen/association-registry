@@ -29,6 +29,13 @@ public record BewaartermijnStatus(string StatusNaam)
         public const string Naam = "Verlopen";
     }
 
+    /// <summary>The vertegenwoordiger was again a vertegenwoordiger of an active vereniging: nothing was deleted.</summary>
+    public record StatusGeannuleerd() : BewaartermijnStatus(Naam)
+    {
+        public const string Naam = "Geannuleerd";
+    }
+
     public static BewaartermijnStatus Gepland => new StatusGepland();
     public static BewaartermijnStatus Verlopen => new StatusVerlopen();
+    public static BewaartermijnStatus Geannuleerd => new StatusGeannuleerd();
 }

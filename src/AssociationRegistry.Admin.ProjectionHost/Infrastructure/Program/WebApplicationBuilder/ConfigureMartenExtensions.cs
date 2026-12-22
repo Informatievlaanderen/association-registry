@@ -114,6 +114,7 @@ public static class ConfigureMartenExtensions
                     o.IncludeType<VerenigingWerdVerwijderd>();
                     o.IncludeType<VerenigingWerdGestopt>();
                     o.IncludeType<VerenigingWerdGestoptInKBO>();
+                    o.IncludeType<KBOStatusWerdGecorrigeerdNaarActief>();
                     o.Options.SubscribeFromSequence(0);
                 }
             )

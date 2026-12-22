@@ -1352,4 +1352,20 @@ public record VerenigingState : IHasVersion
         if (VerenigingStatus is VerenigingStatus.StatusDubbel)
             throw new VerenigingIsDubbel(VCode);
     }
+
+    /// <summary>
+    ///     When a bewaartermijn expires, the persoonsgegevens of the vertegenwoordiger may only be deleted if he is no
+    ///     vertegenwoordiger anymore (verwijderd, verwijderd uit KBO, overleden), or the vereniging is gestopt or
+    ///     verwijderd. Whatever started the bewaartermijn: a stopzetting in KBO can be corrected to actief.
+    /// </summary>
+    public bool MayDeletePersoonsgegevensOf(int vertegenwoordigerId) =>
+        IsVerwijderd
+        || IsGestoptAlsoWhenDubbel
+        || Vertegenwoordigers.All(v => v.VertegenwoordigerId != vertegenwoordigerId);
+
+    /// <summary>Also when it was gestopt before it was marked as dubbel.</summary>
+    private bool IsGestoptAlsoWhenDubbel =>
+        VerenigingStatus
+            is VerenigingStatus.StatusGestopt
+                or VerenigingStatus.StatusDubbel { VorigeVerenigingStatus: VerenigingStatus.StatusGestopt };
 }

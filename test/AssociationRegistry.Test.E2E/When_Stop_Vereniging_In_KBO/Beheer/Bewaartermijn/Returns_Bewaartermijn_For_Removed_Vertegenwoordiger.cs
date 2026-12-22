@@ -10,6 +10,7 @@ using AssociationRegistry.Test.E2E.Framework.TestClasses;
 using FluentAssertions;
 using NodaTime;
 using Xunit;
+using BewaartermijnStatus = AssociationRegistry.Admin.Schema.Bewaartermijn.BewaartermijnStatus;
 
 [Collection(nameof(StopVerenigingInKBOCollection))]
 public class Returns_Bewaartermijn_For_Removed_Vertegenwoordiger : End2EndTest<BewaartermijnResponse[]>

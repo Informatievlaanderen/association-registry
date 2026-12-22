@@ -27,27 +27,16 @@ public class StartBewaartermijnCommandHandler
                 command.EntityId
             );
 
-            await eventStore.SaveNew(
+            await BewaartermijnStarter.Start(
+                eventStore,
+                notifier,
                 bewaartermijnId,
-                CommandMetadata.ForDigitaalVlaanderenProcess,
-                cancellationToken,
-                [
-                    new BewaartermijnWerdGestartV2(
-                        bewaartermijnId,
-                        bewaartermijnId.VCode!,
-                        bewaartermijnId.PersoonsgegevensType.Value,
-                        bewaartermijnId.EntityId,
-                        command.Vervaldag,
-                        command.Reden
-                    ),
-                ]
+                command.Vervaldag,
+                command.Reden,
+                cancellationToken
             );
 
             logger.LogInformation("Bewaartermijn started with id: {0}", bewaartermijnId);
-        }
-        catch (Marten.Exceptions.ExistingStreamIdCollisionException e)
-        {
-            await notifier.Notify(new EventSubscriptionBewaartermijnFailed(e.Message));
         }
         catch (Exception e)
         {

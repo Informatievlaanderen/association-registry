@@ -250,6 +250,29 @@ public static class VerenigingenPerInszProjector
         return document;
     }
 
+    /// <summary>
+    ///     The bewaartermijn expired (e.g. of a gestopte vereniging): the person no longer finds the vereniging. The
+    ///     event has no insz, so the documents are found by vCode and the vertegenwoordiger by its id.
+    /// </summary>
+    public static async Task<List<VerenigingenPerInszDocument>> Apply(
+        IEvent<VertegenwoordigerPersoonsgegevensWerdenGeanonimiseerd> @event,
+        IDocumentOperations ops
+    )
+    {
+        var vCode = @event.StreamKey!;
+        var vertegenwoordigerId = @event.Data.VertegenwoordigerId;
+        var documents = await ops.GetVerenigingenPerInszDocuments(vCode);
+
+        bool IsDezeVertegenwoordiger(Vereniging v) => v.VCode == vCode && v.VertegenwoordigerId == vertegenwoordigerId;
+
+        var gewijzigd = documents.Where(d => d.Verenigingen.Any(IsDezeVertegenwoordiger)).ToList();
+
+        foreach (var document in gewijzigd)
+            document.Verenigingen = document.Verenigingen.Where(v => !IsDezeVertegenwoordiger(v)).ToList();
+
+        return gewijzigd;
+    }
+
     public static async Task<List<VerenigingenPerInszDocument>> Apply(
         IEvent<VerenigingWerdGestopt> verenigingWerdGestopt,
         IDocumentOperations ops

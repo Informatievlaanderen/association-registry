@@ -2,14 +2,20 @@ namespace AssociationRegistry.CommandHandling.Bewaartermijnen.Acties.Verlopen;
 
 using AssociationRegistry.DecentraalBeheer.Vereniging;
 using AssociationRegistry.DecentraalBeheer.Vereniging.Bewaartermijnen;
+using Be.Vlaanderen.Basisregisters.AggregateSource;
 using Events;
 using Framework;
 using JasperFx.Events;
 using Marten;
+using NodaTime;
 using NodaTime.Text;
 using Persoonsgegevens;
 using IEvent = Events.IEvent;
 
+/// <summary>
+///     Deleting persoonsgegevens cannot be undone, so it decides on the streams, when it runs: not on the
+///     projection that found the bewaartermijn, nor on the reden that started it.
+/// </summary>
 public class VerloopBewaartermijnCommandHandler
 {
     private readonly IVertegenwoordigerPersoonsgegevensRepository _persoonsgegevensRepository;
@@ -28,46 +34,59 @@ public class VerloopBewaartermijnCommandHandler
     {
         var command = enveloppe.Command;
 
+        var bewaartermijnId = BewaartermijnId.CreateId(
+            VCode.Create(command.VCode),
+            PersoonsgegevensType.Vertegenwoordigers,
+            command.VertegenwoordigerId
+        );
+
+        var bewaartermijn = await _session.Events.AggregateStreamAsync<BewaartermijnState>(bewaartermijnId);
+
+        // The projection can lag behind: meanwhile verlopen, geannuleerd, or started again with a later vervaldag.
+        if (bewaartermijn is null || !bewaartermijn.IsVerstrekenOp(SystemClock.Instance.GetCurrentInstant()))
+            return;
+
+        var vereniging =
+            await _session.Events.AggregateStreamAsync<VerenigingState>(command.VCode)
+            ?? throw new AggregateNotFoundException(command.VCode, typeof(VerenigingState));
+
         SetMetadata();
 
-        DeletePersoonsgegevens(command);
-        AddVerlopenBewaartermijnVerlopen(command);
-        AddPersoonsgegevensGeanonimiseerd(command);
+        if (vereniging.MayDeletePersoonsgegevensOf(command.VertegenwoordigerId))
+            Verloop(bewaartermijn, command, vereniging);
+        else
+            AppendEvents(
+                bewaartermijn.Id,
+                [bewaartermijn.Annuleer(BewaartermijnAnnuleringsreden.VertegenwoordigerVanActieveVereniging)],
+                bewaartermijn.Version
+            );
 
+        // With the expected versions: when either stream changed meanwhile, nothing is saved and the next run decides again.
         await _session.SaveChangesAsync();
     }
 
-    private void DeletePersoonsgegevens(VerloopBewaartermijnCommand command) =>
+    private void Verloop(
+        BewaartermijnState bewaartermijn,
+        VerloopBewaartermijnCommand command,
+        VerenigingState vereniging
+    )
+    {
         _persoonsgegevensRepository.Delete(command.VCode, command.VertegenwoordigerId);
 
-    private void AddVerlopenBewaartermijnVerlopen(VerloopBewaartermijnCommand command)
-    {
-        var @event = new BewaartermijnWerdVerlopen(
-            BewaartermijnId.CreateId(
-                VCode.Create(command.VCode),
-                PersoonsgegevensType.Vertegenwoordigers,
-                command.VertegenwoordigerId
-            ),
+        AppendEvents(bewaartermijn.Id, [bewaartermijn.Verloop()], bewaartermijn.Version);
+
+        AppendEvents(
             command.VCode,
-            PersoonsgegevensType.Vertegenwoordigers.Value,
-            command.VertegenwoordigerId,
-            command.Reden,
-            command.Vervaldag
+            [
+                new VertegenwoordigerPersoonsgegevensWerdenGeanonimiseerd(
+                    command.VCode,
+                    command.VertegenwoordigerId,
+                    bewaartermijn.Reden,
+                    bewaartermijn.Vervaldag
+                ),
+            ],
+            vereniging.Version
         );
-
-        AppendEvents(aggregateId: @event.BewaartermijnId, events: [@event], expectedVersion: 1);
-    }
-
-    private void AddPersoonsgegevensGeanonimiseerd(VerloopBewaartermijnCommand command)
-    {
-        var @event = new VertegenwoordigerPersoonsgegevensWerdenGeanonimiseerd(
-            command.VCode,
-            command.VertegenwoordigerId,
-            command.Reden,
-            command.Vervaldag
-        );
-
-        AppendEvents(aggregateId: command.VCode, events: [@event], expectedVersion: null);
     }
 
     private void SetMetadata()
@@ -85,8 +104,6 @@ public class VerloopBewaartermijnCommandHandler
             item.ApplyTo(_session);
     }
 
-    private StreamAction AppendEvents(string aggregateId, IReadOnlyCollection<IEvent> events, long? expectedVersion) =>
-        expectedVersion is not null
-            ? _session.Events.Append(aggregateId, expectedVersion.Value + events.Count, events)
-            : _session.Events.Append(aggregateId, events);
+    private StreamAction AppendEvents(string aggregateId, IReadOnlyCollection<IEvent> events, long expectedVersion) =>
+        _session.Events.Append(aggregateId, expectedVersion + events.Count, events);
 }

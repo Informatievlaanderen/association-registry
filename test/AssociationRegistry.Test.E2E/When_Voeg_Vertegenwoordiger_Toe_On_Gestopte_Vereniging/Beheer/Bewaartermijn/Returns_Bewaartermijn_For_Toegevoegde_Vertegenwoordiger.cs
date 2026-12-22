@@ -10,13 +10,16 @@ using Framework.TestClasses;
 using Integrations.Grar.Bewaartermijnen;
 using NodaTime;
 using Xunit;
+using BewaartermijnStatus = AssociationRegistry.Admin.Schema.Bewaartermijn.BewaartermijnStatus;
 
 [Collection(nameof(VoegVertegenwoordigerToeOnGestopteVerenigingCollection))]
 public class Returns_Bewaartermijn_For_Toegevoegde_Vertegenwoordiger : End2EndTest<BewaartermijnResponse>
 {
     private readonly VoegVertegenwoordigerToeOnGestopteVerenigingContext _testContext;
 
-    public Returns_Bewaartermijn_For_Toegevoegde_Vertegenwoordiger(VoegVertegenwoordigerToeOnGestopteVerenigingContext testContext)
+    public Returns_Bewaartermijn_For_Toegevoegde_Vertegenwoordiger(
+        VoegVertegenwoordigerToeOnGestopteVerenigingContext testContext
+    )
         : base(testContext.ApiSetup)
     {
         _testContext = testContext;
@@ -26,7 +29,9 @@ public class Returns_Bewaartermijn_For_Toegevoegde_Vertegenwoordiger : End2EndTe
         await setup.AdminApiHost.GetBewaartermijn(
             setup.SuperAdminHttpClient,
             _testContext.VCode,
-            _testContext.Scenario.VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd.Vertegenwoordigers.Max(v => v.VertegenwoordigerId),
+            _testContext.Scenario.VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd.Vertegenwoordigers.Max(
+                v => v.VertegenwoordigerId
+            ),
             new RequestParameters().WithExpectedSequence(_testContext.CommandResult.Sequence)
         );
 
@@ -49,7 +54,9 @@ public class Returns_Bewaartermijn_For_Toegevoegde_Vertegenwoordiger : End2EndTe
                     BewaartermijnId = expectedId,
                     VCode = _testContext.VCode.ToString(),
                     BewaartermijnType = PersoonsgegevensType.Vertegenwoordigers.Value,
-                    EntityId = _testContext.Scenario.VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd.Vertegenwoordigers.Max(v => v.VertegenwoordigerId),
+                    EntityId = _testContext.Scenario.VerenigingZonderEigenRechtspersoonlijkheidWerdGeregistreerd.Vertegenwoordigers.Max(
+                        v => v.VertegenwoordigerId
+                    ),
                     Reden = BewaartermijnReden.VerenigingWerdGestopt,
                     Status = BewaartermijnStatus.StatusGepland.Naam,
                     Gebeurtenissen = new object[] { new { Status = BewaartermijnStatus.StatusGepland.Naam } },

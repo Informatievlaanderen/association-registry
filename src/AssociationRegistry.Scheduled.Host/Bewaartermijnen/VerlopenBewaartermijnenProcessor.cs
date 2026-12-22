@@ -32,7 +32,7 @@ public class VerlopenBewaartermijnenProcessor : IVerlopenBewaartermijnenProcesso
         foreach (var doc in documents)
         {
             var command = new CommandEnvelope<VerloopBewaartermijnCommand>(
-                new VerloopBewaartermijnCommand(doc.VCode, doc.EntityId, doc.Reden, doc.Vervaldag),
+                new VerloopBewaartermijnCommand(doc.VCode, doc.EntityId),
                 CommandMetadata.ForDigitaalVlaanderenProcess
             );
 

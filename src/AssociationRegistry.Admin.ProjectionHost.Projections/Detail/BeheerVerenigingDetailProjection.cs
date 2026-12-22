@@ -5,6 +5,7 @@ using JasperFx.Events;
 using JasperFx.Events.Projections;
 using Marten;
 using Marten.Events.Projections;
+using Marten.Linq.SoftDeletes;
 using Schema.Detail;
 
 public partial class BeheerVerenigingDetailProjection : EventProjection
@@ -405,10 +406,26 @@ public partial class BeheerVerenigingDetailProjection : EventProjection
     public async Task Project(IEvent<KszSyncHeeftVertegenwoordigerBevestigd> @event, IDocumentOperations ops) =>
         await UpdateMetadataOnly(@event, ops);
 
+    // Also for a verwijderde vereniging (MaybeDeleted): its document is soft deleted, but it still holds the
+    // persoonsgegevens until their bewaartermijn expires. Storing it undeletes it, so it is deleted again.
     public async Task Project(
         IEvent<VertegenwoordigerPersoonsgegevensWerdenGeanonimiseerd> @event,
         IDocumentOperations ops
-    ) => await UpdateMetadataOnly(@event, ops);
+    )
+    {
+        var doc = await ops.Query<BeheerVerenigingDetailDocument>()
+            .Where(d => d.MaybeDeleted() && d.VCode == @event.StreamKey)
+            .SingleAsync();
+        var verwijderd = doc.Deleted;
+
+        BeheerVerenigingDetailProjector.Apply(@event, doc);
+        BeheerVerenigingDetailProjector.UpdateMetadata(@event, doc);
+
+        ops.Store(doc);
+
+        if (verwijderd)
+            await SoftDelete(doc.VCode, ops);
+    }
 
     private async Task SoftDelete(string? streamKey, IDocumentOperations ops) =>
         ops.Delete<BeheerVerenigingDetailDocument>(streamKey);

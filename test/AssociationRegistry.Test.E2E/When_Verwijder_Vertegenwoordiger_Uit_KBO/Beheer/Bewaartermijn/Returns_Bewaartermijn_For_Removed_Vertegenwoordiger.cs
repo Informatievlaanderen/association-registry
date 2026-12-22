@@ -10,6 +10,7 @@ using Framework.TestClasses;
 using Integrations.Grar.Bewaartermijnen;
 using NodaTime;
 using Xunit;
+using BewaartermijnStatus = AssociationRegistry.Admin.Schema.Bewaartermijn.BewaartermijnStatus;
 
 [Collection(nameof(VerwijderVertegenwoordigerUitKBOCollection))]
 public class Returns_Bewaartermijn_For_Removed_Vertegenwoordiger : End2EndTest<BewaartermijnResponse>
